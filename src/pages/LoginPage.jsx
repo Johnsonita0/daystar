@@ -1,15 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import Toast from '../components/Toast.jsx'
 import '../styles/auth.css'
 
 export default function LoginPage({ onSignIn, notice, onBack }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState('')
+  const [toastMessage, setToastMessage] = useState('')
+
+  useEffect(() => {
+    if (notice) setToastMessage(notice)
+  }, [notice])
 
   async function handleSubmit(event) {
     event.preventDefault()
-    setError('')
+    setToastMessage('')
     setIsSubmitting(true)
 
     const formData = new FormData(event.currentTarget)
@@ -19,7 +24,7 @@ export default function LoginPage({ onSignIn, notice, onBack }) {
         password: formData.get('password'),
       })
     } catch (signInError) {
-      setError(signInError.message)
+      setToastMessage(signInError.message || 'Unable to sign in. Please try again.')
     } finally {
       setIsSubmitting(false)
     }
@@ -79,9 +84,6 @@ export default function LoginPage({ onSignIn, notice, onBack }) {
               </span>
             </label>
 
-            {notice && <p className="auth-notice" role="status">{notice}</p>}
-            {error && <p className="auth-error" role="alert">{error}</p>}
-
             <button className="button button-primary auth-submit" type="submit" disabled={isSubmitting}>
               {isSubmitting ? 'Signing in…' : 'Sign in'}
             </button>
@@ -92,6 +94,10 @@ export default function LoginPage({ onSignIn, notice, onBack }) {
           </p>
         </div>
       </section>
+      <Toast
+        message={toastMessage}
+        onDismiss={() => setToastMessage('')}
+      />
     </main>
   )
 }

@@ -12,11 +12,19 @@ async function request(path, { method = 'GET', body, signal, accessToken } = {})
     body: body ? JSON.stringify(body) : undefined,
   })
 
+  const contentType = response.headers.get('content-type') || ''
+  if (!contentType.toLowerCase().includes('application/json')) {
+    if (!response.ok) {
+      throw new Error(`The API endpoint is unavailable (HTTP ${response.status}). Check the backend deployment.`)
+    }
+    throw new Error('The API returned an unexpected response. Check the backend deployment.')
+  }
+
   let payload
   try {
     payload = await response.json()
   } catch {
-    throw new Error('The server returned an invalid response.')
+    throw new Error('The API returned invalid JSON. Check the backend deployment.')
   }
 
   if (!response.ok) {
