@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import '../styles/searchable-select.css'
 
 export default function SearchableSelect({
@@ -11,6 +11,7 @@ export default function SearchableSelect({
   ariaLabel = placeholder,
   disabled = false,
   className = '',
+  buttonRef,
 }) {
   const isControlled = value !== undefined
   const [selectedValue, setSelectedValue] = useState(value ?? defaultValue)
@@ -26,7 +27,10 @@ export default function SearchableSelect({
   const filteredOptions = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase()
     if (!normalizedSearch) return options
-    return options.filter((option) => option.label.toLocaleLowerCase().includes(normalizedSearch))
+    return options.filter((option) => (
+      option.label.toLocaleLowerCase().includes(normalizedSearch) ||
+      option.group?.toLocaleLowerCase().includes(normalizedSearch)
+    ))
   }, [options, search])
 
   useEffect(() => {
@@ -95,6 +99,7 @@ export default function SearchableSelect({
         aria-haspopup="listbox"
         className="searchable-select-trigger"
         disabled={disabled}
+        ref={buttonRef}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault()
@@ -130,19 +135,23 @@ export default function SearchableSelect({
           />
           <div className="searchable-select-options" id={listboxId} role="listbox" aria-label={ariaLabel}>
             {filteredOptions.map((option, index) => (
-              <button
-                aria-selected={option.value === currentValue}
-                className={`searchable-select-option${index === activeIndex ? ' is-highlighted' : ''}`}
-                disabled={option.disabled}
-                id={`${listboxId}-option-${index}`}
-                key={option.value}
-                onClick={() => choose(option)}
-                onMouseEnter={() => setActiveIndex(index)}
-                role="option"
-                type="button"
-              >
-                {option.label}
-              </button>
+              <Fragment key={option.value}>
+                {option.group && option.group !== filteredOptions[index - 1]?.group && (
+                  <div className="searchable-select-group-label" role="presentation">{option.group}</div>
+                )}
+                <button
+                  aria-selected={option.value === currentValue}
+                  className={`searchable-select-option${index === activeIndex ? ' is-highlighted' : ''}`}
+                  disabled={option.disabled}
+                  id={`${listboxId}-option-${index}`}
+                  onClick={() => choose(option)}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  role="option"
+                  type="button"
+                >
+                  {option.label}
+                </button>
+              </Fragment>
             ))}
             {filteredOptions.length === 0 && (
               <p className="searchable-select-empty">No matching options</p>

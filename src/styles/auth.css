@@ -34,6 +34,7 @@
 .auth-account-note { margin: 25px 0 0; padding-top: 16px; border-top: 1px solid #edf0f2; color: #8792a0; font-size: 10px; line-height: 1.6; }
 .auth-account-note a { color: #287447; font-weight: 700; text-decoration: none; }
 .auth-account-note a:hover { text-decoration: underline; }
+.auth-guest-button { width: 100%; min-height: 40px; margin-top: 12px; font-size: 11px; }
 .auth-back-link { width: max-content; color: #6d7d70; text-decoration: none; }
 .auth-form textarea { width: 100%; min-height: 75px; padding: 10px 12px; border: 1px solid #e0e6e9; border-radius: 7px; outline: 0; color: var(--ink); background: #fff; font: 400 12px 'Segoe UI',Arial,sans-serif; resize: vertical; }
 .auth-form textarea:focus { border-color: #9dc8a8; box-shadow: 0 0 0 3px rgba(37,131,75,.09); }

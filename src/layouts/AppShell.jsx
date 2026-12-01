@@ -26,6 +26,19 @@ const navigationByRole = {
       { label: 'My Profile', icon: 'profile', description: 'Your personal details' },
     ],
   },
+  guest: {
+    section: 'GUEST ACCESS',
+    workspace: 'Guest reading',
+    homePage: 'Guest Home',
+    primary: [
+      { label: 'Guest Home', icon: 'home' },
+      { label: 'Bible', icon: 'bible' },
+    ],
+    more: [
+      { label: 'Daily Devotional', icon: 'events', description: 'Read parish-published devotional content' },
+      { label: 'Sunday School Lessons', icon: 'workspace', description: 'Browse parish-published lessons' },
+    ],
+  },
   worker: {
     section: 'WORKER SPACE',
     workspace: 'Worker workspace',
@@ -40,6 +53,7 @@ const navigationByRole = {
       { label: 'Events', icon: 'events', description: 'Programmes and registration' },
       { label: 'Announcements', icon: 'announcements', description: 'Updates from the parish' },
       { label: 'Sermons', icon: 'bible', description: 'Read published sermons' },
+      { label: 'Bible', icon: 'bible', description: 'Read open-licensed Yoruba, Igbo and English translations' },
       { label: 'Sunday School Lessons', icon: 'workspace', description: 'Study published weekly lessons' },
       { label: 'Daily Devotional', icon: 'events', description: 'Read the daily devotional' },
       { label: 'Live Stream', icon: 'clock', description: 'Watch live services' },
@@ -64,6 +78,7 @@ const navigationByRole = {
       { label: 'Content', icon: 'bible', description: 'Publish sermons, lessons and devotionals' },
       { label: 'Announcements', icon: 'announcements', description: 'Publish parish updates' },
       { label: 'Sermons', icon: 'bible', description: 'Read published sermons' },
+      { label: 'Bible', icon: 'bible', description: 'Read open-licensed Yoruba, Igbo and English translations' },
       { label: 'Sunday School Lessons', icon: 'workspace', description: 'Study published weekly lessons' },
       { label: 'Daily Devotional', icon: 'events', description: 'Read the daily devotional' },
       { label: 'Live Stream', icon: 'clock', description: 'Manage and watch live services' },
@@ -186,7 +201,9 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
             <strong>{displayName}</strong>
             <span>{user.role}</span>
           </div>
-          <button className="sidebar-signout" onClick={onSignOut}>Sign out</button>
+          <button className="sidebar-signout" onClick={onSignOut}>
+            {user.role === 'guest' ? 'Exit guest mode' : 'Sign out'}
+          </button>
         </div>
       </aside>
 
@@ -202,7 +219,7 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
           </div>
           <div className="topbar-actions">
             <span className="member-badge"><span /> {navigation.workspace}</span>
-            <button
+            {user.role !== 'guest' && <button
               className="icon-button notification-button"
               aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
               aria-haspopup="dialog"
@@ -218,7 +235,7 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}
-            </button>
+            </button>}
             <div className="topbar-profile" ref={profileMenuRef}>
               <button
                 className="topbar-profile-button"
@@ -236,9 +253,9 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
                 <div className="profile-menu" role="menu" aria-label="Profile menu">
                   <div className="profile-menu-heading">
                     <strong>{displayName}</strong>
-                    <small>{user.role}</small>
+                    <small>{user.role === 'guest' ? 'Guest mode' : user.role}</small>
                   </div>
-                  <button
+                  {user.role !== 'guest' && <button
                     className="profile-menu-item"
                     role="menuitem"
                     aria-current={activePage === 'My Profile' ? 'page' : undefined}
@@ -246,14 +263,14 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
                     type="button"
                   >
                     My profile
-                  </button>
+                  </button>}
                   <button
                     className="profile-menu-item profile-menu-signout"
                     role="menuitem"
                     onClick={onSignOut}
                     type="button"
                   >
-                    Sign out
+                    {user.role === 'guest' ? 'Exit guest mode' : 'Sign out'}
                   </button>
                 </div>
               )}

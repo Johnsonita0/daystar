@@ -391,3 +391,44 @@ export function fetchPublishedContent(contentType, { signal } = {}) {
 export function fetchLiveStream({ signal } = {}) {
   return request('/live-stream', { signal })
 }
+
+export function fetchBibleTranslations({ signal } = {}) {
+  return request('/bible/translations', { signal })
+}
+
+export function fetchBibleBooks(translationId, { signal } = {}) {
+  return request(`/bible/translations/${encodeURIComponent(translationId)}/books`, { signal })
+}
+
+export function fetchBibleChapters(translationId, bookId, { signal } = {}) {
+  return request(
+    `/bible/translations/${encodeURIComponent(translationId)}/books/${encodeURIComponent(bookId)}/chapters`,
+    { signal },
+  )
+}
+
+export function fetchBibleChapter(translationId, bookId, chapterId, { signal } = {}) {
+  return request(
+    `/bible/translations/${encodeURIComponent(translationId)}/books/${encodeURIComponent(bookId)}/chapters/${encodeURIComponent(chapterId)}`,
+    { signal },
+  )
+}
+
+export function fetchBibleNotes({ translationId, bookId, chapterId, accessToken, signal }) {
+  const query = new URLSearchParams({ translationId, bookId, chapterId })
+  return request(`/bible/notes?${query}`, { accessToken, signal })
+}
+
+export function saveBibleNote(note, accessToken) {
+  return request('/bible/notes', { method: 'PUT', body: note, accessToken })
+}
+
+export function deleteBibleNote({ translationId, bookId, chapterId, verseNumber, accessToken }) {
+  const query = new URLSearchParams({
+    translationId,
+    bookId,
+    chapterId,
+    verseNumber: String(verseNumber),
+  })
+  return request(`/bible/notes?${query}`, { method: 'DELETE', accessToken })
+}

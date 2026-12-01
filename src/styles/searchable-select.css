@@ -27,4 +27,5 @@
 .searchable-select-option:hover,.searchable-select-option.is-highlighted { color: #1d6035; background: #eff7f0; }
 .searchable-select-option[aria-selected="true"] { color: #1d6035; font-weight: 700; }
 .searchable-select-option:disabled { color: #a0a9b5; cursor: not-allowed; }
+.searchable-select-group-label { padding: 8px 9px 4px; color: #8792a0; font-size: 9px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
 .searchable-select-empty { margin: 0; padding: 12px 9px; color: #8792a0; font-size: 10px; }

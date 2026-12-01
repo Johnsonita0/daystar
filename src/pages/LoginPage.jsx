@@ -3,7 +3,7 @@ import Icon from '../components/Icon.jsx'
 import Toast from '../components/Toast.jsx'
 import '../styles/auth.css'
 
-export default function LoginPage({ onSignIn, onRequestCode, onVerifyCode, notice, onBack }) {
+export default function LoginPage({ onSignIn, onRequestCode, onVerifyCode, notice, onBack, onEnterGuest }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [toastMessage, setToastMessage] = useState('')
@@ -178,6 +178,9 @@ export default function LoginPage({ onSignIn, onRequestCode, onVerifyCode, notic
           <p className="auth-account-note">
             Need to join Daystar? <a href="/register">Apply for membership</a>. Accounts are activated by the parish administrator.
           </p>
+          <button className="button button-outline auth-guest-button" type="button" onClick={onEnterGuest}>
+            Continue as guest
+          </button>
         </div>
       </section>
       <Toast

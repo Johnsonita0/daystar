@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import AppShell, { getNavigationForRole } from './layouts/AppShell.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 import BusinessBoard from './pages/BusinessBoard.jsx'
+import BibleReader from './pages/BibleReader.jsx'
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx'
+import GuestHomePage from './pages/GuestHomePage.jsx'
 import LiveStreamPage from './pages/LiveStreamPage.jsx'
 import MemberApplicationPage from './pages/MemberApplicationPage.jsx'
 import MemberProfilePage from './pages/MemberProfilePage.jsx'
@@ -89,7 +91,10 @@ function AppContent() {
   const [session, setSession] = useState(null)
   const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [authNotice, setAuthNotice] = useState('')
-  const [activePage, setActivePage] = useState('Home')
+  const [activePage, setActivePage] = useState(
+    window.location.pathname === '/app/guest' ? 'Guest Home' : 'Home',
+  )
+  const [isGuest, setIsGuest] = useState(window.location.pathname === '/app/guest')
   const [openBusinessRequest, setOpenBusinessRequest] = useState(false)
   const { setCurrentDestination } = useNotifications()
   useToastMessages([{ key: 'auth-notice', message: authNotice }])
@@ -102,8 +107,9 @@ function AppContent() {
     let active = true
     let loadingTimer
     const loadingStartedAt = Date.now()
-    const savedSession = loadSession()
-    const showLoadingSplash = window.location.pathname !== '/' && Boolean(savedSession)
+    const guestPath = window.location.pathname === '/app/guest'
+    const savedSession = guestPath ? null : loadSession()
+    const showLoadingSplash = window.location.pathname !== '/' && !guestPath && Boolean(savedSession)
 
     async function restoreSession() {
       try {
@@ -218,6 +224,7 @@ function AppContent() {
     const accessToken = session?.accessToken
     clearSession()
     setSession(null)
+    setIsGuest(false)
     setActivePage('Home')
     setAuthNotice('')
     window.history.replaceState(null, '', '/')
@@ -227,18 +234,26 @@ function AppContent() {
       try {
         await signOut(accessToken)
       } catch (error) {
-        setAuthNotice(`You are signed out on this device, but server sign-out failed: ${error.message}`)
+        setAuthNotice(`This device is signed out, but other devices may still be signed in: ${error.message}`)
       }
     }
   }
 
+  function handleEnterGuest() {
+    setAuthNotice('')
+    setIsGuest(true)
+    setActivePage('Guest Home')
+    window.history.replaceState(null, '', '/app/guest')
+    applyPwaProfile('/app/guest')
+  }
+
   const currentPath = window.location.pathname
 
-  if (isCheckingSession && currentPath !== '/') {
+  if (isCheckingSession && currentPath !== '/' && !isGuest) {
     return <SplashPage isLoading />
   }
 
-  if (!session) {
+  if (!session && !isGuest) {
     if (currentPath === '/register') return <MemberApplicationPage />
     const isAdminPath = currentPath === '/admin' || currentPath.startsWith('/admin/')
     const isAppPath = currentPath === '/app' || currentPath.startsWith('/app/')
@@ -248,6 +263,7 @@ function AppContent() {
           onSignIn={handleSignIn}
           onRequestCode={handleSignInCodeRequest}
           onVerifyCode={handleSignInCodeVerification}
+          onEnterGuest={handleEnterGuest}
           onBack={() => {
             window.history.replaceState(null, '', '/')
             applyPwaProfile('/')
@@ -260,7 +276,12 @@ function AppContent() {
     )
   }
 
-  const { user, accessToken } = session
+  const user = session?.user ?? {
+    id: 'guest',
+    displayName: 'Guest',
+    role: 'guest',
+  }
+  const accessToken = session?.accessToken
   if (user.mustChangePassword) {
     return <ChangePasswordPage onChangePassword={handlePasswordChange} onSignOut={handleSignOut} />
   }
@@ -280,7 +301,13 @@ function AppContent() {
   }
 
   let page
-  if (activePage === 'More') {
+  if (activePage === 'Bible') {
+    page = <BibleReader accessToken={accessToken} />
+  } else if (user.role === 'guest' && activePage === 'Guest Home') {
+    page = <GuestHomePage onNavigate={onNavigate} />
+  } else if (user.role === 'guest' && contentTypeByPage[activePage]) {
+    page = <PublishedContentPage contentType={contentTypeByPage[activePage]} title={activePage} />
+  } else if (activePage === 'More') {
     page = (
       <MorePage
         items={navigation.more}

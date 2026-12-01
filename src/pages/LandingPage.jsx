@@ -195,6 +195,7 @@ export default function LandingPage() {
           <div className="landing-hero-actions">
             <button className="landing-primary-button" onClick={scrollToVisit}>Plan your visit</button>
             <a className="landing-text-button" href="#about">Discover Daystar</a>
+            <a className="landing-text-button" href="/app/guest">Explore as guest</a>
           </div>
         </div>
         <div className="landing-hero-controls">

@@ -1,6 +1,7 @@
 const paths = {
   home: <><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9M9 20v-6h6v6" /></>,
   bible: <><path d="M5 3.5h11a3 3 0 0 1 3 3V20H7a3 3 0 0 1-3-3V5a1.5 1.5 0 0 1 1.5-1.5Z" /><path d="M8 8h7M8 12h7M8 16h4" /><path d="M4 17a3 3 0 0 1 3-3" /></>,
+  note: <><path d="M6 3.5h9l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V5a1.5 1.5 0 0 1 1-1.5Z" /><path d="M14 3.5V8h5M8 12h8M8 16h5" /></>,
   community: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
   workspace: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M8 4V2m8 2V2M3 9h18M8 13h3m-3 3h7" /></>,
   events: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18m-13 4h3m-3 3h6" /></>,

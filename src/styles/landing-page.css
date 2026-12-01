@@ -45,7 +45,7 @@
 .landing-hero h1 { max-width: 700px; margin: 0 0 18px; font: 500 clamp(43px,6.7vw,82px)/.98 Georgia, 'Times New Roman', serif; letter-spacing: -.055em; }
 .landing-hero blockquote { max-width: 540px; margin: 0; color: rgba(255,255,255,.87); font: 400 clamp(14px,1.5vw,17px)/1.8 'Segoe UI',Arial,sans-serif; }
 .landing-hero-reference { margin: 15px 0 0; color: #e4c881; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
-.landing-hero-actions { display: flex; align-items: center; gap: 25px; margin-top: 32px; }
+.landing-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 25px; margin-top: 32px; }
 .landing-primary-button { display: inline-flex; min-height: 47px; align-items: center; justify-content: center; padding: 0 20px; border: 0; color: #263d2d; background: #e3c77e; cursor: pointer; font-size: 10px; font-weight: 800; transition: background .18s ease, transform .18s ease; }
 .landing-primary-button:hover { transform: translateY(-2px); background: #f0d998; }
 .landing-primary-button:disabled { opacity: .7; cursor: wait; transform: none; }
