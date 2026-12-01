@@ -17,6 +17,7 @@ import HomePage from './pages/HomePage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MorePage from './pages/MorePage.jsx'
+import OfferingPage from './pages/OfferingPage.jsx'
 import SplashPage from './pages/SplashPage.jsx'
 import WorkerDashboard from './pages/WorkerDashboard.jsx'
 import Icon from './components/Icon.jsx'
@@ -62,6 +63,7 @@ const pageTitles = {
   Notes: 'My Notes',
   'ID Card': 'My ID Card',
   Settings: 'Settings',
+  Offering: 'Offering',
 }
 
 function ComingSoon({ page, icon, onBack }) {
@@ -380,6 +382,10 @@ function AppContent() {
         onNavigate={onNavigate}
       />
     )
+  } else if (activePage === 'Offering') {
+    page = user.role === 'admin'
+      ? <AdminDashboard user={user} accessToken={accessToken} onNavigate={onNavigate} menuItems={menuItems} section="Offering" />
+      : <OfferingPage accessToken={accessToken} />
   } else if (activePage === 'My Profile') {
     page = (
       <MemberProfilePage

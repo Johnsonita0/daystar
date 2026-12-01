@@ -11,10 +11,11 @@ const navigationByRole = {
     primary: [
       { label: 'Home', icon: 'home' },
       { label: 'Bible', icon: 'bible' },
-      { label: 'Community', icon: 'community' },
+      { label: 'Offering', icon: 'offering' },
     ],
     more: [
       { label: 'Workspace', icon: 'workspace', description: 'Your parish tools and saved activity' },
+      { label: 'Community', icon: 'community', description: 'Parish community' },
       { label: 'Events', icon: 'events', description: 'Programmes and registration' },
       { label: 'Announcements', icon: 'announcements', description: 'Updates from the parish' },
       { label: 'Sermons', icon: 'bible', description: 'Read published sermons' },
@@ -53,6 +54,7 @@ const navigationByRole = {
     ],
     more: [
       { label: 'Community', icon: 'community', description: 'Parish community' },
+      { label: 'Offering', icon: 'offering', description: 'View parish offering account details' },
       { label: 'Events', icon: 'events', description: 'Programmes and registration' },
       { label: 'Announcements', icon: 'announcements', description: 'Updates from the parish' },
       { label: 'Sermons', icon: 'bible', description: 'Read published sermons' },
@@ -79,6 +81,7 @@ const navigationByRole = {
     ],
     more: [
       { label: 'Landing Page', icon: 'workspace', description: 'Edit public parish website content and photos' },
+      { label: 'Offering', icon: 'offering', description: 'Manage approved parish offering account details' },
       { label: 'Visit Planner', icon: 'events', description: 'Review prospective visitor requests' },
       { label: 'Departments', icon: 'community', description: 'Manage department members and leaders' },
       { label: 'Content', icon: 'bible', description: 'Publish sermons, lessons and devotionals' },

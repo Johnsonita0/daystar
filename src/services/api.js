@@ -180,6 +180,46 @@ export function fetchSignedInUser(accessToken) {
   return request('/auth/me', { accessToken })
 }
 
+export function fetchOfferingAccounts({ signal } = {}) {
+  return request('/offering/accounts', { signal })
+}
+
+export function fetchOfferingStatus({ signal } = {}) {
+  return request('/offering/status', { signal })
+}
+
+export function fetchPaystackBanks(accessToken, { signal } = {}) {
+  return request('/offering/banks', { accessToken, signal })
+}
+
+export function verifyOfferingAccount(bankCode, accountNumber, accessToken) {
+  return request('/offering/verify-account', {
+    method: 'POST',
+    body: { bankCode, accountNumber },
+    accessToken,
+  })
+}
+
+export function fetchAdminOfferingAccounts(accessToken, { signal } = {}) {
+  return request('/admin/offering/accounts', { accessToken, signal })
+}
+
+export function saveAdminOfferingAccount(account, accessToken) {
+  return request('/admin/offering/accounts', {
+    method: 'POST',
+    body: account,
+    accessToken,
+  })
+}
+
+export function updateAdminOfferingAccount(accountId, changes, accessToken) {
+  return request(`/admin/offering/accounts/${encodeURIComponent(accountId)}`, {
+    method: 'PATCH',
+    body: changes,
+    accessToken,
+  })
+}
+
 export function refreshSession(refreshToken) {
   return request('/auth/refresh', {
     method: 'POST',

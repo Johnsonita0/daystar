@@ -1,0 +1,54 @@
+.offering-page, .admin-offering { max-width: 980px; margin: 0 auto; }
+.offering-heading { margin-bottom: 22px; }
+.offering-heading h1 { margin: 8px 0 5px; color: var(--navy); font-size: 25px; letter-spacing: -.04em; }
+.offering-heading p { margin: 0; color: #7d8999; font-size: 12px; }
+.offering-account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.offering-account-card { padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+.offering-account-top { display: flex; align-items: center; justify-content: space-between; }
+.offering-account-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 9px; color: #197746; background: #edf6ef; }
+.offering-verified { display: flex; align-items: center; gap: 5px; color: #197746; font-size: 10px; font-weight: 700; }
+.offering-account-card h2 { margin: 15px 0 12px; color: #35445a; font-size: 16px; }
+.offering-account-card dl { display: grid; gap: 10px; margin: 0; }
+.offering-account-card dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.offering-account-card dt { color: #8792a0; font-size: 10px; }
+.offering-account-card dd { margin: 0; color: #35445a; font-size: 12px; font-weight: 700; text-align: right; }
+.offering-account-number { display: flex; align-items: center; gap: 8px; }
+.offering-account-number strong { letter-spacing: .08em; }
+.offering-account-number button { border: 0; border-radius: 6px; color: #197746; background: #edf6ef; cursor: pointer; font-size: 9px; padding: 5px 7px; }
+.offering-empty { max-width: 420px; margin: 40px auto; text-align: center; }
+.offering-empty > span { display: grid; width: 58px; height: 58px; margin: auto; place-items: center; border-radius: 50%; color: #197746; background: #edf6ef; }
+.offering-empty h2 { margin: 12px 0 5px; font-size: 16px; }
+.offering-empty p { color: #8792a0; font-size: 11px; }
+.offering-error, .offering-notice { margin: 12px 0; padding: 10px 12px; border-radius: 8px; font-size: 11px; }
+.offering-error { color: #8c3038; background: #fff1f2; }
+.offering-notice { color: #197746; background: #edf6ef; }
+.admin-offering-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+.admin-offering-form label { display: grid; gap: 7px; color: #65738a; font-size: 10px; font-weight: 700; }
+.admin-offering-form input, .admin-offering-form select { width: 100%; height: 40px; padding: 0 10px; border: 1px solid #dde3ea; border-radius: 7px; color: #35445a; background: #fff; font-size: 12px; }
+.admin-offering-name-row { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 8px; }
+.admin-offering-active { grid-column: 1 / -1; display: flex !important; align-items: center; flex-direction: row; gap: 8px !important; }
+.admin-offering-active input { width: 16px; height: 16px; }
+.admin-offering-form > .button { justify-self: start; }
+.admin-offering-list { margin-top: 18px; }
+.admin-offering-list h2 { color: #35445a; font-size: 15px; }
+.admin-offering-account { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; margin-top: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: #fff; }
+.admin-offering-account > div { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.admin-offering-account strong { font-size: 12px; }
+.admin-offering-account small { overflow: hidden; color: #8792a0; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.offering-empty-inline { color: #8792a0; font-size: 11px; }
+.offering-setup-message { min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.offering-setup-art { position: relative; width: 112px; height: 112px; display: grid; place-items: center; }
+.offering-setup-orbit { position: absolute; inset: 8px; border: 1px solid #b8d8c1; border-radius: 50%; animation: offering-orbit 8s linear infinite; }
+.offering-setup-orbit::after { content: ''; position: absolute; top: 5px; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: #45a263; box-shadow: 0 78px 0 #45a263; }
+.offering-setup-icon { position: relative; z-index: 1; display: grid; width: 64px; height: 64px; place-items: center; border-radius: 18px; color: #197746; background: #edf6ef; box-shadow: 0 12px 30px rgba(25, 116, 70, .12); }
+@keyframes offering-orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .offering-setup-orbit { animation: none; }
+}
+@media (max-width: 620px) {
+  .offering-account-grid, .admin-offering-form { grid-template-columns: 1fr; }
+  .offering-account-card dl div { align-items: flex-start; }
+  .admin-offering-name-row { grid-template-columns: 1fr; }
+  .admin-offering-account { grid-template-columns: auto 1fr; }
+  .admin-offering-account .button { grid-column: 1 / -1; }
+}
