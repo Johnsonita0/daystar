@@ -78,7 +78,7 @@ export default function PwaInstallPrompt() {
     }
   }
 
-  if (!profile || installed || dismissed) return null
+  if (!profile || installed || dismissed || (!installEvent && !isIosDevice() && !installError)) return null
 
   return (
     <>
@@ -89,7 +89,12 @@ export default function PwaInstallPrompt() {
           <span>Keep your Daystar workspace one tap away.</span>
           {installError && <span className="pwa-install-error" role="status">{installError}</span>}
         </div>
-        <button className="pwa-install-action" onClick={handleInstall} type="button">
+        <button
+          className="pwa-install-action"
+          disabled={!installEvent && !isIosDevice()}
+          onClick={handleInstall}
+          type="button"
+        >
           {installEvent || !isIosDevice() ? 'Install app' : 'How to install'}
         </button>
         <button

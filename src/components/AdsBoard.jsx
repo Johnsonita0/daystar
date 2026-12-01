@@ -10,6 +10,12 @@ const adBackgrounds = [
   'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=80',
 ]
 
+const systemAdBackgrounds = [
+  'https://images.unsplash.com/photo-1573164574511-73c773193279?auto=format&fit=crop&w=1400&q=80',
+  'https://images.unsplash.com/photo-1655720357872-ce227e4164ba?auto=format&fit=crop&w=1400&q=80',
+  'https://images.unsplash.com/photo-1573167101669-476636b96cea?auto=format&fit=crop&w=1400&q=80',
+]
+
 const systemAdvertisements = [
   {
     id: 'system-advertise',
@@ -63,6 +69,7 @@ export default function AdsBoard({ onNavigate, isAdmin = false }) {
   }, [slides.length, showingSystemAds])
 
   const activeAdvertisement = slides[activeIndex % slides.length]
+  const backgrounds = showingSystemAds ? systemAdBackgrounds : adBackgrounds
 
   return (
     <section className="ads-board" aria-label="Daystar advertisements">
@@ -70,7 +77,7 @@ export default function AdsBoard({ onNavigate, isAdmin = false }) {
         <article
           className="ads-board-slide"
           key={activeAdvertisement.id}
-          style={{ '--ad-background': `url("${adBackgrounds[activeIndex % adBackgrounds.length]}")` }}
+          style={{ '--ad-background': `url("${backgrounds[activeIndex % backgrounds.length]}")` }}
         >
           <div className="ads-board-slide-copy">
             <span className="ads-board-eyebrow">

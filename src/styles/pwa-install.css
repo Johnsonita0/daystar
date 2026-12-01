@@ -4,10 +4,11 @@
   bottom: 20px;
   z-index: 1150;
   display: flex;
-  width: min(390px,calc(100vw - 32px));
+  box-sizing: border-box;
+  width: min(420px,calc(100vw - 32px));
   align-items: center;
-  gap: 11px;
-  padding: 12px;
+  gap: 12px;
+  padding: 14px;
   border: 1px solid #dfeae1;
   border-radius: 12px;
   background: #fff;
@@ -21,11 +22,12 @@
   object-fit: cover;
 }
 .pwa-install-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
-.pwa-install-copy strong { color: #26364c; font-size: 11px; }
-.pwa-install-copy > span { color: #788496; font-size: 9px; line-height: 1.4; }
+.pwa-install-copy strong { color: #26364c; font-size: 13px; }
+.pwa-install-copy > span { color: #788496; font-size: 11px; line-height: 1.45; }
 .pwa-install-copy .pwa-install-error { color: #9f2d35; }
-.pwa-install-action { flex: 0 0 auto; min-height: 34px; padding: 0 10px; border: 0; border-radius: 6px; color: #fff; background: #197746; cursor: pointer; font-size: 9px; font-weight: 700; }
+.pwa-install-action { flex: 0 0 auto; min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; color: #fff; background: #197746; cursor: pointer; font-size: 11px; font-weight: 700; }
 .pwa-install-action:hover { background: #135c35; }
+.pwa-install-action:disabled { cursor: default; opacity: .65; }
 .pwa-install-dismiss { display: grid; flex: 0 0 26px; width: 26px; height: 26px; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #788496; background: transparent; cursor: pointer; font-size: 20px; line-height: 1; }
 .pwa-install-dismiss:hover { color: #26364c; background: #f0f4f1; }
 .pwa-install-backdrop { position: fixed; inset: 0; z-index: 1300; display: grid; place-items: center; padding: 20px; background: rgba(15,27,23,.4); }
@@ -36,5 +38,7 @@
 @media (max-width: 560px) {
   .pwa-install-prompt { right: 12px; bottom: 12px; gap: 8px; padding: 10px; }
   .pwa-install-icon { flex-basis: 34px; width: 34px; height: 34px; }
-  .pwa-install-action { padding: 0 8px; }
+  .pwa-install-copy strong { font-size: 12px; }
+  .pwa-install-copy > span { font-size: 10px; }
+  .pwa-install-action { padding: 0 8px; font-size: 10px; }
 }

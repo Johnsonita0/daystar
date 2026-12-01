@@ -95,6 +95,7 @@ function AdminOverview({ user, accessToken, onNavigate, menuItems, section }) {
           <ParishAnnouncement onNavigate={onNavigate} />
         </>
       )}
+
       <header className="admin-welcome">
         <div>
           <span className="eyebrow"><span className="eyebrow-dot" /> {section === 'Overview' ? 'PARISH OVERVIEW' : 'BUSINESS ADVERTS'}</span>
@@ -103,19 +104,6 @@ function AdminOverview({ user, accessToken, onNavigate, menuItems, section }) {
         </div>
         <span className="admin-workspace-mark"><Icon name="community" size={18} /> ADMIN WORKSPACE</span>
       </header>
-
-      {section === 'Overview' && (
-        <>
-          <AdminBirthdayReminders accessToken={accessToken} onNavigate={onNavigate} />
-          <DashboardUpdatesCarousel
-            role={user.role}
-            accessToken={accessToken}
-            menuItems={menuItems}
-            onNavigate={onNavigate}
-            adminDashboard={dashboard}
-          />
-        </>
-      )}
 
       {section === 'Overview' && <section className="admin-metrics" aria-label="Parish metrics">
         <article className="admin-metric-card">
@@ -191,6 +179,20 @@ function AdminOverview({ user, accessToken, onNavigate, menuItems, section }) {
           <button onClick={() => onNavigate('Events')}><Icon name="events" size={18} /> Create event</button>
         </aside>}
       </div>
+
+      {section === 'Overview' && (
+        <>
+          <AdminBirthdayReminders accessToken={accessToken} onNavigate={onNavigate} />
+          <DashboardUpdatesCarousel
+            role={user.role}
+            accessToken={accessToken}
+            menuItems={menuItems}
+            onNavigate={onNavigate}
+            adminDashboard={dashboard}
+          />
+        </>
+      )}
+
       {section === 'Business Ads' && <AdminAds accessToken={accessToken} />}
     </div>
   )

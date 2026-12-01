@@ -117,10 +117,31 @@ function getUpdateText(record) {
     || record.submittedAt
     || record.submitted_at
     || record.serviceDate
+    || record.event_date
+    || record.start_date
   const formattedDate = date && !Number.isNaN(new Date(date).getTime())
     ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(date))
     : ''
   return { title, detail, date: formattedDate }
+}
+
+function getRecordTimestamp(record) {
+  if (!record || typeof record !== 'object') return 0
+  const date = record.published_at
+    || record.created_at
+    || record.submittedAt
+    || record.submitted_at
+    || record.serviceDate
+    || record.event_date
+    || record.start_date
+  const timestamp = date ? new Date(date).getTime() : 0
+  return Number.isNaN(timestamp) ? 0 : timestamp
+}
+
+function getLatestRecords(records) {
+  return [...records]
+    .sort((first, second) => getRecordTimestamp(second) - getRecordTimestamp(first))
+    .slice(0, 3)
 }
 
 export default function DashboardUpdatesCarousel({
@@ -138,8 +159,6 @@ export default function DashboardUpdatesCarousel({
   const [feedErrors, setFeedErrors] = useState({})
   const [loading, setLoading] = useState(true)
   const [retryToken, setRetryToken] = useState(0)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -189,29 +208,60 @@ export default function DashboardUpdatesCarousel({
     return () => controller.abort()
   }, [accessToken, adminDashboard, initialDashboard, retryToken, role])
 
-  useEffect(() => {
-    if (paused || menuItems.length < 2) return undefined
-    const timer = window.setInterval(() => {
-      setActiveIndex((index) => (index + 1) % menuItems.length)
-    }, 5000)
-    return () => window.clearInterval(timer)
-  }, [menuItems.length, paused])
-
-  useEffect(() => {
-    if (activeIndex >= menuItems.length) setActiveIndex(0)
-  }, [activeIndex, menuItems.length])
-
   if (!menuItems.length) return null
 
-  const item = menuItems[activeIndex]
-  const feed = getFeedForMenu(item, role)
-  const feedError = feed ? feedErrors[feed] : ''
-  const records = getRecords(item, role, feeds).slice(0, 3)
+  return (
+    <section className="dashboard-updates" aria-label="Recent updates by menu">
+      <header className="dashboard-updates-heading">
+        <div>
+          <span className="eyebrow">YOUR WORKSPACE</span>
+          <h2>Recent updates by menu</h2>
+        </div>
+      </header>
+      <div className="dashboard-updates-grid">
+        {menuItems.map((item) => {
+          const feed = getFeedForMenu(item, role)
+          return (
+            <DashboardMenuCard
+              key={item.label}
+              item={item}
+              loading={loading}
+              feedError={feed ? feedErrors[feed] : ''}
+              records={getLatestRecords(getRecords(item, role, feeds))}
+              onOpen={() => onNavigate(item.label)}
+              onRetry={() => setRetryToken((value) => value + 1)}
+            />
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+function DashboardMenuCard({ item, loading, feedError, records, onOpen, onRetry }) {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+
+  useEffect(() => {
+    if (paused || records.length < 2) return undefined
+    const timer = window.setInterval(() => {
+      setActiveIndex((index) => (index + 1) % records.length)
+    }, 5000)
+    return () => window.clearInterval(timer)
+  }, [paused, records.length])
+
+  useEffect(() => {
+    if (activeIndex >= records.length) setActiveIndex(0)
+  }, [activeIndex, records.length])
+
+  const record = records[activeIndex]
+  const update = record ? getUpdateText(record) : null
+  const titleId = `dashboard-menu-${item.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
 
   return (
-    <section
-      className="dashboard-updates"
-      aria-label="Recent updates from workspace menus"
+    <article
+      className="dashboard-menu-card"
+      aria-labelledby={titleId}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -219,78 +269,46 @@ export default function DashboardUpdatesCarousel({
         if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false)
       }}
     >
-      <header className="dashboard-updates-heading">
-        <div>
-          <span className="eyebrow">YOUR WORKSPACE</span>
-          <h2>Recent updates</h2>
-        </div>
-        <div className="dashboard-updates-controls">
-          <button
-            aria-label="Previous menu updates"
-            disabled={menuItems.length < 2}
-            onClick={() => setActiveIndex((index) => (index - 1 + menuItems.length) % menuItems.length)}
-            type="button"
-          >
-            <Icon name="chevron" size={16} />
-          </button>
-          <button
-            aria-label="Next menu updates"
-            disabled={menuItems.length < 2}
-            onClick={() => setActiveIndex((index) => (index + 1) % menuItems.length)}
-            type="button"
-          >
-            <Icon name="chevron" size={16} />
-          </button>
-        </div>
+      <header className="dashboard-menu-card-heading">
+        <span className="dashboard-updates-icon"><Icon name={item.icon} size={19} /></span>
+        <span className="dashboard-menu-card-title">
+          <h3 id={titleId}>{item.label}</h3>
+          <small>{item.description || 'Recent activity from this menu'}</small>
+        </span>
+        <button className="text-link" onClick={onOpen} type="button">Open</button>
       </header>
-      <article className="dashboard-updates-slide" aria-live="polite">
-        <div className="dashboard-updates-menu">
-          <span className="dashboard-updates-icon"><Icon name={item.icon} size={20} /></span>
-          <span>
-            <small>{item.label}</small>
-            <strong>{item.description}</strong>
-          </span>
-          <button className="text-link" onClick={() => onNavigate(item.label)} type="button">Open</button>
-        </div>
-        <div className="dashboard-updates-content">
-          {loading ? (
-            <p className="dashboard-updates-empty" role="status">Loading recent updates…</p>
-          ) : feedError ? (
-            <div className="dashboard-updates-error" role="alert">
-              <p>{feedError}</p>
-              <button className="text-link" onClick={() => setRetryToken((value) => value + 1)} type="button">Retry</button>
-            </div>
-          ) : records.length ? (
-            <ul>
-              {records.map((record, index) => {
-                const update = getUpdateText(record)
-                return (
-                  <li key={record.id || `${item.label}-${index}`}>
-                    <span><strong>{update.title}</strong>{update.detail && <small>{update.detail}</small>}</span>
-                    {update.date && <time>{update.date}</time>}
-                  </li>
-                )
-              })}
-            </ul>
-          ) : (
-            <p className="dashboard-updates-empty">
-              {feed ? 'No recent updates yet.' : 'This menu is being prepared; updates will appear here when available.'}
-            </p>
-          )}
-        </div>
-      </article>
-      <div className="dashboard-updates-pagination" aria-label="Menu update slides">
-        {menuItems.map((menu, index) => (
-          <button
-            aria-label={`${menu.label} updates`}
-            aria-current={index === activeIndex ? 'true' : undefined}
-            className={index === activeIndex ? 'is-active' : ''}
-            key={menu.label}
-            onClick={() => setActiveIndex(index)}
-            type="button"
-          />
-        ))}
+      <div className="dashboard-menu-card-content">
+        {loading ? (
+          <p className="dashboard-updates-empty" role="status">Loading updates…</p>
+        ) : feedError ? (
+          <div className="dashboard-updates-error" role="alert">
+            <p>{feedError}</p>
+            <button className="text-link" onClick={onRetry} type="button">Retry</button>
+          </div>
+        ) : update ? (
+          <div className="dashboard-menu-update" aria-live="polite">
+            <strong>{update.title}</strong>
+            {update.detail && <small>{update.detail}</small>}
+            {update.date && <time>{update.date}</time>}
+          </div>
+        ) : (
+          <p className="dashboard-updates-empty">No recent updates yet.</p>
+        )}
       </div>
-    </section>
+      {!loading && !feedError && records.length > 1 && (
+        <div className="dashboard-menu-pagination" aria-label={`${item.label} recent updates`}>
+          {records.map((entry, index) => (
+            <button
+              aria-label={`Show update ${index + 1} of ${records.length}`}
+              aria-current={index === activeIndex ? 'true' : undefined}
+              className={index === activeIndex ? 'is-active' : ''}
+              key={entry.id || `${item.label}-${index}`}
+              onClick={() => setActiveIndex(index)}
+              type="button"
+            />
+          ))}
+        </div>
+      )}
+    </article>
   )
 }

@@ -1,33 +1,26 @@
 .dashboard-updates { margin: 24px 0; padding: 18px; border: 1px solid #e3ebe5; border-radius: 12px; background: linear-gradient(120deg,#fff 40%,#f3f8f3 100%); }
-.dashboard-updates-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.dashboard-updates-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .dashboard-updates-heading h2 { margin: 5px 0 0; color: #2b3a4e; font: 700 15px 'Segoe UI',Arial,sans-serif; }
-.dashboard-updates-controls { display: flex; gap: 6px; }
-.dashboard-updates-controls button { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #dfe9e1; border-radius: 50%; color: #34784a; background: #fff; cursor: pointer; }
-.dashboard-updates-controls button:first-child svg { transform: rotate(180deg); }
-.dashboard-updates-controls button:hover:not(:disabled) { border-color: #9bc8a7; background: #f0f8f2; }
-.dashboard-updates-controls button:disabled { cursor: default; opacity: .5; }
-.dashboard-updates-slide { display: grid; grid-template-columns: minmax(180px,.8fr) minmax(0,1.2fr); gap: 16px; padding: 13px; border: 1px solid #edf1ed; border-radius: 9px; background: rgba(255,255,255,.82); }
-.dashboard-updates-menu { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.dashboard-updates-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 12px; }
+.dashboard-menu-card { display: flex; min-width: 0; min-height: 148px; flex-direction: column; padding: 13px; border: 1px solid #e7eee8; border-radius: 10px; background: rgba(255,255,255,.88); }
+.dashboard-menu-card-heading { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .dashboard-updates-icon { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 9px; color: #237b48; background: #eef7f0; }
-.dashboard-updates-menu > span:nth-child(2) { display: grid; min-width: 0; flex: 1; gap: 4px; }
-.dashboard-updates-menu small { color: #287447; font-size: 10px; font-weight: 700; }
-.dashboard-updates-menu strong { color: #8792a0; font-size: 9px; font-weight: 400; line-height: 1.4; }
-.dashboard-updates-menu .text-link { flex: 0 0 auto; font-size: 9px; }
-.dashboard-updates-content { min-width: 0; }
-.dashboard-updates-content ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.dashboard-updates-content li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 7px; border-bottom: 1px solid #edf0ed; }
-.dashboard-updates-content li:last-child { padding-bottom: 0; border-bottom: 0; }
-.dashboard-updates-content li > span { display: grid; min-width: 0; gap: 3px; }
-.dashboard-updates-content li strong { overflow: hidden; color: #36445a; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.dashboard-updates-content li small,.dashboard-updates-content time { color: #8792a0; font-size: 9px; line-height: 1.4; }
-.dashboard-updates-content li small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dashboard-updates-content time { flex: 0 0 auto; }
+.dashboard-menu-card-title { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.dashboard-menu-card-title h3 { overflow: hidden; margin: 0; color: #2b3a4e; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-menu-card-title small { overflow: hidden; color: #788496; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-menu-card-heading .text-link { flex: 0 0 auto; font-size: 9px; }
+.dashboard-menu-card-content { display: flex; min-height: 62px; flex: 1; align-items: center; padding: 10px 0 5px; }
+.dashboard-menu-update { display: grid; width: 100%; gap: 4px; }
+.dashboard-menu-update strong { display: -webkit-box; overflow: hidden; color: #36445a; font-size: 11px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.dashboard-menu-update small { display: -webkit-box; overflow: hidden; color: #788496; font-size: 9px; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.dashboard-menu-update time { color: #8792a0; font-size: 8px; line-height: 1.4; }
+.dashboard-menu-pagination { display: flex; justify-content: center; gap: 5px; margin-top: 7px; }
+.dashboard-menu-pagination button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 5px; background: #ced8d0; cursor: pointer; transition: width .18s ease,background .18s ease; }
+.dashboard-menu-pagination button.is-active { width: 18px; background: #34814d; }
 .dashboard-updates-empty,.dashboard-updates-error p { margin: 0; color: #788496; font-size: 10px; line-height: 1.5; }
 .dashboard-updates-error { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .dashboard-updates-error p { color: #9f2d35; }
-.dashboard-updates-pagination { display: flex; justify-content: center; gap: 5px; margin-top: 12px; }
-.dashboard-updates-pagination button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 5px; background: #ced8d0; cursor: pointer; transition: width .18s ease,background .18s ease; }
-.dashboard-updates-pagination button.is-active { width: 18px; background: #34814d; }
+.dashboard-menu-card button:focus-visible { outline: 2px solid #34814d; outline-offset: 2px; }
 .birthday-greeting,.birthday-reminders { margin: 20px 0; padding: 18px; border: 1px solid #e3ebe5; border-radius: 12px; background: linear-gradient(120deg,#fff 40%,#f3f8f3 100%); }
 .birthday-greeting { display: flex; align-items: center; gap: 14px; }
 .birthday-greeting-icon { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border-radius: 50%; color: #a76a1b; background: #fff3d8; font-size: 22px; }
@@ -48,8 +41,8 @@
 .birthday-reminders-error p { color: #9f2d35; }
 @media (max-width: 620px) {
   .dashboard-updates { padding: 13px; }
-  .dashboard-updates-slide { grid-template-columns: 1fr; gap: 11px; }
-  .dashboard-updates-content { padding-left: 46px; }
-  .dashboard-updates-menu .text-link { font-size: 8px; }
+  .dashboard-updates-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 9px; }
+  .dashboard-menu-card { min-height: 138px; padding: 11px; }
+  .dashboard-menu-card-heading .text-link { font-size: 8px; }
   .birthday-reminders-heading { align-items: flex-start; }
 }
