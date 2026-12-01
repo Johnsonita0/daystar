@@ -7,7 +7,7 @@ import '../styles/business-board.css'
 
 const categories = ['All', 'Fashion', 'Food', 'Technology', 'Property']
 
-export default function BusinessBoard({ accessToken }) {
+export default function BusinessBoard({ accessToken, openRequestForm = false }) {
   const [query, setQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
   const [showForm, setShowForm] = useState(false)
@@ -24,6 +24,10 @@ export default function BusinessBoard({ accessToken }) {
     { key: 'submission-error', message: submissionError },
     { key: 'submission-status', message: submissionStatus, type: 'success' },
   ])
+
+  useEffect(() => {
+    if (openRequestForm) setShowForm(true)
+  }, [openRequestForm])
 
   useEffect(() => {
     const controller = new AbortController()

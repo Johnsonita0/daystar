@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import AdsBoard from '../components/AdsBoard.jsx'
+import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import SavedPhotoCarousel from '../components/SavedPhotoCarousel.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
-import { fetchDashboard, fetchPublishedContent } from '../services/api.js'
+import { fetchDashboard } from '../services/api.js'
 import '../styles/ads-board.css'
 
 function SectionHeading({ title, action, onClick }) {
@@ -18,12 +19,8 @@ function SectionHeading({ title, action, onClick }) {
 export default function HomePage({ accessToken, onNavigate }) {
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
-  const [announcement, setAnnouncement] = useState(null)
-  const [announcementError, setAnnouncementError] = useState('')
-  const [announcementReloadToken, setAnnouncementReloadToken] = useState(0)
   useToastMessages([
     { key: 'dashboard-error', message: loadError },
-    { key: 'announcement-error', message: announcementError },
   ])
   useEffect(() => {
     const controller = new AbortController()
@@ -34,21 +31,6 @@ export default function HomePage({ accessToken, onNavigate }) {
       })
     return () => controller.abort()
   }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    setAnnouncementError('')
-    fetchPublishedContent('announcement', { signal: controller.signal })
-      .then((items) => setAnnouncement(items[0] || null))
-      .catch((error) => {
-        if (error.name !== 'AbortError') setAnnouncementError(error.message)
-      })
-    return () => controller.abort()
-  }, [announcementReloadToken])
-
-  const announcementSummary = announcement?.body
-    ? `${announcement.body.slice(0, 180)}${announcement.body.length > 180 ? '…' : ''}`
-    : 'New parish announcements will appear here.'
 
   if (loadError) {
     return (
@@ -74,23 +56,7 @@ export default function HomePage({ accessToken, onNavigate }) {
   return (
     <div className="dashboard">
       <AdsBoard onNavigate={onNavigate} />
-      <section className="announcement-card">
-        <div className="announcement-icon"><Icon name="announcements" size={22} /></div>
-        <div className="announcement-copy">
-          <span className="eyebrow">PARISH NOTICE <span className="notice-dot" /></span>
-          <h2>{announcementError ? 'Announcements are unavailable' : announcement?.title || 'No new announcements'}</h2>
-          <p>{announcementError ? 'Parish updates are temporarily unavailable.' : announcementSummary}</p>
-        </div>
-        <button
-          className="announcement-link"
-          onClick={() => announcementError
-            ? setAnnouncementReloadToken((token) => token + 1)
-            : onNavigate('Announcements')}
-        >
-          {announcementError ? 'Try again' : 'Read update'}
-        </button>
-        <div className="announcement-decoration" aria-hidden="true">✦</div>
-      </section>
+      <ParishAnnouncement onNavigate={onNavigate} />
 
       <SavedPhotoCarousel accessToken={accessToken} onNavigate={onNavigate} />
 

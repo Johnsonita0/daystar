@@ -79,6 +79,7 @@ function AppContent() {
   const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [authNotice, setAuthNotice] = useState('')
   const [activePage, setActivePage] = useState('Home')
+  const [openBusinessRequest, setOpenBusinessRequest] = useState(false)
   const { setCurrentDestination } = useNotifications()
   useToastMessages([{ key: 'auth-notice', message: authNotice }])
 
@@ -244,7 +245,10 @@ function AppContent() {
     return <ChangePasswordPage onChangePassword={handlePasswordChange} onSignOut={handleSignOut} />
   }
   const navigation = getNavigationForRole(user.role)
-  const onNavigate = (page) => setActivePage(page)
+  const onNavigate = (page, options = {}) => {
+    setOpenBusinessRequest(page === 'Business Board' && options.openRequestForm === true)
+    setActivePage(page)
+  }
   const contentTypeByPage = {
     Announcements: 'announcement',
     Sermons: 'sermon',
@@ -292,7 +296,7 @@ function AppContent() {
   } else if (activePage === 'Home') {
     page = <HomePage accessToken={accessToken} onNavigate={onNavigate} />
   } else if (activePage === 'Business Board') {
-    page = <BusinessBoard accessToken={accessToken} />
+    page = <BusinessBoard accessToken={accessToken} openRequestForm={openBusinessRequest} />
   } else {
     page = <ComingSoon page={activePage} onBack={() => onNavigate('Home')} />
   }

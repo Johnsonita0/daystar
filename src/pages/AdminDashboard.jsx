@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
+import AdsBoard from '../components/AdsBoard.jsx'
+import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import { fetchAdminDashboard, reviewBusinessAd } from '../services/api.js'
 import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
 import AdminAds from './AdminAds.jsx'
@@ -93,6 +95,13 @@ function AdminOverview({ user, accessToken, onNavigate, section }) {
         </div>
         <span className="admin-workspace-mark"><Icon name="community" size={18} /> ADMIN WORKSPACE</span>
       </header>
+
+      {section === 'Overview' && (
+        <>
+          <AdsBoard onNavigate={onNavigate} />
+          <ParishAnnouncement onNavigate={onNavigate} />
+        </>
+      )}
 
       {section === 'Overview' && <section className="admin-metrics" aria-label="Parish metrics">
         <article className="admin-metric-card">

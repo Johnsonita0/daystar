@@ -59,7 +59,11 @@ export default function PwaInstallPrompt() {
 
   async function handleInstall() {
     if (!installEvent) {
-      setHelpOpen(true)
+      if (isIosDevice()) {
+        setHelpOpen(true)
+      } else {
+        setInstallError('The install prompt is unavailable in this browser right now.')
+      }
       return
     }
 
@@ -70,7 +74,7 @@ export default function PwaInstallPrompt() {
       if (choice.outcome === 'accepted') setInstalled(true)
     } catch (error) {
       console.error('App installation prompt failed:', error)
-      setInstallError('The install prompt could not be opened. Try your browser menu instead.')
+      setInstallError('The install prompt could not be opened. Please try again later.')
     }
   }
 
@@ -86,7 +90,7 @@ export default function PwaInstallPrompt() {
           {installError && <span className="pwa-install-error" role="status">{installError}</span>}
         </div>
         <button className="pwa-install-action" onClick={handleInstall} type="button">
-          {installEvent ? 'Install app' : 'How to install'}
+          {installEvent || !isIosDevice() ? 'Install app' : 'How to install'}
         </button>
         <button
           className="pwa-install-dismiss"
@@ -111,9 +115,7 @@ export default function PwaInstallPrompt() {
             </button>
             <h2 id="pwa-install-help-title">Install {profile.name}</h2>
             <p>
-              {isIosDevice()
-                ? 'Open the Share menu in Safari, choose Add to Home Screen, then tap Add.'
-                : 'Open your browser menu and choose Install app or Add to Home screen.'}
+              Tap the Share button, choose Add to Home Screen, then tap Add.
             </p>
           </section>
         </div>
