@@ -53,6 +53,20 @@ export function signIn({ identifier, password }) {
   })
 }
 
+export function requestSignInCode(identifier) {
+  return request('/auth/send-code', {
+    method: 'POST',
+    body: { identifier },
+  })
+}
+
+export function verifySignInCode(identifier, code) {
+  return request('/auth/verify-code', {
+    method: 'POST',
+    body: { identifier, code },
+  })
+}
+
 export function submitMemberApplication(application) {
   return request('/member-applications', {
     method: 'POST',
@@ -167,6 +181,54 @@ export function signOut(accessToken) {
 
 export function fetchDashboard({ signal } = {}) {
   return request('/dashboard', { signal })
+}
+
+export function fetchLandingContent({ signal } = {}) {
+  return request('/landing-content', { signal })
+}
+
+export function fetchAdminLandingContent(accessToken, { signal } = {}) {
+  return request('/admin/landing-content', { accessToken, signal })
+}
+
+export function saveAdminLandingContent(content, accessToken) {
+  return request('/admin/landing-content', {
+    method: 'PUT',
+    body: content,
+    accessToken,
+  })
+}
+
+export function createLandingMediaUploadUrl(file, accessToken) {
+  return request('/admin/landing-media-upload-url', {
+    method: 'POST',
+    body: imageFileDetails(file),
+    accessToken,
+  })
+}
+
+export function submitVisitorPlan(plan) {
+  return request('/visitor-plans', { method: 'POST', body: plan })
+}
+
+export function fetchAdminVisitorPlans(accessToken, { signal } = {}) {
+  return request('/admin/visitor-plans', { accessToken, signal })
+}
+
+export function replyToVisitorPlan(id, reply, accessToken) {
+  return request(`/admin/visitor-plans/${encodeURIComponent(id)}/reply`, {
+    method: 'POST',
+    body: reply,
+    accessToken,
+  })
+}
+
+export function updateVisitorPlanStatus(id, status, accessToken) {
+  return request(`/admin/visitor-plans/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: { status },
+    accessToken,
+  })
 }
 
 export function fetchAdvertisements({ signal } = {}) {

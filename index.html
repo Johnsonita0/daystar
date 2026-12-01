@@ -9,8 +9,24 @@
       content="Welcome to RCCG Daystar Parish. Find a church family, grow in faith and join us for worship, fellowship and service."
     />
     <link rel="icon" type="image/png" href="/logo/app-icon-192.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
     <title>RCCG Daystar Parish | Faith. Family. Fellowship.</title>
+    <script>
+      const path = window.location.pathname
+      const app = path === '/admin' || path.startsWith('/admin/')
+        ? { name: 'Daystar Admin', manifest: '/manifest-admin.webmanifest' }
+        : path === '/app/workers' || path.startsWith('/app/workers/')
+          ? { name: 'Daystar Worker', manifest: '/manifest-worker.webmanifest' }
+          : path === '/app' || path.startsWith('/app/')
+            ? { name: 'Daystar App', manifest: '/manifest-member.webmanifest' }
+            : null
+      if (app) {
+        const manifest = document.createElement('link')
+        manifest.rel = 'manifest'
+        manifest.href = app.manifest
+        document.head.appendChild(manifest)
+        document.title = `${app.name} | RCCG Daystar Parish`
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

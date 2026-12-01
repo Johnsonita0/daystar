@@ -1,10 +1,14 @@
-const CACHE_NAME = 'daystar-connect-shell-v2'
+const CACHE_NAME = 'daystar-connect-shell-v3'
 const APP_SHELL = [
   '/',
   '/manifest.webmanifest',
+  '/manifest-admin.webmanifest',
+  '/manifest-worker.webmanifest',
+  '/manifest-member.webmanifest',
   '/logo/logo%201.png',
   '/logo/logo%202.png',
   '/logo/app-icon-192.png',
+  '/logo/app-icon-512.png',
 ]
 
 self.addEventListener('install', (event) => {
@@ -29,7 +33,7 @@ self.addEventListener('fetch', (event) => {
     request.destination === 'style' ||
     request.destination === 'image' ||
     request.destination === 'font' ||
-    url.pathname === '/manifest.webmanifest'
+    url.pathname.endsWith('.webmanifest')
 
   if (
     request.method !== 'GET' ||

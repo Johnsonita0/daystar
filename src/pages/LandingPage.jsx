@@ -1,60 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { defaultLandingContent } from '../data/landingDefaults.js'
+import { fetchLandingContent, submitVisitorPlan } from '../services/api.js'
 import '../styles/landing-page.css'
 
-const reflections = [
-  {
-    title: 'Faith for the journey',
-    text: 'Faith is not measured by the size of the storm, but by the One who walks with us through it.',
-    description: 'A reminder to meet every season with confidence in God’s presence and care.',
-    reference: 'Psalm 46:1',
-    image: 'photo-1507692049790-de58290a4334',
-    imageAlt: 'A congregation gathered in worship',
-    position: 'center 45%',
-    category: 'Faith',
-  },
-  {
-    title: 'Rooted in the Word',
-    text: 'A life shaped by the Word can become a light and encouragement to someone else.',
-    description: 'A quiet moment with Scripture can shape the way we see and serve the people around us.',
-    reference: 'Psalm 119:105',
-    image: 'photo-1504052434569-70ad5836ab65',
-    imageAlt: 'An open Bible in a quiet moment',
-    position: 'center 55%',
-    category: 'The Word',
-  },
-  {
-    title: 'A life of prayer',
-    text: 'Prayer is not our last resort; it is an invitation to bring every part of life to God.',
-    description: 'Bring your hopes, questions and gratitude into honest conversation with God.',
-    reference: 'Philippians 4:6–7',
-    image: 'photo-1511632765486-a01980e01a18',
-    imageAlt: 'Friends sharing a moment together',
-    position: 'center 45%',
-    category: 'Prayer',
-  },
-  {
-    title: 'Grace to grow',
-    text: 'Grace gives us room to grow, and love gives us courage to begin again.',
-    description: 'Each new day is an opportunity to receive grace and take another step forward.',
-    reference: 'Lamentations 3:22–23',
-    image: 'photo-1470252649378-9c29740c9fa8',
-    imageAlt: 'Warm morning light over a green landscape',
-    position: 'center 55%',
-    category: 'Grace',
-  },
-  {
-    title: 'Better together',
-    text: 'We are strengthened when we worship, serve and walk through life together.',
-    description: 'Faith communities help us encourage one another and put love into action.',
-    reference: 'Hebrews 10:24–25',
-    image: 'photo-1527529482837-4698179dc6ce',
-    imageAlt: 'A joyful community celebrating together',
-    position: 'center 45%',
-    category: 'Community',
-  },
-]
-
 function photoUrl(image, width = 1200) {
+  if (/^https?:\/\//i.test(image) || image.startsWith('/')) return image
   return `https://images.unsplash.com/${image}?auto=format&fit=crop&w=${width}&q=85`
 }
 
@@ -70,17 +20,37 @@ function Brand() {
   )
 }
 
-export default function LandingPage({ onApply }) {
+export default function LandingPage() {
   const [activeReflection, setActiveReflection] = useState(0)
   const [selectedPhoto, setSelectedPhoto] = useState(null)
   const [isPaused, setIsPaused] = useState(false)
   const [isPastHero, setIsPastHero] = useState(false)
+  const [content, setContent] = useState(defaultLandingContent)
+  const [contentError, setContentError] = useState('')
+  const [contentReloadToken, setContentReloadToken] = useState(0)
+  const [visitBusy, setVisitBusy] = useState(false)
+  const [visitError, setVisitError] = useState('')
+  const [visitNotice, setVisitNotice] = useState('')
   const header = useRef(null)
   const hero = useRef(null)
   const galleryTrack = useRef(null)
   const modal = useRef(null)
   const closeButton = useRef(null)
   const lastTrigger = useRef(null)
+  const reflections = content.heroSlides
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setContentError('')
+    fetchLandingContent({ signal: controller.signal })
+      .then((publishedContent) => {
+        if (publishedContent) setContent(publishedContent)
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') setContentError(error.message)
+      })
+    return () => controller.abort()
+  }, [contentReloadToken])
 
   function scrollToVisit() {
     document.getElementById('visit')?.scrollIntoView({ behavior: 'smooth' })
@@ -161,7 +131,34 @@ export default function LandingPage({ onApply }) {
     setSelectedPhoto(photo)
   }
 
+  async function submitVisitRequest(event) {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    setVisitBusy(true)
+    setVisitError('')
+    setVisitNotice('')
+    try {
+      await submitVisitorPlan({
+        displayName: form.get('displayName'),
+        email: form.get('email'),
+        phone: form.get('phone'),
+        preferredVisitDate: form.get('preferredVisitDate'),
+        message: form.get('message'),
+      })
+      formElement.reset()
+      setVisitNotice('Thank you. Your visit request has been sent to the parish team.')
+    } catch (error) {
+      setVisitError(error.message)
+    } finally {
+      setVisitBusy(false)
+    }
+  }
+
   const currentReflection = reflections[activeReflection]
+  const localDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10)
 
   return (
     <main className="landing-page" id="home">
@@ -180,7 +177,6 @@ export default function LandingPage({ onApply }) {
           </div>
         </div>
       </header>
-
       <section ref={hero} className="landing-hero" aria-label="Faith reflections">
         <img
           key={currentReflection.image}
@@ -192,7 +188,7 @@ export default function LandingPage({ onApply }) {
         <div className="landing-hero-shade" />
         <div className="landing-hero-content">
           <span className="landing-eyebrow"><i /> RCCG DAYSTAR PARISH <i /></span>
-          <p className="landing-hero-kicker">A MOMENT TO REFLECT · {String(activeReflection + 1).padStart(2, '0')} / 05</p>
+          <p className="landing-hero-kicker">A MOMENT TO REFLECT</p>
           <h1>{currentReflection.title}</h1>
           <blockquote>“{currentReflection.text}”</blockquote>
           <p className="landing-hero-reference">{currentReflection.reference}</p>
@@ -212,7 +208,7 @@ export default function LandingPage({ onApply }) {
               <button
                 key={reflection.title}
                 className={`landing-slide-dot${index === activeReflection ? ' is-active' : ''}`}
-                aria-label={`Show reflection ${index + 1}: ${reflection.title}`}
+                aria-label={`Show ${reflection.title}`}
                 aria-pressed={index === activeReflection}
                 onClick={() => setActiveReflection(index)}
               />
@@ -225,13 +221,19 @@ export default function LandingPage({ onApply }) {
         </div>
         <a className="landing-hero-scroll" href="#about">SCROLL TO EXPLORE</a>
       </section>
+      {contentError && (
+        <div className="landing-content-warning" role="status">
+          <span>Showing saved parish content because the latest update could not be loaded.</span>
+          <button type="button" onClick={() => setContentReloadToken((token) => token + 1)}>Try again</button>
+        </div>
+      )}
 
       <section className="landing-welcome" id="about">
-        <div className="landing-section-label"><span>01</span> A PLACE TO BELONG</div>
+        <div className="landing-section-label">{content.about.label}</div>
         <div className="landing-welcome-copy">
-          <h2>Faith grows <em>better together.</em></h2>
-          <p>Welcome to RCCG Daystar Parish—a church family learning to follow Jesus, care for one another and make a difference in our community. Wherever you are on your faith journey, there is a place for you here.</p>
-          <button className="landing-inline-link" onClick={onApply}>Come as you are</button>
+          <h2>{content.about.heading}</h2>
+          <p>{content.about.body}</p>
+          <button className="landing-inline-link" onClick={scrollToVisit}>{content.about.cta}</button>
         </div>
         <div className="landing-welcome-note">
           <span className="landing-note-mark" aria-hidden="true">✦</span>
@@ -243,50 +245,37 @@ export default function LandingPage({ onApply }) {
       <section className="landing-ministries" id="ministries">
         <div className="landing-section-heading">
           <div>
-            <div className="landing-section-label"><span>02</span> LIFE AT DAYSTAR</div>
-            <h2>Find your place.<br /><em>Grow in your faith.</em></h2>
+            <div className="landing-section-label">{content.ministries.label}</div>
+            <h2>{content.ministries.heading}</h2>
           </div>
-          <p>There are many ways to connect, learn and serve. Take a first step and discover where you fit.</p>
+          <p>{content.ministries.description}</p>
         </div>
         <div className="landing-ministry-grid">
-          <article className="landing-ministry-card">
-            <span className="landing-ministry-number">01 / WORSHIP</span>
-            <div className="landing-ministry-icon" aria-hidden="true">✧</div>
-            <h3>Gather in worship</h3>
-            <p>Make space for prayer, praise and the life-giving message of the Gospel.</p>
-            <a href="#visit">Join us this Sunday</a>
-          </article>
-          <article className="landing-ministry-card">
-            <span className="landing-ministry-number">02 / COMMUNITY</span>
-            <div className="landing-ministry-icon" aria-hidden="true">◎</div>
-            <h3>Grow in community</h3>
-            <p>Build meaningful friendships and find encouragement for everyday life.</p>
-            <button onClick={onApply}>Find your people</button>
-          </article>
-          <article className="landing-ministry-card">
-            <span className="landing-ministry-number">03 / SERVICE</span>
-            <div className="landing-ministry-icon" aria-hidden="true">⌁</div>
-            <h3>Serve with purpose</h3>
-            <p>Use your gifts to care for others and make a difference together.</p>
-            <button onClick={onApply}>Explore serving</button>
-          </article>
+          {content.ministries.items.map((ministry, index) => (
+            <article className="landing-ministry-card" key={ministry.title}>
+              <span className="landing-ministry-label">{ministry.label}</span>
+              <div className="landing-ministry-icon" aria-hidden="true">{['✧', '◎', '⌁'][index]}</div>
+              <h3>{ministry.title}</h3>
+              <p>{ministry.description}</p>
+              <button onClick={scrollToVisit}>{ministry.linkLabel}</button>
+            </article>
+          ))}
         </div>
       </section>
 
       <section className="landing-gallery" id="gallery">
         <div className="landing-gallery-heading">
           <div>
-            <div className="landing-section-label"><span>03</span> MOMENTS & MEMORIES</div>
-            <h2>Stories of faith <em>& fellowship.</em></h2>
+            <div className="landing-section-label">{content.gallery.label}</div>
+            <h2>{content.gallery.heading}</h2>
           </div>
           <div className="landing-gallery-controls">
-            <span>01 — 05</span>
             <button aria-label="Previous gallery photos" onClick={() => moveGallery(-1)}>PREV</button>
             <button aria-label="Next gallery photos" onClick={() => moveGallery(1)}>NEXT</button>
           </div>
         </div>
         <div className="landing-gallery-track" ref={galleryTrack} aria-label="Daystar photo gallery">
-          {reflections.map((photo, index) => (
+          {content.gallery.photos.map((photo) => (
             <button
               className="landing-gallery-card"
               key={photo.title}
@@ -305,37 +294,66 @@ export default function LandingPage({ onApply }) {
             </button>
           ))}
         </div>
-        <p className="landing-gallery-hint">Illustrative photos <span aria-hidden="true">·</span> Select a photo to read its story <span aria-hidden="true">·</span> Swipe to explore</p>
+        <p className="landing-gallery-hint">{content.gallery.note}</p>
       </section>
 
       <section className="landing-visit" id="visit">
         <div className="landing-visit-image">
-          <img src={photoUrl('photo-1438232992991-995b7058bbb3', 1100)} alt="A church sanctuary prepared for worship" loading="lazy" />
-          <span>YOU ARE WELCOME HERE</span>
+          <img src={photoUrl(content.visit.image, 1100)} alt={content.visit.imageAlt} loading="lazy" />
+          <span>{content.visit.imageLabel}</span>
         </div>
         <div className="landing-visit-copy">
-          <div className="landing-section-label"><span>04</span> YOUR NEXT SUNDAY</div>
-          <h2>We saved you<br /><em>a seat.</em></h2>
-          <p>Come experience warm worship, a welcoming community and a message of hope. We look forward to meeting you.</p>
+          <div className="landing-section-label">{content.visit.label}</div>
+          <h2>{content.visit.heading}</h2>
+          <p>{content.visit.body}</p>
           <div className="landing-service-time">
             <span className="landing-time-icon" aria-hidden="true">◷</span>
-            <span><small>SUNDAY CELEBRATION SERVICE</small><strong>Sunday · 8:00 AM</strong></span>
+            <span><small>{content.visit.serviceLabel}</small><strong>{content.visit.serviceTime}</strong></span>
           </div>
-          <button className="landing-primary-button" onClick={onApply}>Apply to join the parish</button>
-          <p className="landing-visit-note">Questions? Our parish team will be happy to help when you arrive.</p>
+          <form className="landing-visit-form" onSubmit={submitVisitRequest}>
+            <label>
+              Full name
+              <input name="displayName" required minLength={2} maxLength={80} autoComplete="name" />
+            </label>
+            <div className="landing-visit-form-row">
+              <label>
+                Email address
+                <input name="email" type="email" required maxLength={254} autoComplete="email" />
+              </label>
+              <label>
+                Phone number
+                <input name="phone" type="tel" required maxLength={24} autoComplete="tel" placeholder="+234…" />
+                <small>Include your country code so we can reach you on WhatsApp.</small>
+              </label>
+            </div>
+            <label>
+              Preferred visit date
+              <input name="preferredVisitDate" type="date" required min={localDate} />
+            </label>
+            <label>
+              Message (optional)
+              <textarea name="message" rows={3} maxLength={1000} placeholder="Anything you would like us to know?" />
+            </label>
+            {visitError && <p className="landing-visit-feedback is-error" role="alert">{visitError}</p>}
+            {visitNotice && <p className="landing-visit-feedback is-success" role="status">{visitNotice}</p>}
+            <button className="landing-primary-button" disabled={visitBusy} type="submit">
+              {visitBusy ? 'Sending request…' : content.visit.cta}
+            </button>
+          </form>
+          <p className="landing-visit-note">{content.visit.note}</p>
         </div>
       </section>
 
       <section className="landing-final-cta">
-        <span className="landing-eyebrow"><i /> THERE’S A PLACE FOR YOU <i /></span>
-        <h2>Come grow with us.</h2>
-        <p>Take your next step with the Daystar family.</p>
-        <button className="landing-primary-button" onClick={onApply}>Apply to join the Daystar family</button>
+        <span className="landing-eyebrow"><i /> {content.finalCta.eyebrow} <i /></span>
+        <h2>{content.finalCta.heading}</h2>
+        <p>{content.finalCta.body}</p>
+        <button className="landing-primary-button" onClick={scrollToVisit}>{content.finalCta.buttonLabel}</button>
       </section>
 
       <footer className="landing-footer">
         <a className="landing-footer-brand" href="#home"><img src="/logo/logo%202.png" alt="" /> DAYSTAR</a>
-        <span>RCCG DAYSTAR PARISH <i /> FAITH · FAMILY · FELLOWSHIP</span>
+        <span>{content.footer.brandLabel} <i /> {content.footer.tagline}</span>
         <small>© {new Date().getFullYear()} Daystar Parish</small>
       </footer>
 

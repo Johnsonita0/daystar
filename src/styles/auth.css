@@ -26,6 +26,11 @@
 .auth-field-hint { color: #8792a0; font-size: 9px; font-weight: 400; }
 .auth-submit { width: 100%; min-height: 43px; font-size: 12px; }
 .auth-submit:disabled { cursor: wait; opacity: .7; }
+.auth-mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: -8px 0 17px; padding: 4px; border: 1px solid #e8eee8; border-radius: 8px; background: #f7faf7; }
+.auth-mode-switch button { min-height: 34px; border: 0; border-radius: 5px; color: #788496; background: transparent; cursor: pointer; font-size: 10px; font-weight: 600; }
+.auth-mode-switch button.is-active { color: #247346; background: #fff; box-shadow: 0 1px 5px rgba(27,65,41,.1); }
+.auth-code-hint { margin: 0; color: #788496; font-size: 11px; line-height: 1.55; }
+.auth-resend-code { align-self: center; padding: 2px 0; border: 0; color: #287447; background: transparent; cursor: pointer; font-size: 10px; font-weight: 600; }
 .auth-account-note { margin: 25px 0 0; padding-top: 16px; border-top: 1px solid #edf0f2; color: #8792a0; font-size: 10px; line-height: 1.6; }
 .auth-account-note a { color: #287447; font-weight: 700; text-decoration: none; }
 .auth-account-note a:hover { text-decoration: underline; }

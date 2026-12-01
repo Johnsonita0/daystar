@@ -19,11 +19,15 @@ import useToastMessages from './hooks/useToastMessages.js'
 import {
   changeFirstPassword,
   fetchSignedInUser,
+  requestSignInCode,
   refreshSession,
   signIn,
   signOut,
+  verifySignInCode,
 } from './services/api.js'
 import { clearSession, loadSession, saveSession } from './services/session.js'
+import PwaInstallPrompt from './components/PwaInstallPrompt.jsx'
+import { applyPwaProfile } from './pwa/appConfig.js'
 
 const MINIMUM_SPLASH_DURATION_MS = 6500
 
@@ -38,6 +42,8 @@ const pageTitles = {
   'Business Board': 'Business Board',
   'Business Ads': 'Business Ads',
   Members: 'Members',
+  'Landing Page': 'Landing page content',
+  'Visit Planner': 'Visit planner',
   Departments: 'Departments',
   Content: 'Content',
   Sermons: 'Sermons',
@@ -63,6 +69,7 @@ export default function App() {
   return (
     <ToastProvider>
       <AppContent />
+      <PwaInstallPrompt />
     </ToastProvider>
   )
 }
@@ -130,9 +137,14 @@ function AppContent() {
     if (session?.user?.role) {
       if (session.user.mustChangePassword) return
       setActivePage(getNavigationForRole(session.user.role).homePage)
-      const basePath = session.user.role === 'admin' ? '/admin' : '/app/'
+      const basePath = session.user.role === 'admin'
+        ? '/admin/'
+        : session.user.role === 'worker'
+          ? '/app/workers/'
+          : '/app/'
       if (window.location.pathname !== basePath) {
         window.history.replaceState(null, '', basePath)
+        applyPwaProfile(basePath)
       }
     }
   }, [session?.user?.id, session?.user?.role])
@@ -140,6 +152,18 @@ function AppContent() {
   async function handleSignIn(credentials) {
     setAuthNotice('')
     const newSession = await signIn(credentials)
+    saveSession(newSession)
+    setSession(newSession)
+  }
+
+  async function handleSignInCodeRequest(identifier) {
+    setAuthNotice('')
+    return requestSignInCode(identifier)
+  }
+
+  async function handleSignInCodeVerification(identifier, code) {
+    setAuthNotice('')
+    const newSession = await verifySignInCode(identifier, code)
     saveSession(newSession)
     setSession(newSession)
   }
@@ -152,7 +176,12 @@ function AppContent() {
     }
     saveSession(updatedSession)
     setSession(updatedSession)
-    notifyToast('Your password has been updated.', 'success')
+    notifyToast(
+      updatedUser.emailNotification?.sent === false
+        ? 'Your password was updated, but the email notification could not be sent.'
+        : 'Your password has been updated.',
+      updatedUser.emailNotification?.sent === false ? 'info' : 'success',
+    )
   }
 
   function handleProfileUpdate(avatarUrl) {
@@ -171,6 +200,7 @@ function AppContent() {
     setActivePage('Home')
     setAuthNotice('')
     window.history.replaceState(null, '', '/')
+    applyPwaProfile('/')
 
     if (accessToken) {
       try {
@@ -195,8 +225,11 @@ function AppContent() {
       return (
         <LoginPage
           onSignIn={handleSignIn}
+          onRequestCode={handleSignInCodeRequest}
+          onVerifyCode={handleSignInCodeVerification}
           onBack={() => {
             window.history.replaceState(null, '', '/')
+            applyPwaProfile('/')
           }}
         />
       )
@@ -234,7 +267,7 @@ function AppContent() {
   } else if (activePage === 'Photo Gallery') {
     page = <ServicePhotoGallery accessToken={accessToken} />
   } else if (user.role === 'admin') {
-    if (['Overview', 'Business Ads', 'Members', 'Departments', 'Content', 'Announcements', 'Live Stream'].includes(activePage)) {
+    if (['Overview', 'Business Ads', 'Members', 'Departments', 'Content', 'Announcements', 'Live Stream', 'Landing Page', 'Visit Planner'].includes(activePage)) {
       page = (
         <AdminDashboard
           user={user}
@@ -257,7 +290,7 @@ function AppContent() {
       ? <WorkerDashboard user={user} onNavigate={onNavigate} />
       : <ComingSoon page={activePage} onBack={() => onNavigate('Workspace')} />
   } else if (activePage === 'Home') {
-    page = <HomePage user={user} accessToken={accessToken} onNavigate={onNavigate} />
+    page = <HomePage accessToken={accessToken} onNavigate={onNavigate} />
   } else if (activePage === 'Business Board') {
     page = <BusinessBoard accessToken={accessToken} />
   } else {

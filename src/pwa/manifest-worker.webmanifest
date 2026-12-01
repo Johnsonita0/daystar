@@ -1,0 +1,25 @@
+{
+  "id": "/app/workers/",
+  "name": "Daystar Worker",
+  "short_name": "Daystar Worker",
+  "description": "Worker workspace for RCCG Daystar Parish.",
+  "start_url": "/app/workers/",
+  "scope": "/app/workers/",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#197746",
+  "icons": [
+    {
+      "src": "/logo/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

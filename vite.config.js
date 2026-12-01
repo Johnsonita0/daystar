@@ -8,6 +8,18 @@ const pwaFiles = {
     fileName: 'manifest.webmanifest',
     contentType: 'application/manifest+json; charset=utf-8',
   },
+  '/manifest-admin.webmanifest': {
+    fileName: 'manifest-admin.webmanifest',
+    contentType: 'application/manifest+json; charset=utf-8',
+  },
+  '/manifest-worker.webmanifest': {
+    fileName: 'manifest-worker.webmanifest',
+    contentType: 'application/manifest+json; charset=utf-8',
+  },
+  '/manifest-member.webmanifest': {
+    fileName: 'manifest-member.webmanifest',
+    contentType: 'application/manifest+json; charset=utf-8',
+  },
   '/service-worker.js': {
     fileName: 'service-worker.js',
     contentType: 'application/javascript; charset=utf-8',

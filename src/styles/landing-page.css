@@ -48,6 +48,7 @@
 .landing-hero-actions { display: flex; align-items: center; gap: 25px; margin-top: 32px; }
 .landing-primary-button { display: inline-flex; min-height: 47px; align-items: center; justify-content: center; padding: 0 20px; border: 0; color: #263d2d; background: #e3c77e; cursor: pointer; font-size: 10px; font-weight: 800; transition: background .18s ease, transform .18s ease; }
 .landing-primary-button:hover { transform: translateY(-2px); background: #f0d998; }
+.landing-primary-button:disabled { opacity: .7; cursor: wait; transform: none; }
 .landing-text-button { color: rgba(255,255,255,.87); font-size: 10px; font-weight: 700; text-decoration: none; }
 .landing-hero-controls { position: absolute; z-index: 2; right: max(36px,calc((100vw - 1360px)/2)); bottom: 60px; display: flex; align-items: center; gap: 18px; }
 .landing-slide-toggle, .landing-slide-arrows button { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid rgba(255,255,255,.4); border-radius: 50%; color: #fff; background: rgba(17,35,25,.18); cursor: pointer; font-size: 11px; }
@@ -60,7 +61,6 @@
 .landing-hero-scroll { position: absolute; right: 0; bottom: 0; left: 0; display: flex; height: 34px; align-items: center; justify-content: center; gap: 8px; color: rgba(255,255,255,.63); font-size: 8px; font-weight: 700; letter-spacing: .16em; text-decoration: none; }
 .landing-welcome { display: grid; width: min(100% - 72px, 1190px); grid-template-columns: 1fr 2.2fr .8fr; align-items: start; gap: 52px; margin: 0 auto; padding: 112px 0 105px; }
 .landing-section-label { color: #7f887e; font-size: 8px; font-weight: 800; letter-spacing: .16em; }
-.landing-section-label > span { margin-right: 10px; color: var(--landing-gold); }
 .landing-welcome-copy h2, .landing-section-heading h2, .landing-gallery-heading h2, .landing-visit-copy h2 { margin: 0; color: #20372a; font: 500 clamp(34px,4vw,48px)/1.13 Georgia,'Times New Roman',serif; letter-spacing: -.04em; }
 .landing-welcome-copy h2 { max-width: 470px; margin: -7px 0 17px; }
 .landing-welcome-copy h2 em, .landing-section-heading h2 em, .landing-gallery-heading h2 em, .landing-visit-copy h2 em { color: #558364; font-weight: 400; }
@@ -77,7 +77,7 @@
 .landing-ministry-grid { display: grid; max-width: 1190px; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; margin: auto; }
 .landing-ministry-card { min-height: 244px; padding: 24px 25px; border: 1px solid #e1e5d9; background: rgba(255,255,255,.63); transition: transform .2s ease,background .2s ease; }
 .landing-ministry-card:hover { transform: translateY(-4px); background: #fff; }
-.landing-ministry-number { color: #8c9387; font-size: 8px; font-weight: 700; letter-spacing: .15em; }
+.landing-ministry-label { color: #8c9387; font-size: 8px; font-weight: 700; letter-spacing: .15em; }
 .landing-ministry-icon { display: grid; width: 39px; height: 39px; place-items: center; margin: 23px 0 14px; border: 1px solid #d8d0b9; border-radius: 50%; color: #9c854d; font-size: 19px; }
 .landing-ministry-card h3 { margin: 0 0 9px; color: #2a4331; font: 500 21px Georgia,'Times New Roman',serif; }
 .landing-ministry-card p { min-height: 42px; margin: 0; color: #818a7e; font-size: 10px; line-height: 1.7; }
@@ -112,6 +112,20 @@
 .landing-visit-copy { display: flex; max-width: 490px; flex-direction: column; align-items: flex-start; justify-content: center; padding: 68px clamp(35px,8vw,120px); }
 .landing-visit-copy h2 { margin-top: 17px; font-size: clamp(38px,4.7vw,55px); }
 .landing-visit-copy > p { max-width: 380px; margin: 16px 0 24px; color: #737f74; font-size: 11px; line-height: 1.8; }
+.landing-visit-form { display: grid; width: 100%; gap: 12px; }
+.landing-visit-form label { display: flex; min-width: 0; flex-direction: column; gap: 5px; color: #526457; font-size: 9px; font-weight: 700; }
+.landing-visit-form label > small { color: #859186; font-size: 8px; font-weight: 400; }
+.landing-visit-form input,.landing-visit-form textarea { width: 100%; min-height: 38px; padding: 9px 10px; border: 1px solid #dfe8df; border-radius: 5px; outline: 0; color: #263d2d; background: rgba(255,255,255,.92); font: 400 11px 'Segoe UI',Arial,sans-serif; }
+.landing-visit-form textarea { min-height: 75px; resize: vertical; }
+.landing-visit-form input:focus,.landing-visit-form textarea:focus { border-color: #75a982; box-shadow: 0 0 0 3px rgba(37,131,75,.09); }
+.landing-visit-form-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.landing-visit-form .landing-primary-button { width: 100%; }
+.landing-visit-feedback { margin: 0; padding: 9px 10px; border-radius: 5px; font-size: 10px; line-height: 1.5; }
+.landing-visit-feedback.is-error { border: 1px solid #edcccc; color: #963c40; background: #fff5f5; }
+.landing-visit-feedback.is-success { border: 1px solid #cce4d0; color: #28643a; background: #f0f8f1; }
+.landing-visit-note { margin: 14px 0 0 !important; }
+.landing-content-warning { position: relative; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 18px; color: #4a604f; background: #f3f8f2; font-size: 10px; text-align: center; }
+.landing-content-warning button { padding: 3px 0; border: 0; color: #236d40; background: transparent; cursor: pointer; font-size: 10px; font-weight: 700; }
 .landing-service-time { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; padding: 13px 15px; border: 1px solid #d5dfd2; background: rgba(255,255,255,.53); }
 .landing-time-icon { color: #9a824d; font-size: 23px; }
 .landing-service-time > span:last-child { display: flex; flex-direction: column; gap: 5px; }
@@ -156,6 +170,11 @@
   .landing-gallery-image-wrap { height: 235px; }
   .landing-visit-copy { padding: 50px 38px; }
   .landing-footer { padding-right: 26px; padding-left: 26px; }
+}
+@media (max-width: 760px) {
+  .landing-header-inner { width: calc(100% - 34px); }
+  .landing-nav,.landing-header-cta { display: none; }
+  .landing-header-actions { gap: 0; }
 }
 @media (max-width: 640px) {
   .landing-header { height: 68px; margin-bottom: -68px; }
@@ -209,6 +228,8 @@
   .landing-visit-image > span { bottom: 20px; left: 20px; }
   .landing-visit-copy { max-width: none; padding: 45px 23px 51px; }
   .landing-visit-copy h2 { font-size: 44px; }
+  .landing-visit-form-row { grid-template-columns: 1fr; }
+  .landing-content-warning { align-items: flex-start; flex-direction: column; gap: 4px; padding: 9px 18px; text-align: left; }
   .landing-final-cta { min-height: 280px; }
   .landing-final-cta h2 { font-size: 44px; }
   .landing-footer { display: grid; grid-template-columns: 1fr; gap: 9px; min-height: 115px; padding: 18px 20px; }

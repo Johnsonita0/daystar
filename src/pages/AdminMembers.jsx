@@ -27,6 +27,12 @@ function downloadCsv(filename, rows) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+function getWhatsAppLink(phone, message) {
+  const number = typeof phone === 'string' ? phone.replace(/\D/g, '') : ''
+  if (number.length < 8 || number.length > 15) return ''
+  return `https://wa.me/${number}?${new URLSearchParams({ text: message }).toString()}`
+}
+
 export default function AdminMembers({ accessToken, user }) {
   const [members, setMembers] = useState([])
   const [search, setSearch] = useState('')
@@ -47,6 +53,12 @@ export default function AdminMembers({ accessToken, user }) {
   const [applicationLinkNotice, setApplicationLinkNotice] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
   const applicationUrl = `${window.location.origin}/register`
+  const whatsAppLink = credentials
+    ? getWhatsAppLink(
+      credentials.phone,
+      `Hello ${credentials.name}, welcome to RCCG Daystar Parish.\n\nYour Daystar Connect sign-in details:\nLogin: ${credentials.identifier}${credentials.workerId ? `\nWorker ID: ${credentials.workerId}` : ''}\nTemporary password: ${credentials.password}\n\nSign in at ${window.location.origin}/app/signin and change your password after your first sign-in.`,
+    )
+    : ''
   useToastMessages([
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
@@ -99,8 +111,11 @@ export default function AdminMembers({ accessToken, user }) {
       }, accessToken)
       setCredentials({
         name: result.member.displayName,
-        identifier: result.member.email || result.member.phone,
+        identifier: result.member.workerId || result.member.email || result.member.phone,
+        workerId: result.member.workerId,
+        phone: result.member.phone,
         password: result.temporaryPassword,
+        emailNotification: result.emailNotification,
       })
       setNotice(`Account created for ${result.member.displayName}. Share the temporary sign-in details directly with them.`)
       formElement.reset()
@@ -128,8 +143,11 @@ export default function AdminMembers({ accessToken, user }) {
       if (result.temporaryPassword) {
         setCredentials({
           name: result.account.displayName,
-          identifier: result.account.email || result.account.phone,
+          identifier: result.account.workerId || result.account.email || result.account.phone,
+          workerId: result.account.workerId,
+          phone: result.account.phone,
           password: result.temporaryPassword,
+          emailNotification: result.emailNotification,
         })
         setNotice(`Application approved and account created for ${result.account.displayName}. Share the temporary sign-in details directly with them.`)
       } else {
@@ -147,7 +165,7 @@ export default function AdminMembers({ accessToken, user }) {
     if (!credentials) return
     try {
       await navigator.clipboard.writeText(
-        `Daystar Connect login: ${credentials.identifier}\nTemporary password: ${credentials.password}`,
+        `Daystar Connect login: ${credentials.identifier}${credentials.workerId ? `\nWorker ID: ${credentials.workerId}` : ''}\nTemporary password: ${credentials.password}`,
       )
       setCredentialNotice('Temporary sign-in details copied. Share them privately with the member.')
     } catch {
@@ -204,9 +222,10 @@ export default function AdminMembers({ accessToken, user }) {
     const createdMembers = importResults.results.filter((row) => row.status === 'created')
     if (!createdMembers.length) return
     downloadCsv('daystar-member-sign-in-details.csv', [
-      ['displayName', 'email', 'phone', 'temporaryPassword'],
+      ['displayName', 'workerId', 'email', 'phone', 'temporaryPassword'],
       ...createdMembers.map(({ member, temporaryPassword }) => [
         member.displayName,
+        member.workerId || '',
         member.email || '',
         member.phone || '',
         temporaryPassword,
@@ -222,13 +241,25 @@ export default function AdminMembers({ accessToken, user }) {
     setActionError('')
     setNotice('')
     try {
-      const updated = await updateAdminMember(member.id, {
+      const result = await updateAdminMember(member.id, {
         displayName: form.get('displayName'),
         role: form.get('role'),
         status: form.get('status'),
       }, accessToken)
-      setMembers((current) => current.map((item) => item.id === member.id ? updated : item))
-      setNotice(`Saved changes for ${updated.displayName}.`)
+      setMembers((current) => current.map((item) => item.id === member.id ? result.member : item))
+      if (result.temporaryPassword) {
+        setCredentials({
+          name: result.member.displayName,
+          identifier: result.member.workerId || result.member.email || result.member.phone,
+          workerId: result.member.workerId,
+          phone: result.member.phone,
+          password: result.temporaryPassword,
+          emailNotification: result.emailNotification,
+        })
+        setNotice(`${result.member.displayName} is now a worker. Share the new worker ID and temporary password privately.`)
+      } else {
+        setNotice(`Saved changes for ${result.member.displayName}.`)
+      }
     } catch (error) {
       setActionError(error.message)
     } finally {
@@ -249,7 +280,7 @@ export default function AdminMembers({ accessToken, user }) {
 
       <section className="admin-form-card">
         <h2>Create a member account</h2>
-        <p className="admin-muted">Only administrators can create accounts. New members receive a temporary password and must change it at first sign-in.</p>
+        <p className="admin-muted">New accounts receive a temporary password and must change it at first sign-in. Worker accounts also receive a stable Daystar ID for sign-in.</p>
         <form className="admin-form-grid admin-member-create-form" onSubmit={addMember}>
           <label className="admin-field">
             <span>Full name</span>
@@ -338,7 +369,7 @@ export default function AdminMembers({ accessToken, user }) {
                 <li className={row.status === 'created' ? 'is-created' : 'is-failed'} key={`${row.rowNumber}-${row.status}-${index}`}>
                   <strong>CSV row {row.rowNumber}{row.member ? ` · ${row.member.displayName}` : ''}</strong>
                   <span>{row.status === 'created'
-                    ? `Account created for ${row.member.email || row.member.phone}.`
+                    ? `Account created for ${row.member.email || row.member.phone}.${row.emailNotification?.sent === false ? ' Welcome email was not sent; share the account details privately.' : ''}`
                     : row.error}</span>
                 </li>
               ))}
@@ -352,9 +383,27 @@ export default function AdminMembers({ accessToken, user }) {
           <div>
             <h2>Share these details privately</h2>
             <p>{credentials.name} · Login: <strong>{credentials.identifier}</strong></p>
+            {credentials.workerId && <p>Worker ID: <code>{credentials.workerId}</code></p>}
             <p>Temporary password: <code>{credentials.password}</code></p>
+            {credentials.emailNotification?.sent === false && (
+              <small className="admin-email-warning">
+                Welcome email not sent. {credentials.emailNotification.reason === 'email_not_configured'
+                  ? 'Configure RESEND_API_KEY and RESEND_FROM_EMAIL.'
+                  : credentials.emailNotification.reason === 'email_not_available'
+                    ? 'No email address is on file.'
+                    : 'Share the sign-in details directly and privately.'}
+              </small>
+            )}
           </div>
-          <button className="button button-outline" onClick={copyCredentials} type="button">Copy details</button>
+          <div className="admin-credentials-actions">
+            <button className="button button-outline" onClick={copyCredentials} type="button">Copy details</button>
+            {whatsAppLink
+              ? <>
+                <a className="button button-whatsapp" href={whatsAppLink} target="_blank" rel="noopener noreferrer">Send via WhatsApp</a>
+                <small className="admin-whatsapp-note">WhatsApp opens a message for you to review and send.</small>
+              </>
+              : <span className="admin-whatsapp-unavailable">No WhatsApp number is on file.</span>}
+          </div>
         </section>
       )}
 
@@ -415,7 +464,7 @@ export default function AdminMembers({ accessToken, user }) {
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Name, email, or phone"
+            placeholder="Name, email, phone, or worker ID"
             maxLength={80}
           />
         </label>
@@ -434,19 +483,23 @@ export default function AdminMembers({ accessToken, user }) {
         {members.map((member) => {
           const protectedAccount = member.role === 'admin' || member.id === user.id
           return (
-            <article className="admin-member-card" key={member.id}>
-              <div className="admin-member-details">
-                <span className="admin-member-avatar">
-                  {member.avatarUrl
-                    ? <img src={member.avatarUrl} alt="" />
-                    : member.displayName?.[0]?.toUpperCase() || 'M'}
-                </span>
-                <div>
-                  <h2>{member.displayName}</h2>
-                  <p>{member.email || 'No email on file'} <span>·</span> {member.phone || 'No phone on file'}</p>
-                  <span className={`admin-status-pill admin-status-${member.status}`}>{member.status}</span>
+            <details className="admin-member-card" key={member.id}>
+              <summary className="admin-member-summary">
+                <div className="admin-member-details">
+                  <span className="admin-member-avatar">
+                    {member.avatarUrl
+                      ? <img src={member.avatarUrl} alt="" />
+                      : member.displayName?.[0]?.toUpperCase() || 'M'}
+                  </span>
+                  <div>
+                    <h2>{member.displayName}</h2>
+                    <p>{member.email || 'No email on file'} <span>·</span> {member.phone || 'No phone on file'}</p>
+                    {member.workerId && <p className="admin-worker-id">Worker ID <code>{member.workerId}</code></p>}
+                    <span className={`admin-status-pill admin-status-${member.status}`}>{member.status}</span>
+                  </div>
                 </div>
-              </div>
+                <span className="admin-member-manage-label">{protectedAccount ? 'View profile' : 'Manage profile'}</span>
+              </summary>
               {protectedAccount ? (
                 <p className="admin-protected-note">
                   {member.role === 'admin' ? 'Administrator profile is protected.' : 'Your own profile cannot be changed here.'}
@@ -486,7 +539,7 @@ export default function AdminMembers({ accessToken, user }) {
                   </button>
                 </form>
               )}
-            </article>
+            </details>
           )
         })}
       </div>

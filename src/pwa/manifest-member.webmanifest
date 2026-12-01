@@ -1,0 +1,25 @@
+{
+  "id": "/app/",
+  "name": "Daystar App",
+  "short_name": "Daystar App",
+  "description": "Member workspace for RCCG Daystar Parish.",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#197746",
+  "icons": [
+    {
+      "src": "/logo/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

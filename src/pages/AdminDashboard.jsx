@@ -7,7 +7,9 @@ import AdminAds from './AdminAds.jsx'
 import AdminContent from './AdminContent.jsx'
 import AdminDepartments from './AdminDepartments.jsx'
 import AdminLiveStream from './AdminLiveStream.jsx'
+import AdminLandingPage from './AdminLandingPage.jsx'
 import AdminMembers from './AdminMembers.jsx'
+import AdminVisitorPlans from './AdminVisitorPlans.jsx'
 import '../styles/admin-dashboard.css'
 
 function formatDate(value) {
@@ -20,6 +22,8 @@ function formatDate(value) {
 
 export default function AdminDashboard({ user, accessToken, onNavigate, section = 'Overview' }) {
   if (section === 'Members') return <AdminMembers accessToken={accessToken} user={user} />
+  if (section === 'Landing Page') return <AdminLandingPage accessToken={accessToken} />
+  if (section === 'Visit Planner') return <AdminVisitorPlans accessToken={accessToken} />
   if (section === 'Departments') return <AdminDepartments accessToken={accessToken} />
   if (section === 'Content' || section === 'Announcements') {
     return <AdminContent accessToken={accessToken} section={section} />

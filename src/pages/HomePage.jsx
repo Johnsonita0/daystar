@@ -4,7 +4,6 @@ import AdsBoard from '../components/AdsBoard.jsx'
 import SavedPhotoCarousel from '../components/SavedPhotoCarousel.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchDashboard, fetchPublishedContent } from '../services/api.js'
-import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
 import '../styles/ads-board.css'
 
 function SectionHeading({ title, action, onClick }) {
@@ -16,7 +15,7 @@ function SectionHeading({ title, action, onClick }) {
   )
 }
 
-export default function HomePage({ accessToken, onNavigate, user }) {
+export default function HomePage({ accessToken, onNavigate }) {
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [announcement, setAnnouncement] = useState(null)
@@ -26,12 +25,6 @@ export default function HomePage({ accessToken, onNavigate, user }) {
     { key: 'dashboard-error', message: loadError },
     { key: 'announcement-error', message: announcementError },
   ])
-  const today = new Intl.DateTimeFormat('en-GB', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }).format(new Date()).toUpperCase()
-
   useEffect(() => {
     const controller = new AbortController()
     fetchDashboard({ signal: controller.signal })
@@ -81,18 +74,6 @@ export default function HomePage({ accessToken, onNavigate, user }) {
   return (
     <div className="dashboard">
       <AdsBoard onNavigate={onNavigate} />
-      <section className="welcome-row">
-        <div>
-          <span className="eyebrow"><span className="eyebrow-dot" /> {today}</span>
-          <h1>{getTimeGreeting()}, {getDisplayName(user)}.</h1>
-          <p>Stay connected. Grow in faith.</p>
-        </div>
-        <div className="welcome-mark" aria-hidden="true">
-          <img src="/logo/logo%202.png" alt="" />
-          <small>ONE<br />FAMILY</small>
-        </div>
-      </section>
-
       <section className="announcement-card">
         <div className="announcement-icon"><Icon name="announcements" size={22} /></div>
         <div className="announcement-copy">
