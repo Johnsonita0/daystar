@@ -19,16 +19,12 @@ import '../styles/dashboard-updates.css'
 const publicContentFeeds = [
   ['announcements', 'announcement'],
   ['sermons', 'sermon'],
-  ['lessons', 'sunday_school'],
-  ['devotionals', 'devotional'],
 ]
 
 function getFeedForMenu(item, role) {
   const feeds = {
     'Announcements': 'announcements',
     'Sermons': 'sermons',
-    'Sunday School Lessons': 'lessons',
-    'Daily Devotional': 'devotionals',
     'Live Stream': 'liveStream',
     'Photo Gallery': 'servicePhotos',
     'Business Board': 'businesses',
@@ -241,6 +237,7 @@ export default function DashboardUpdatesCarousel({
 function DashboardMenuCard({ item, loading, feedError, records, onOpen, onRetry }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  const comingSoon = ['Sunday School Lessons', 'Daily Devotional'].includes(item.label)
 
   useEffect(() => {
     if (paused || records.length < 2) return undefined
@@ -292,7 +289,9 @@ function DashboardMenuCard({ item, loading, feedError, records, onOpen, onRetry 
             {update.date && <time>{update.date}</time>}
           </div>
         ) : (
-          <p className="dashboard-updates-empty">No recent updates yet.</p>
+          <p className="dashboard-updates-empty">
+            {comingSoon ? 'Coming soon. This section is being prepared.' : 'No recent updates yet.'}
+          </p>
         )}
       </div>
       {!loading && !feedError && records.length > 1 && (

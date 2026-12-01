@@ -299,6 +299,13 @@ function AppContent() {
     )
   } else if (activePage === 'Photo Gallery') {
     page = <ServicePhotoGallery accessToken={accessToken} />
+  } else if (['Sunday School Lessons', 'Daily Devotional'].includes(activePage)) {
+    const homePage = user.role === 'admin'
+      ? 'Overview'
+      : user.role === 'worker'
+        ? 'Workspace'
+        : 'Home'
+    page = <ComingSoon page={activePage} icon={activeMenuIcon} onBack={() => onNavigate(homePage)} />
   } else if (user.role === 'admin') {
     if (['Overview', 'Business Ads', 'Members', 'Departments', 'Content', 'Announcements', 'Live Stream', 'Landing Page', 'Visit Planner'].includes(activePage)) {
       page = (
