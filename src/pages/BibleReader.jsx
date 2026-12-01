@@ -391,10 +391,14 @@ export default function BibleReader({ accessToken, profileId, onNavigate }) {
 
   useEffect(() => {
     if (selectedVerse === null) return
-    const verse = chapterContentRef.current?.querySelector(
-      `.bible-verse[data-verse-number="${selectedVerse}"]`,
-    )
-    verse?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    const frame = window.requestAnimationFrame(() => {
+      const verse = chapterContentRef.current?.querySelector(
+        `.bible-verse[data-verse-number="${selectedVerse}"]`,
+      )
+      verse?.focus({ preventScroll: true })
+      verse?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+    return () => window.cancelAnimationFrame(frame)
   }, [selectedVerse, verseScrollRequest, chapter?.html])
 
   useEffect(() => {
@@ -680,7 +684,7 @@ export default function BibleReader({ accessToken, profileId, onNavigate }) {
         <summary>More requested languages</summary>
         <p>Open editions include Yoruba, Igbo, KJV, ASV and WEB. NIV, AMP and The Message are copyrighted and need authorized licensed access. Hausa editions listed by API.Bible require a server API key. An open-license source has not yet been verified for Efik, Ibibio or Nigerian Pidgin.</p>
       </details>
-      {showPassageControlsButton && selectedBook && selectedChapter && (
+      {((showPassageControlsButton && selectedBook && selectedChapter) || selectedVerse !== null) && (
         <aside className="bible-passage-jump" aria-label="Current passage shortcuts">
           <button
             aria-label={`Choose a book, chapter, or verse. Current passage: ${selectedBook.name} ${selectedChapter.number}${selectedVerse !== null ? `, verse ${selectedVerse}` : ''}`}

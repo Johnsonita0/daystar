@@ -53,7 +53,8 @@ The guest PWA caches Bible catalogs and chapters as they are read, plus
 published devotionals, Sunday School lessons, and their images. Signed-in Bible
 notes are kept in profile-scoped browser storage while offline and are retried
 when the connection returns. Member and worker ID cards can be printed or saved
-as PDF from **ID Card**.
+as a 54 × 86 mm PDF from **ID Card**. Cards show a six-character reference,
+membership date, worker department assignments, and a QR code.
 
-The supplied logo artwork is kept under `public/logo/` and used without
-cropping or modification.
+The supplied logo artwork is kept under `public/logo/` and is used in the ID
+card preview and downloadable PDF.

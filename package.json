@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
+    "html-to-image": "^1.11.13",
+    "jspdf": "^4.2.1",
     "qrcode": "^1.5.4",
     "react": "latest",
     "react-dom": "latest",

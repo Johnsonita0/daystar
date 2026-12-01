@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { fetchOwnIdCard } from '../services/api.js'
 import '../styles/member-id-card.css'
@@ -9,11 +9,20 @@ function membershipLabel(role) {
   return 'DAYSTAR MEMBER'
 }
 
+function formatMembershipDate(value) {
+  if (!value) return 'Date unavailable'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return 'Date unavailable'
+  return new Intl.DateTimeFormat('en-NG', { month: 'short', year: 'numeric' }).format(date)
+}
+
 export default function MemberIdCardPage({ accessToken }) {
   const [card, setCard] = useState(null)
   const [qrCode, setQrCode] = useState('')
   const [loading, setLoading] = useState(true)
+  const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState('')
+  const cardElementRef = useRef(null)
 
   useEffect(() => {
     const printStyles = document.createElement('style')
@@ -45,6 +54,7 @@ export default function MemberIdCardPage({ accessToken }) {
     const cardIdentity = JSON.stringify({
       issuer: 'RCCG Daystar Parish',
       profileId: card.id,
+      cardNumber: card.cardNumber,
     })
     QRCode.toDataURL(cardIdentity, {
       errorCorrectionLevel: 'H',
@@ -61,7 +71,36 @@ export default function MemberIdCardPage({ accessToken }) {
     return () => {
       active = false
     }
-  }, [card?.id])
+  }, [card?.cardNumber, card?.id])
+
+  async function downloadCard() {
+    if (!cardElementRef.current || !qrCode) return
+    setDownloading(true)
+    setError('')
+    try {
+      const [{ toPng }, { jsPDF }] = await Promise.all([
+        import('html-to-image'),
+        import('jspdf'),
+      ])
+      const image = await toPng(cardElementRef.current, {
+        backgroundColor: '#f5f8f2',
+        cacheBust: true,
+        pixelRatio: 3,
+      })
+      const document = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: [54, 86],
+        compress: true,
+      })
+      document.addImage(image, 'PNG', 0, 0, 54, 86, undefined, 'FAST')
+      document.save(`daystar-id-${card.cardNumber}.pdf`)
+    } catch (downloadError) {
+      setError(`The ID card PDF could not be created. Please try printing instead. ${downloadError.message}`)
+    } finally {
+      setDownloading(false)
+    }
+  }
 
   return (
     <section className="member-id-card-page">
@@ -72,14 +111,25 @@ export default function MemberIdCardPage({ accessToken }) {
           <p>Print a portrait-format identification card for your parish membership.</p>
         </div>
         {card && (
-          <button
-            className="button button-primary id-card-print-action"
-            disabled={!qrCode}
-            onClick={() => window.print()}
-            type="button"
-          >
-            {qrCode ? 'Download / print card' : 'Preparing QR code…'}
-          </button>
+          <div className="id-card-actions">
+            <button
+              className="button button-primary"
+              aria-busy={downloading}
+              disabled={!qrCode || downloading}
+              onClick={downloadCard}
+              type="button"
+            >
+              {downloading ? 'Preparing download…' : 'Download PDF'}
+            </button>
+            <button
+              className="button button-outline"
+              disabled={!qrCode || downloading}
+              onClick={() => window.print()}
+              type="button"
+            >
+              Print card
+            </button>
+          </div>
         )}
       </header>
 
@@ -87,23 +137,23 @@ export default function MemberIdCardPage({ accessToken }) {
       {error && <p className="bible-notes-error" role="alert">{error}</p>}
       {!loading && card && (
         <div className="id-card-preview-layout">
-          <article className="member-id-card">
+          <article className="member-id-card" ref={cardElementRef}>
             <div className="id-card-watermark" aria-hidden="true">
-              <img src="/logo/logo%201.png" alt="" />
+              <img src="/logo/app-icon-512.png" alt="" />
               <span>DAYSTAR</span>
             </div>
 
             <header className="id-card-brand">
-              <img src="/logo/logo%201.png" alt="Daystar Parish logo" />
               <div>
                 <strong>RCCG · DAYSTAR PARISH</strong>
                 <span>REDEEMED CHRISTIAN CHURCH OF GOD</span>
               </div>
+              <img src="/logo/logo%202.png" alt="Redeemed Christian Church of God logo" />
             </header>
 
             <div className="id-card-portrait">
               {card.avatarUrl
-                ? <img src={card.avatarUrl} alt={`${card.displayName}'s portrait`} />
+                ? <img crossOrigin="anonymous" src={card.avatarUrl} alt={`${card.displayName}'s portrait`} />
                 : <span aria-label="No profile photo">{card.displayName?.[0]?.toUpperCase() || 'D'}</span>}
             </div>
 
@@ -113,8 +163,14 @@ export default function MemberIdCardPage({ accessToken }) {
             </div>
 
             <div className="id-card-details">
-              <span className="id-card-detail-label">MEMBERSHIP</span>
-              <strong>{card.role === 'worker' ? 'Worker' : card.role === 'admin' ? 'Administrator' : 'Member'}</strong>
+              <div>
+                <span className="id-card-detail-label">MEMBERSHIP</span>
+                <strong>{card.role === 'worker' ? 'Worker' : card.role === 'admin' ? 'Administrator' : 'Member'}</strong>
+              </div>
+              <div>
+                <span className="id-card-detail-label">MEMBER SINCE</span>
+                <strong>{formatMembershipDate(card.membershipSince)}</strong>
+              </div>
             </div>
 
             {card.role === 'worker' && (
@@ -133,14 +189,13 @@ export default function MemberIdCardPage({ accessToken }) {
             <footer className="id-card-footer">
               <div>
                 <span className="id-card-detail-label">ID NUMBER</span>
-                <strong className="id-card-number">{card.workerId || card.id}</strong>
+                <strong className="id-card-number">{card.cardNumber}</strong>
               </div>
               {qrCode && <img className="id-card-qr" src={qrCode} alt="QR code for this Daystar identity card" />}
             </footer>
           </article>
           <p className="id-card-print-hint">
-            Choose <strong>Save as PDF</strong> in your browser’s print dialog to download a print-ready copy.
-            The QR code contains your account ID only.
+            Download a 54 × 86 mm PDF or print the card. The QR code contains the parish card reference and account identity.
           </p>
         </div>
       )}
