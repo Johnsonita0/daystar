@@ -38,8 +38,7 @@
 .bible-more-languages summary { color: #516455; cursor: pointer; font-weight: 700; }
 .bible-more-languages p { margin: 9px 0 0; font-size: 10px; line-height: 1.65; }
 .bible-verse-group { display: inline; }
-.bible-verse-note { display: inline-flex; align-items: center; justify-content: center; margin-left: 4px; padding: 2px 4px; border: 0; border-radius: 4px; color: #287447; background: #eff7f0; cursor: pointer; vertical-align: .12em; }
-.bible-verse-note:hover { color: #155a32; background: #e0f0e2; }
+.bible-verse-note-count { display: inline-grid; width: 14px; height: 14px; margin: 0 3px; place-items: center; border-radius: 50%; color: #fff; background: #287447; font: 700 8px 'Segoe UI',Arial,sans-serif; line-height: 1; vertical-align: .35em; }
 .bible-passage-jump { position: fixed; z-index: 5; bottom: 22px; left: calc(50% + 126px); display: flex; width: max-content; max-width: calc(100vw - 20px); flex-wrap: nowrap; align-items: center; justify-content: center; gap: 5px; overflow: hidden; padding: 6px; border: 1px solid #31764b; border-radius: 14px; color: #fff; background: #196a3c; box-shadow: 0 8px 24px rgba(28,66,42,.22); transform: translateX(-50%); }
 .bible-passage-current { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: 6px; padding: 3px 6px; white-space: nowrap; }
 .bible-passage-current strong { max-width: 175px; overflow: hidden; font-size: 10px; text-overflow: ellipsis; }

@@ -3,6 +3,7 @@ import AppShell, { getNavigationForRole } from './layouts/AppShell.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 import BusinessBoard from './pages/BusinessBoard.jsx'
 import BibleReader from './pages/BibleReader.jsx'
+import BibleNotesPage from './pages/BibleNotesPage.jsx'
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx'
 import GuestHomePage from './pages/GuestHomePage.jsx'
 import LiveStreamPage from './pages/LiveStreamPage.jsx'
@@ -55,6 +56,7 @@ const pageTitles = {
   'Live Stream': 'Live Stream',
   'My Profile': 'My Profile',
   'Photo Gallery': 'Photo Gallery',
+  Notes: 'My Notes',
 }
 
 function ComingSoon({ page, icon, onBack }) {
@@ -301,7 +303,9 @@ function AppContent() {
   }
 
   let page
-  if (activePage === 'Bible') {
+  if (activePage === 'Notes' && user.role !== 'guest') {
+    page = <BibleNotesPage accessToken={accessToken} />
+  } else if (activePage === 'Bible') {
     page = <BibleReader accessToken={accessToken} />
   } else if (user.role === 'guest' && activePage === 'Guest Home') {
     page = <GuestHomePage onNavigate={onNavigate} />

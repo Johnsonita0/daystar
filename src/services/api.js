@@ -415,8 +415,12 @@ export function fetchBibleChapter(translationId, bookId, chapterId, { signal } =
 }
 
 export function fetchBibleNotes({ translationId, bookId, chapterId, accessToken, signal }) {
-  const query = new URLSearchParams({ translationId, bookId, chapterId })
-  return request(`/bible/notes?${query}`, { accessToken, signal })
+  const query = new URLSearchParams()
+  if (translationId) query.set('translationId', translationId)
+  if (bookId) query.set('bookId', bookId)
+  if (chapterId) query.set('chapterId', chapterId)
+  const queryString = query.toString()
+  return request(`/bible/notes${queryString ? `?${queryString}` : ''}`, { accessToken, signal })
 }
 
 export function saveBibleNote(note, accessToken) {

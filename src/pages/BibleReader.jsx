@@ -34,7 +34,7 @@ function verseNumberFromNode(node) {
   return match ? Number(match[1]) : null
 }
 
-function renderBibleChildren(nodes, key, selectedVerse, onSelectVerse, onOpenNote, notesByVerse) {
+function renderBibleChildren(nodes, key, selectedVerse, onSelectVerse, notesByVerse) {
   const children = []
   let activeVerse = null
   let verseChildren = []
@@ -44,6 +44,15 @@ function renderBibleChildren(nodes, key, selectedVerse, onSelectVerse, onOpenNot
     const verseNumber = activeVerse
     const isSelected = verseNumber === selectedVerse
     const hasNote = Boolean(notesByVerse[verseNumber])
+    const noteCount = hasNote
+      ? createElement('span', {
+        key: `${key}-verse-${verseNumber}-note-count`,
+        className: 'bible-verse-note-count',
+        role: 'img',
+        'aria-label': '1 saved note',
+        title: '1 saved note',
+      }, '1')
+      : null
     const verseButton = createElement('button', {
       key: `${key}-verse-${verseNumber}`,
       type: 'button',
@@ -51,21 +60,11 @@ function renderBibleChildren(nodes, key, selectedVerse, onSelectVerse, onOpenNot
       'aria-pressed': isSelected,
       'data-verse-number': String(verseNumber),
       onClick: () => onSelectVerse(verseNumber),
-    }, ...verseChildren)
-    const noteButton = isSelected || hasNote
-      ? createElement('button', {
-        key: `${key}-verse-${verseNumber}-note`,
-        type: 'button',
-        className: 'bible-verse-note',
-        'aria-label': `${hasNote ? 'Edit' : 'Add'} note for verse ${verseNumber}`,
-        title: hasNote ? 'Edit note' : 'Add note',
-        onClick: () => onOpenNote(verseNumber),
-      }, createElement(Icon, { name: 'note', size: 13 }))
-      : null
+    }, verseChildren[0], noteCount, ...verseChildren.slice(1))
     children.push(createElement('span', {
       key: `${key}-verse-${verseNumber}-group`,
       className: `bible-verse-group${isSelected ? ' is-selected' : ''}`,
-    }, verseButton, noteButton))
+    }, verseButton))
     activeVerse = null
     verseChildren = []
   }
@@ -80,7 +79,6 @@ function renderBibleChildren(nodes, key, selectedVerse, onSelectVerse, onOpenNot
         `${key}-verse-${verseNumber}-marker`,
         selectedVerse,
         onSelectVerse,
-        onOpenNote,
         notesByVerse,
       ))
     } else if (activeVerse !== null) {
@@ -89,7 +87,6 @@ function renderBibleChildren(nodes, key, selectedVerse, onSelectVerse, onOpenNot
         `${key}-${index}`,
         selectedVerse,
         onSelectVerse,
-        onOpenNote,
         notesByVerse,
       ))
     } else {
@@ -98,7 +95,6 @@ function renderBibleChildren(nodes, key, selectedVerse, onSelectVerse, onOpenNot
         `${key}-${index}`,
         selectedVerse,
         onSelectVerse,
-        onOpenNote,
         notesByVerse,
       ))
     }
@@ -108,7 +104,7 @@ function renderBibleChildren(nodes, key, selectedVerse, onSelectVerse, onOpenNot
   return children
 }
 
-function renderBibleNode(node, key, selectedVerse, onSelectVerse, onOpenNote, notesByVerse) {
+function renderBibleNode(node, key, selectedVerse, onSelectVerse, notesByVerse) {
   if (node.nodeType === 3) return node.textContent
   if (node.nodeType !== 1) return null
   if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'SVG', 'FORM'].includes(node.tagName)) return null
@@ -118,7 +114,6 @@ function renderBibleNode(node, key, selectedVerse, onSelectVerse, onOpenNote, no
     key,
     selectedVerse,
     onSelectVerse,
-    onOpenNote,
     notesByVerse,
   )
   if (!allowedBibleTags.has(node.tagName)) return children
@@ -132,7 +127,7 @@ function renderBibleNode(node, key, selectedVerse, onSelectVerse, onOpenNote, no
   }, ...children)
 }
 
-function getChapterContent(html, selectedVerse, onSelectVerse, onOpenNote, notesByVerse) {
+function getChapterContent(html, selectedVerse, onSelectVerse, notesByVerse) {
   if (!html || typeof DOMParser === 'undefined') return []
   const document = new DOMParser().parseFromString(html, 'text/html')
   const main = document.querySelector('.main')
@@ -147,7 +142,6 @@ function getChapterContent(html, selectedVerse, onSelectVerse, onOpenNote, notes
       `scripture-${index}`,
       selectedVerse,
       onSelectVerse,
-      onOpenNote,
       notesByVerse,
     ))
 }
@@ -375,8 +369,8 @@ export default function BibleReader({ accessToken }) {
   })), [chapters])
   const verseOptions = useMemo(() => getChapterVerses(chapter?.html), [chapter?.html])
   const content = useMemo(
-    () => getChapterContent(chapter?.html, selectedVerse, selectVerse, openNote, notesByVerse),
-    [chapter?.html, selectedVerse, selectVerse, openNote, notesByVerse],
+    () => getChapterContent(chapter?.html, selectedVerse, selectVerse, notesByVerse),
+    [chapter?.html, selectedVerse, selectVerse, notesByVerse],
   )
 
   async function saveNote() {
@@ -550,7 +544,7 @@ export default function BibleReader({ accessToken }) {
             <span>{selectedTranslation?.abbreviation}</span>
           </button>
           <button
-            aria-label={selectedVerse !== null && notesByVerse[selectedVerse] ? 'Edit verse note' : 'Add verse note'}
+            aria-label="Add note to active verse"
             className="bible-passage-note"
             disabled={selectedVerse === null}
             onClick={() => openNote(selectedVerse)}
@@ -559,7 +553,7 @@ export default function BibleReader({ accessToken }) {
           >
             <Icon name="note" size={14} />
             <span className="bible-passage-button-label">
-              {selectedVerse !== null && notesByVerse[selectedVerse] ? 'Edit note' : 'Add note'}
+              Add note
             </span>
           </button>
           <button
