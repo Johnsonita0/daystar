@@ -1,0 +1,57 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+const pwaFiles = {
+  '/manifest.webmanifest': {
+    fileName: 'manifest.webmanifest',
+    contentType: 'application/manifest+json; charset=utf-8',
+  },
+  '/service-worker.js': {
+    fileName: 'service-worker.js',
+    contentType: 'application/javascript; charset=utf-8',
+  },
+}
+
+function pwaSourcePlugin() {
+  return {
+    name: 'daystar-pwa-source',
+    configureServer(server) {
+      server.middlewares.use(async (request, response, next) => {
+        const asset = pwaFiles[new URL(request.url, 'http://localhost').pathname]
+        if (!asset) return next()
+
+        try {
+          const source = await readFile(resolve(process.cwd(), 'src', 'pwa', asset.fileName))
+          response.setHeader('content-type', asset.contentType)
+          response.setHeader('cache-control', 'no-cache')
+          response.end(source)
+        } catch (error) {
+          next(error)
+        }
+      })
+    },
+    async generateBundle() {
+      for (const asset of Object.values(pwaFiles)) {
+        this.emitFile({
+          type: 'asset',
+          fileName: asset.fileName,
+          source: await readFile(resolve(process.cwd(), 'src', 'pwa', asset.fileName)),
+        })
+      }
+    },
+  }
+}
+
+export default defineConfig({
+  plugins: [react(), pwaSourcePlugin()],
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:3000',
+        changeOrigin: true,
+      },
+    },
+  },
+})

@@ -1,0 +1,130 @@
+import { useEffect, useState } from 'react'
+import Icon from '../components/Icon.jsx'
+import { fetchDashboard } from '../services/api.js'
+
+function SectionHeading({ title, action, onClick }) {
+  return (
+    <div className="section-heading">
+      <h2>{title}</h2>
+      {action && <button className="text-link" onClick={onClick}>{action}<Icon name="arrow" size={16} /></button>}
+    </div>
+  )
+}
+
+export default function HomePage({ onNavigate }) {
+  const [dashboard, setDashboard] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const today = new Intl.DateTimeFormat('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date()).toUpperCase()
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchDashboard({ signal: controller.signal })
+      .then(setDashboard)
+      .catch((error) => {
+        if (error.name !== 'AbortError') setLoadError(error.message)
+      })
+    return () => controller.abort()
+  }, [])
+
+  if (loadError) {
+    return (
+      <section className="dashboard-error" role="alert">
+        <h1>We couldn’t load your parish dashboard</h1>
+        <p>{loadError}</p>
+        <button className="button button-primary" onClick={() => window.location.reload()}>Try again</button>
+      </section>
+    )
+  }
+
+  if (!dashboard) return <p className="dashboard-loading" role="status">Loading your parish dashboard…</p>
+
+  return (
+    <div className="dashboard">
+      <section className="welcome-row">
+        <div>
+          <span className="eyebrow"><span className="eyebrow-dot" /> {today}</span>
+          <h1>Good morning, Daystar family</h1>
+          <p>Stay connected. Grow in faith.</p>
+        </div>
+        <div className="welcome-mark" aria-hidden="true">
+          <img src="/logo/logo%202.png" alt="" />
+          <small>ONE<br />FAMILY</small>
+        </div>
+      </section>
+
+      <section className="announcement-card">
+        <div className="announcement-icon"><Icon name="announcements" size={22} /></div>
+        <div className="announcement-copy">
+          <span className="eyebrow">PARISH NOTICE <span className="notice-dot" /></span>
+          <h2>{dashboard.announcement.title}</h2>
+          <p>{dashboard.announcement.summary}</p>
+        </div>
+        <button className="round-arrow" aria-label="Read Sunday worship announcement" onClick={() => onNavigate('Announcements')}>
+          <Icon name="arrow" size={19} />
+        </button>
+        <div className="announcement-decoration" aria-hidden="true">✦</div>
+      </section>
+
+      <section className="business-section">
+        <SectionHeading title="Daystar Business Board" action="View all" onClick={() => onNavigate('Business Board')} />
+        <div className="business-promo">
+          <div className="promo-icon"><Icon name="business" size={20} /></div>
+          <div className="promo-copy">
+            <strong>Have a business to share?</strong>
+            <span>Support businesses in our church family.</span>
+          </div>
+          <button className="button button-outline" onClick={() => onNavigate('Business Board')}>Promote your business <Icon name="arrow" size={15} /></button>
+        </div>
+        <div className="business-grid">
+          {dashboard.businesses.map((business) => (
+            <article className="business-card" key={business.name}>
+              <div className={`business-art ${business.tone}`}>
+                <span className="business-initials">{business.initials}</span>
+                <span className="verified-mark" aria-label="Parish listed">✓</span>
+              </div>
+              <div className="business-card-content">
+                <span className="business-category">{business.categoryLabel}</span>
+                <h3>{business.name}</h3>
+                <p>{business.detail}</p>
+                <button className="business-link" onClick={() => onNavigate('Business Board')}>View business <Icon name="arrow" size={14} /></button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <div className="lower-grid">
+        <section className="events-section">
+          <SectionHeading title="Upcoming programmes" action="All events" onClick={() => onNavigate('Events')} />
+          {dashboard.events.map((event, index) => (
+            <button className={`event-card${index ? ' event-card-secondary' : ''}`} key={event.title} onClick={() => onNavigate('Events')}>
+              <span className={`event-calendar${event.tone === 'teal' ? ' event-calendar-teal' : ''}`}>
+                <small>{event.month}</small><strong>{event.day}</strong>
+              </span>
+              <span className="event-details">
+                <span className={`event-tag${event.tone === 'teal' ? ' event-tag-teal' : ''}`}>{event.tag}</span>
+                <strong>{event.title}</strong>
+                <span><Icon name="pin" size={14} /> {event.location}</span>
+                <span><Icon name="clock" size={14} /> {event.time}</span>
+              </span>
+              <Icon name="chevron" size={19} className="event-chevron" />
+            </button>
+          ))}
+        </section>
+        <section className="scripture-card">
+          <div className="scripture-topline"><span>DAILY SCRIPTURE</span><span className="scripture-sparkle">✦</span></div>
+          <div className="scripture-quote-mark">“</div>
+          <blockquote>{dashboard.scripture.text}</blockquote>
+          <p>{dashboard.scripture.reference} <span>·</span> {dashboard.scripture.translation}</p>
+          <button onClick={() => onNavigate('Bible')}>Read in Bible <Icon name="arrow" size={15} /></button>
+          <div className="scripture-decoration" aria-hidden="true" />
+        </section>
+      </div>
+      <footer className="page-footer">Made for the Daystar family <span>·</span> RCCG Daystar Parish</footer>
+    </div>
+  )
+}
