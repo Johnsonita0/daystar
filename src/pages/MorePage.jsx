@@ -1,7 +1,7 @@
 import Icon from '../components/Icon.jsx'
 import '../styles/more-page.css'
 
-export default function MorePage({ items, user, onNavigate, onSignOut }) {
+export default function MorePage({ items, user, onNavigate }) {
   return (
     <section className="more-page">
       <span className="eyebrow"><span className="eyebrow-dot" /> DAYSTAR CONNECT</span>
@@ -22,7 +22,6 @@ export default function MorePage({ items, user, onNavigate, onSignOut }) {
 
       <footer className="more-account">
         <span><strong>{user.displayName}</strong><small>{user.role}</small></span>
-        <button className="button button-outline" onClick={onSignOut}>Sign out</button>
       </footer>
     </section>
   )

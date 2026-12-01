@@ -100,7 +100,19 @@ button:focus-visible, a:focus-visible { outline: 3px solid #75b887; outline-offs
 .notification-item > svg { flex: 0 0 auto; margin-top: 14px; color: #99a4af; transform: rotate(180deg); }
 .notification-empty { display: grid; justify-items: center; gap: 10px; padding: 38px 20px; color: #9aa5ae; text-align: center; }
 .notification-empty p { max-width: 250px; margin: 0; color: #778496; font-size: 11px; line-height: 1.6; }
+.topbar-profile { position: relative; }
+.topbar-profile-button { display: grid; width: 36px; height: 36px; place-items: center; padding: 2px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.topbar-profile-button:hover { background: #f0f7f1; }
+.topbar-profile-button:focus-visible { outline-offset: 1px; }
 .topbar-avatar { width: 32px; height: 32px; border: 0; cursor: default; font-size: 12px; }
+.profile-menu { position: absolute; top: calc(100% + 9px); right: 0; z-index: 5; width: 210px; padding: 7px; border: 1px solid #e3ebe5; border-radius: 10px; background: #fff; box-shadow: 0 12px 30px rgba(24,52,36,.14); }
+.profile-menu-heading { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px 11px; border-bottom: 1px solid #edf0f2; }
+.profile-menu-heading strong { overflow: hidden; color: #34445a; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.profile-menu-heading small { color: #8792a0; font-size: 9px; text-transform: capitalize; }
+.profile-menu-item { display: block; width: 100%; margin-top: 4px; padding: 9px 10px; border: 0; border-radius: 6px; color: #536174; background: transparent; cursor: pointer; font-size: 10px; text-align: left; }
+.profile-menu-item:hover { color: #197746; background: #f2f8f3; }
+.profile-menu-signout { color: #a63d42; }
+.profile-menu-signout:hover { color: #922f34; background: #fff4f3; }
 .page-content { max-width: 1320px; margin: 0 auto; padding: 39px 42px 25px; }
 .dashboard { max-width: 1160px; margin: 0 auto; }
 .welcome-row { display: flex; align-items: center; justify-content: center; margin-bottom: 26px; text-align: center; }

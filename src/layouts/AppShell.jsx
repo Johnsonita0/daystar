@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import { useNotifications } from '../components/Toast.jsx'
 import { getDisplayName } from '../utils/greeting.js'
@@ -104,6 +104,8 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
   const navigation = getNavigationForRole(user.role)
   const displayName = getDisplayName(user)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const profileMenuRef = useRef(null)
   const {
     notifications,
     unreadCount,
@@ -119,6 +121,23 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
     window.addEventListener('keydown', closeOnEscape)
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [notificationsOpen])
+
+  useEffect(() => {
+    if (!profileMenuOpen) return undefined
+    function closeProfileMenu(event) {
+      if (event.key === 'Escape') {
+        setProfileMenuOpen(false)
+        return
+      }
+      if (!profileMenuRef.current?.contains(event.target)) setProfileMenuOpen(false)
+    }
+    window.addEventListener('pointerdown', closeProfileMenu)
+    window.addEventListener('keydown', closeProfileMenu)
+    return () => {
+      window.removeEventListener('pointerdown', closeProfileMenu)
+      window.removeEventListener('keydown', closeProfileMenu)
+    }
+  }, [profileMenuOpen])
 
   function goHome(event) {
     event.preventDefault()
@@ -137,6 +156,11 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
       : navigation.homePage
     setNotificationsOpen(false)
     onNavigate(destination)
+  }
+
+  function openProfile() {
+    setProfileMenuOpen(false)
+    onNavigate('My Profile')
   }
 
   return (
@@ -183,12 +207,53 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
               aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
               aria-haspopup="dialog"
               aria-expanded={notificationsOpen}
-              onClick={() => setNotificationsOpen(true)}
+              onClick={() => {
+                setProfileMenuOpen(false)
+                setNotificationsOpen(true)
+              }}
             >
               <Icon name="bell" size={20} />
               {unreadCount > 0 && <i />}
             </button>
-            <ProfileAvatar className="topbar-avatar" displayName={displayName} user={user} />
+            <div className="topbar-profile" ref={profileMenuRef}>
+              <button
+                className="topbar-profile-button"
+                aria-label={`Profile menu for ${displayName}`}
+                aria-haspopup="menu"
+                aria-expanded={profileMenuOpen}
+                onClick={() => {
+                  setNotificationsOpen(false)
+                  setProfileMenuOpen((open) => !open)
+                }}
+              >
+                <ProfileAvatar className="topbar-avatar" displayName={displayName} user={user} />
+              </button>
+              {profileMenuOpen && (
+                <div className="profile-menu" role="menu" aria-label="Profile menu">
+                  <div className="profile-menu-heading">
+                    <strong>{displayName}</strong>
+                    <small>{user.role}</small>
+                  </div>
+                  <button
+                    className="profile-menu-item"
+                    role="menuitem"
+                    aria-current={activePage === 'My Profile' ? 'page' : undefined}
+                    onClick={openProfile}
+                    type="button"
+                  >
+                    My profile
+                  </button>
+                  <button
+                    className="profile-menu-item profile-menu-signout"
+                    role="menuitem"
+                    onClick={onSignOut}
+                    type="button"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
         <main className="page-content">{children}</main>

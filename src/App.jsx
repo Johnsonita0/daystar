@@ -276,7 +276,6 @@ function AppContent() {
         items={navigation.more}
         user={user}
         onNavigate={onNavigate}
-        onSignOut={handleSignOut}
       />
     )
   } else if (activePage === 'My Profile') {
