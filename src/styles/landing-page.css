@@ -18,7 +18,7 @@
 .landing-brand strong { font-size: 15px; font-weight: 800; letter-spacing: .16em; }
 .landing-brand small { color: rgba(255,255,255,.72); font-size: 7px; font-weight: 700; letter-spacing: .14em; }
 .landing-header-actions { display: flex; align-items: center; gap: 20px; }
-.landing-signin-button { padding: 8px 0; border: 0; color: #fff; background: transparent; cursor: pointer; font-size: 10px; font-weight: 700; }
+.landing-signin-button { padding: 8px 0; border: 0; color: #fff; background: transparent; cursor: pointer; font-size: 10px; font-weight: 700; text-decoration: none; }
 .landing-signin-button:hover { color: #e7cd92; }
 .landing-nav { display: flex; align-items: center; gap: clamp(20px,3.1vw,48px); }
 .landing-nav a, .landing-footer > a:last-of-type { color: rgba(255,255,255,.88); font-size: 11px; font-weight: 600; text-decoration: none; transition: color .18s ease; }

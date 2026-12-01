@@ -70,7 +70,7 @@ function Brand() {
   )
 }
 
-export default function LandingPage({ onSignIn, onApply }) {
+export default function LandingPage({ onApply }) {
   const [activeReflection, setActiveReflection] = useState(0)
   const [selectedPhoto, setSelectedPhoto] = useState(null)
   const [isPaused, setIsPaused] = useState(false)
@@ -154,7 +154,7 @@ export default function LandingPage({ onSignIn, onApply }) {
             <a href="#visit">Visit us</a>
           </nav>
           <div className="landing-header-actions">
-            <button className="landing-signin-button" onClick={onSignIn}>Sign in</button>
+            <a className="landing-signin-button" href="/app/">Members sign in</a>
             <button className="landing-header-cta" onClick={scrollToVisit}>Plan a visit <span aria-hidden="true">↗</span></button>
           </div>
         </div>

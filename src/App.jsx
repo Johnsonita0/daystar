@@ -70,7 +70,6 @@ export default function App() {
 function AppContent() {
   const [session, setSession] = useState(null)
   const [isCheckingSession, setIsCheckingSession] = useState(true)
-  const [showLogin, setShowLogin] = useState(false)
   const [authNotice, setAuthNotice] = useState('')
   const [activePage, setActivePage] = useState('Home')
   const { setCurrentDestination } = useNotifications()
@@ -169,7 +168,6 @@ function AppContent() {
     const accessToken = session?.accessToken
     clearSession()
     setSession(null)
-    setShowLogin(false)
     setActivePage('Home')
     setAuthNotice('')
     window.history.replaceState(null, '', '/')
@@ -186,26 +184,25 @@ function AppContent() {
   const currentPath = window.location.pathname
 
   if (isCheckingSession && currentPath !== '/') {
-    return <SplashPage isLoading onGetStarted={() => setShowLogin(true)} />
+    return <SplashPage isLoading />
   }
 
   if (!session) {
     if (currentPath === '/register') return <MemberApplicationPage />
     const isAdminPath = currentPath === '/admin' || currentPath.startsWith('/admin/')
     const isAppPath = currentPath === '/app' || currentPath.startsWith('/app/')
-    if (showLogin || isAdminPath || isAppPath || currentPath === '/worker') {
+    if (isAdminPath || isAppPath || currentPath === '/worker') {
       return (
         <LoginPage
           onSignIn={handleSignIn}
           onBack={() => {
             window.history.replaceState(null, '', '/')
-            setShowLogin(false)
           }}
         />
       )
     }
     return (
-      <LandingPage onSignIn={() => setShowLogin(true)} onApply={() => { window.location.href = '/register' }} />
+      <LandingPage onApply={() => { window.location.href = '/register' }} />
     )
   }
 
