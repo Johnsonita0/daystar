@@ -310,7 +310,7 @@ function AppContent() {
   } else if (activePage === 'Notes' && user.role !== 'guest') {
     page = <BibleNotesPage accessToken={accessToken} />
   } else if (activePage === 'Bible') {
-    page = <BibleReader accessToken={accessToken} />
+    page = <BibleReader accessToken={accessToken} onNavigate={onNavigate} />
   } else if (user.role === 'guest' && activePage === 'Guest Home') {
     page = <GuestHomePage onNavigate={onNavigate} />
   } else if (user.role === 'guest' && contentTypeByPage[activePage]) {

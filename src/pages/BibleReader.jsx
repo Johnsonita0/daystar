@@ -158,7 +158,7 @@ function getChapterVerses(html) {
   return numbers.map((number) => ({ value: String(number), label: String(number) }))
 }
 
-export default function BibleReader({ accessToken }) {
+export default function BibleReader({ accessToken, onNavigate }) {
   const [translations, setTranslations] = useState([])
   const [translationId, setTranslationId] = useState('kjv')
   const [preferenceError, setPreferenceError] = useState('')
@@ -440,7 +440,20 @@ export default function BibleReader({ accessToken }) {
       <header className="bible-reader-heading">
         <span className="eyebrow">DAYSTAR CONNECT · SCRIPTURE</span>
         <h1>Read the Bible</h1>
-        <p>Choose a language, translation, book and chapter to begin.</p>
+        <p>
+          Choose a language, translation, book and chapter to begin.{' '}
+          {accessToken ? (
+            <button
+              className="bible-reader-settings-link"
+              onClick={() => onNavigate('Settings')}
+              type="button"
+            >
+              Set your default version in Settings
+            </button>
+          ) : (
+            <a href="/app">Sign in to set a personal default version in Settings.</a>
+          )}
+        </p>
       </header>
 
       {preferenceError && (
