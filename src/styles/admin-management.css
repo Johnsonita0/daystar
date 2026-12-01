@@ -130,9 +130,12 @@
   .admin-member-edit .button { grid-column: 1 / -1; }
   .admin-assignment-form { grid-template-columns: 1fr 1fr; }
   .admin-assignment-form .button { grid-column: 1 / -1; }
-  .admin-application-card { flex-direction: column; }
-  .admin-application-actions { width: 100%; flex-wrap: wrap; }
-  .admin-application-actions .admin-field { flex: 1 1 100%; width: auto; }
+  .admin-application-card { width: 100%; min-width: 0; flex-direction: column; }
+  .admin-application-card > div:first-child { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+  .admin-application-actions { width: 100%; min-width: 0; align-items: stretch; flex-direction: column; }
+  .admin-application-actions .admin-field { width: 100%; }
+  .admin-application-actions .button { width: 100%; white-space: normal; }
+  .admin-application-actions .admin-remove-button { width: 100%; min-height: 36px; }
 }
 @media (max-width: 560px) {
   .admin-feature-header { flex-direction: column; gap: 10px; }
@@ -156,8 +159,6 @@
   .admin-csv-import-actions .button { width: 100%; }
   .admin-import-credentials { align-items: stretch; flex-direction: column; }
   .admin-import-credentials .button { width: 100%; }
-  .admin-application-actions { align-items: stretch; flex-direction: column; }
-  .admin-application-actions .button { width: 100%; }
   .admin-department-heading { flex-direction: column; }
   .admin-filter-field { width: 100%; }
   .admin-form-card > .button { width: 100%; }

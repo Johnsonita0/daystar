@@ -9,6 +9,7 @@ import MemberProfilePage from './pages/MemberProfilePage.jsx'
 import PublishedContentPage from './pages/PublishedContentPage.jsx'
 import ServicePhotoGallery from './pages/ServicePhotoGallery.jsx'
 import HomePage from './pages/HomePage.jsx'
+import LandingPage from './pages/LandingPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MorePage from './pages/MorePage.jsx'
 import SplashPage from './pages/SplashPage.jsx'
@@ -83,10 +84,11 @@ function AppContent() {
     let active = true
     let loadingTimer
     const loadingStartedAt = Date.now()
+    const savedSession = loadSession()
+    const showLoadingSplash = window.location.pathname !== '/' && Boolean(savedSession)
 
     async function restoreSession() {
       try {
-        const savedSession = loadSession()
         if (!savedSession) return
 
         let currentSession = savedSession
@@ -110,7 +112,7 @@ function AppContent() {
       } finally {
         const remainingLoadingTime = Math.max(
           0,
-          MINIMUM_SPLASH_DURATION_MS - (Date.now() - loadingStartedAt),
+          showLoadingSplash ? MINIMUM_SPLASH_DURATION_MS - (Date.now() - loadingStartedAt) : 0,
         )
         loadingTimer = window.setTimeout(() => {
           if (active) setIsCheckingSession(false)
@@ -129,11 +131,7 @@ function AppContent() {
     if (session?.user?.role) {
       if (session.user.mustChangePassword) return
       setActivePage(getNavigationForRole(session.user.role).homePage)
-      const basePath = session.user.role === 'admin'
-        ? '/admin'
-        : session.user.role === 'worker'
-          ? '/worker'
-          : '/'
+      const basePath = session.user.role === 'admin' ? '/admin' : '/app/'
       if (window.location.pathname !== basePath) {
         window.history.replaceState(null, '', basePath)
       }
@@ -174,6 +172,7 @@ function AppContent() {
     setShowLogin(false)
     setActivePage('Home')
     setAuthNotice('')
+    window.history.replaceState(null, '', '/')
 
     if (accessToken) {
       try {
@@ -184,20 +183,29 @@ function AppContent() {
     }
   }
 
-  if (isCheckingSession) {
+  const currentPath = window.location.pathname
+
+  if (isCheckingSession && currentPath !== '/') {
     return <SplashPage isLoading onGetStarted={() => setShowLogin(true)} />
   }
 
   if (!session) {
-    if (window.location.pathname === '/register') return <MemberApplicationPage />
-    if (showLogin && !isCheckingSession) {
-      return <LoginPage onSignIn={handleSignIn} onBack={() => setShowLogin(false)} />
+    if (currentPath === '/register') return <MemberApplicationPage />
+    const isAdminPath = currentPath === '/admin' || currentPath.startsWith('/admin/')
+    const isAppPath = currentPath === '/app' || currentPath.startsWith('/app/')
+    if (showLogin || isAdminPath || isAppPath || currentPath === '/worker') {
+      return (
+        <LoginPage
+          onSignIn={handleSignIn}
+          onBack={() => {
+            window.history.replaceState(null, '', '/')
+            setShowLogin(false)
+          }}
+        />
+      )
     }
     return (
-      <SplashPage
-        isLoading={isCheckingSession}
-        onGetStarted={() => setShowLogin(true)}
-      />
+      <LandingPage onSignIn={() => setShowLogin(true)} onApply={() => { window.location.href = '/register' }} />
     )
   }
 

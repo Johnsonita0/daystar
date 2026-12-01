@@ -2,6 +2,11 @@
 
 The React and Vite frontend for Daystar Connect.
 
+The public parish landing page is served at `/`. The member and worker
+workspace opens at `/app/`, while the administrator workspace remains at
+`/admin`. The landing page includes five rotating faith reflections and a
+photo gallery with detail dialogs.
+
 ## Development
 
 ```powershell
