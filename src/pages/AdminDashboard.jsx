@@ -1,0 +1,152 @@
+import { useEffect, useState } from 'react'
+import Icon from '../components/Icon.jsx'
+import { fetchAdminDashboard, reviewBusinessAd } from '../services/api.js'
+import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
+import '../styles/admin-dashboard.css'
+
+function formatDate(value) {
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(value))
+}
+
+export default function AdminDashboard({ user, accessToken, onNavigate, section = 'Overview' }) {
+  const [dashboard, setDashboard] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [busyId, setBusyId] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoadError('')
+    fetchAdminDashboard(accessToken, { signal: controller.signal })
+      .then(setDashboard)
+      .catch((error) => {
+        if (error.name !== 'AbortError') setLoadError(error.message)
+      })
+    return () => controller.abort()
+  }, [accessToken, reloadToken])
+
+  async function handleReview(advertId, status) {
+    setBusyId(advertId)
+    setActionError('')
+    setNotice('')
+    try {
+      await reviewBusinessAd(advertId, status, accessToken)
+      setNotice(status === 'approved' ? 'Advert approved and added to the Ads Board.' : 'Advert rejected.')
+      setReloadToken((token) => token + 1)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusyId('')
+    }
+  }
+
+  if (loadError) {
+    return (
+      <section className="admin-load-error" role="alert">
+        <span className="eyebrow">ADMIN WORKSPACE</span>
+        <h1>Admin overview is unavailable</h1>
+        <p>{loadError}</p>
+        <button className="button button-primary" onClick={() => setReloadToken((token) => token + 1)}>Try again</button>
+      </section>
+    )
+  }
+
+  if (!dashboard) return <p className="dashboard-loading" role="status">Loading parish overview…</p>
+
+  return (
+    <div className="admin-dashboard">
+      <header className="admin-welcome">
+        <div>
+          <span className="eyebrow"><span className="eyebrow-dot" /> {section === 'Overview' ? 'PARISH OVERVIEW' : 'BUSINESS ADVERTS'}</span>
+          <h1>{getTimeGreeting()}, {getDisplayName(user)}.</h1>
+          <p>{section === 'Overview' ? 'Administration at a glance.' : 'Review member submissions before they appear on the Ads Board.'}</p>
+        </div>
+        <span className="admin-workspace-mark"><Icon name="community" size={18} /> ADMIN WORKSPACE</span>
+      </header>
+
+      {section === 'Overview' && <section className="admin-metrics" aria-label="Parish metrics">
+        <article className="admin-metric-card">
+          <span className="admin-metric-icon"><Icon name="community" size={19} /></span>
+          <span className="admin-metric-value">{dashboard.metrics.members.toLocaleString()}</span>
+          <span className="admin-metric-label">Active members</span>
+        </article>
+        <article className="admin-metric-card">
+          <span className="admin-metric-icon admin-metric-icon-gold"><Icon name="profile" size={19} /></span>
+          <span className="admin-metric-value">{dashboard.metrics.workers.toLocaleString()}</span>
+          <span className="admin-metric-label">Active workers</span>
+        </article>
+        <article className="admin-metric-card">
+          <span className="admin-metric-icon admin-metric-icon-red"><Icon name="business" size={19} /></span>
+          <span className="admin-metric-value">{dashboard.metrics.pendingAds.toLocaleString()}</span>
+          <span className="admin-metric-label">Business adverts awaiting review</span>
+        </article>
+      </section>}
+
+      <div className={`admin-content-grid${section === 'Overview' ? '' : ' admin-content-grid-full'}`}>
+        <section className="admin-queue-section">
+          <header className="admin-section-heading">
+            <div>
+              <span className="eyebrow">NEEDS YOUR ATTENTION</span>
+              <h2>Business adverts</h2>
+            </div>
+            <span className="admin-queue-count">{dashboard.metrics.pendingAds} pending</span>
+          </header>
+
+          {actionError && <p className="admin-action-error" role="alert">{actionError}</p>}
+          {notice && <p className="admin-action-notice" role="status">{notice}</p>}
+
+          {dashboard.pendingAds.length ? (
+            <div className="admin-advert-list">
+              {dashboard.pendingAds.map((advert) => (
+                <article className="admin-advert-card" key={advert.id}>
+                  <div className="admin-advert-copy">
+                    <span className="admin-advert-category">{advert.category}</span>
+                    <h3>{advert.title}</h3>
+                    <p>{advert.description}</p>
+                    <time dateTime={advert.submittedAt}>Submitted {formatDate(advert.submittedAt)}</time>
+                  </div>
+                  <div className="admin-advert-actions">
+                    <button
+                      className="button button-primary"
+                      onClick={() => handleReview(advert.id, 'approved')}
+                      disabled={Boolean(busyId)}
+                    >
+                      {busyId === advert.id ? 'Saving…' : 'Approve'}
+                    </button>
+                    <button
+                      className="button button-outline"
+                      onClick={() => handleReview(advert.id, 'rejected')}
+                      disabled={Boolean(busyId)}
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="admin-empty-queue">
+              <span>✓</span>
+              <h3>You’re all caught up</h3>
+              <p>New business adverts will appear here for review.</p>
+            </div>
+          )}
+        </section>
+
+        {section === 'Overview' && <aside className="admin-quick-actions">
+          <span className="eyebrow">QUICK ADMINISTRATION</span>
+          <h2>What would you like to do?</h2>
+          <button onClick={() => onNavigate('Members')}><Icon name="community" size={18} /> Manage members</button>
+          <button onClick={() => onNavigate('Announcements')}><Icon name="announcements" size={18} /> Publish announcement</button>
+          <button onClick={() => onNavigate('Events')}><Icon name="events" size={18} /> Create event</button>
+        </aside>}
+      </div>
+    </div>
+  )
+}

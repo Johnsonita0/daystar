@@ -1,0 +1,21 @@
+import AdsBoard from '../components/AdsBoard.jsx'
+import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
+import '../styles/worker-dashboard.css'
+
+export default function WorkerDashboard({ user, onNavigate }) {
+  return (
+    <div className="worker-dashboard">
+      <AdsBoard onNavigate={onNavigate} />
+      <section className="worker-welcome">
+        <span className="eyebrow"><span className="eyebrow-dot" /> WORKER WORKSPACE</span>
+        <h1>{getTimeGreeting()}, {getDisplayName(user)}.</h1>
+        <p>Your department workspace is being prepared.</p>
+      </section>
+      <section className="worker-next-phase">
+        <span>WORKER TOOLS</span>
+        <h2>Your department dashboard is next</h2>
+        <p>Tasks, duty rosters and department notices will appear here.</p>
+      </section>
+    </div>
+  )
+}

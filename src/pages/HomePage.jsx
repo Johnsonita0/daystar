@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import AdsBoard from '../components/AdsBoard.jsx'
 import { fetchDashboard } from '../services/api.js'
+import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
+import '../styles/ads-board.css'
 
 function SectionHeading({ title, action, onClick }) {
   return (
     <div className="section-heading">
       <h2>{title}</h2>
-      {action && <button className="text-link" onClick={onClick}>{action}<Icon name="arrow" size={16} /></button>}
+      {action && <button className="text-link" onClick={onClick}>{action}</button>}
     </div>
   )
 }
 
-export default function HomePage({ onNavigate }) {
+export default function HomePage({ onNavigate, user }) {
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
   const today = new Intl.DateTimeFormat('en-GB', {
@@ -32,22 +35,33 @@ export default function HomePage({ onNavigate }) {
 
   if (loadError) {
     return (
-      <section className="dashboard-error" role="alert">
-        <h1>We couldn’t load your parish dashboard</h1>
-        <p>{loadError}</p>
-        <button className="button button-primary" onClick={() => window.location.reload()}>Try again</button>
-      </section>
+      <div className="dashboard">
+        <AdsBoard onNavigate={onNavigate} />
+        <section className="dashboard-error" role="alert">
+          <h1>We couldn’t load your parish dashboard</h1>
+          <p>{loadError}</p>
+          <button className="button button-primary" onClick={() => window.location.reload()}>Try again</button>
+        </section>
+      </div>
     )
   }
 
-  if (!dashboard) return <p className="dashboard-loading" role="status">Loading your parish dashboard…</p>
+  if (!dashboard) {
+    return (
+      <div className="dashboard">
+        <AdsBoard onNavigate={onNavigate} />
+        <p className="dashboard-loading" role="status">Loading your parish dashboard…</p>
+      </div>
+    )
+  }
 
   return (
     <div className="dashboard">
+      <AdsBoard onNavigate={onNavigate} />
       <section className="welcome-row">
         <div>
           <span className="eyebrow"><span className="eyebrow-dot" /> {today}</span>
-          <h1>Good morning, Daystar family</h1>
+          <h1>{getTimeGreeting()}, {getDisplayName(user)}.</h1>
           <p>Stay connected. Grow in faith.</p>
         </div>
         <div className="welcome-mark" aria-hidden="true">
@@ -63,8 +77,8 @@ export default function HomePage({ onNavigate }) {
           <h2>{dashboard.announcement.title}</h2>
           <p>{dashboard.announcement.summary}</p>
         </div>
-        <button className="round-arrow" aria-label="Read Sunday worship announcement" onClick={() => onNavigate('Announcements')}>
-          <Icon name="arrow" size={19} />
+        <button className="announcement-link" onClick={() => onNavigate('Announcements')}>
+          Read update
         </button>
         <div className="announcement-decoration" aria-hidden="true">✦</div>
       </section>
@@ -77,7 +91,7 @@ export default function HomePage({ onNavigate }) {
             <strong>Have a business to share?</strong>
             <span>Support businesses in our church family.</span>
           </div>
-          <button className="button button-outline" onClick={() => onNavigate('Business Board')}>Promote your business <Icon name="arrow" size={15} /></button>
+          <button className="button button-outline" onClick={() => onNavigate('Business Board')}>Promote your business</button>
         </div>
         <div className="business-grid">
           {dashboard.businesses.map((business) => (
@@ -90,7 +104,7 @@ export default function HomePage({ onNavigate }) {
                 <span className="business-category">{business.categoryLabel}</span>
                 <h3>{business.name}</h3>
                 <p>{business.detail}</p>
-                <button className="business-link" onClick={() => onNavigate('Business Board')}>View business <Icon name="arrow" size={14} /></button>
+                <button className="business-link" onClick={() => onNavigate('Business Board')}>View business</button>
               </div>
             </article>
           ))}
@@ -111,7 +125,6 @@ export default function HomePage({ onNavigate }) {
                 <span><Icon name="pin" size={14} /> {event.location}</span>
                 <span><Icon name="clock" size={14} /> {event.time}</span>
               </span>
-              <Icon name="chevron" size={19} className="event-chevron" />
             </button>
           ))}
         </section>
@@ -120,7 +133,7 @@ export default function HomePage({ onNavigate }) {
           <div className="scripture-quote-mark">“</div>
           <blockquote>{dashboard.scripture.text}</blockquote>
           <p>{dashboard.scripture.reference} <span>·</span> {dashboard.scripture.translation}</p>
-          <button onClick={() => onNavigate('Bible')}>Read in Bible <Icon name="arrow" size={15} /></button>
+          <button onClick={() => onNavigate('Bible')}>Read in Bible</button>
           <div className="scripture-decoration" aria-hidden="true" />
         </section>
       </div>

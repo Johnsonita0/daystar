@@ -5,7 +5,7 @@ import '../styles/business-board.css'
 
 const categories = ['All', 'Fashion', 'Food', 'Technology', 'Property']
 
-export default function BusinessBoard() {
+export default function BusinessBoard({ accessToken }) {
   const [query, setQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
   const [showForm, setShowForm] = useState(false)
@@ -45,6 +45,7 @@ export default function BusinessBoard() {
         name: formData.get('businessName'),
         category: formData.get('category'),
         description: formData.get('description'),
+        accessToken,
       })
       setSubmissionStatus(`“${submission.name}” was submitted for parish review.`)
       form.reset()
@@ -119,9 +120,7 @@ export default function BusinessBoard() {
                 <span className="business-category">{business.categoryLabel}</span>
                 <h2>{business.name}</h2>
                 <p>{business.detail}</p>
-                <button className="button button-outline" onClick={() => setSelectedBusiness(business)}>
-                  View details <Icon name="arrow" size={15} />
-                </button>
+                <button className="button button-outline" onClick={() => setSelectedBusiness(business)}>View details</button>
               </div>
             </article>
           ))}

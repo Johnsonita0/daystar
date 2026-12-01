@@ -1,41 +1,189 @@
-import { useState } from 'react'
-import AppShell from './layouts/AppShell.jsx'
-import HomePage from './pages/HomePage.jsx'
+import { useEffect, useState } from 'react'
+import AppShell, { getNavigationForRole } from './layouts/AppShell.jsx'
+import AdminDashboard from './pages/AdminDashboard.jsx'
 import BusinessBoard from './pages/BusinessBoard.jsx'
+import HomePage from './pages/HomePage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import MorePage from './pages/MorePage.jsx'
+import SplashPage from './pages/SplashPage.jsx'
+import WorkerDashboard from './pages/WorkerDashboard.jsx'
+import { fetchSignedInUser, refreshSession, signIn, signOut } from './services/api.js'
+import { clearSession, loadSession, saveSession } from './services/session.js'
+
+const MINIMUM_SPLASH_DURATION_MS = 6500
 
 const pageTitles = {
-  Home: 'Home',
   Bible: 'Bible',
   Community: 'Community',
   Workspace: 'Workspace',
+  Tasks: 'Tasks',
+  Schedule: 'Schedule',
   Events: 'Events',
   Announcements: 'Announcements',
   'Business Board': 'Business Board',
+  'Business Ads': 'Business Ads',
+  Members: 'Members',
   'My Profile': 'My Profile',
 }
 
+function ComingSoon({ page, onBack }) {
+  return (
+    <section className="coming-soon">
+      <span className="eyebrow">DAYSTAR CONNECT</span>
+      <h1>{pageTitles[page] ?? page}</h1>
+      <p>This part of your parish workspace is being prepared.</p>
+      <button className="button button-primary" onClick={onBack}>Back to workspace</button>
+    </section>
+  )
+}
+
 export default function App() {
+  const [session, setSession] = useState(null)
+  const [isCheckingSession, setIsCheckingSession] = useState(true)
+  const [showLogin, setShowLogin] = useState(false)
+  const [authNotice, setAuthNotice] = useState('')
   const [activePage, setActivePage] = useState('Home')
 
+  useEffect(() => {
+    let active = true
+    let loadingTimer
+    const loadingStartedAt = Date.now()
+
+    async function restoreSession() {
+      try {
+        const savedSession = loadSession()
+        if (!savedSession) return
+
+        let currentSession = savedSession
+        let user
+        try {
+          user = await fetchSignedInUser(currentSession.accessToken)
+        } catch (error) {
+          if (error.status !== 401 || !currentSession.refreshToken) throw error
+          currentSession = await refreshSession(currentSession.refreshToken)
+          user = currentSession.user
+        }
+
+        if (active) {
+          currentSession = { ...currentSession, user }
+          saveSession(currentSession)
+          setSession(currentSession)
+        }
+      } catch (error) {
+        if (error.status === 401 || error.status === 403) clearSession()
+        if (active) setAuthNotice(error.message)
+      } finally {
+        const remainingLoadingTime = Math.max(
+          0,
+          MINIMUM_SPLASH_DURATION_MS - (Date.now() - loadingStartedAt),
+        )
+        loadingTimer = window.setTimeout(() => {
+          if (active) setIsCheckingSession(false)
+        }, remainingLoadingTime)
+      }
+    }
+
+    restoreSession()
+    return () => {
+      active = false
+      window.clearTimeout(loadingTimer)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (session?.user?.role) {
+      setActivePage(getNavigationForRole(session.user.role).homePage)
+    }
+  }, [session?.user?.id, session?.user?.role])
+
+  async function handleSignIn(credentials) {
+    setAuthNotice('')
+    const newSession = await signIn(credentials)
+    saveSession(newSession)
+    setSession(newSession)
+  }
+
+  async function handleSignOut() {
+    const accessToken = session?.accessToken
+    clearSession()
+    setSession(null)
+    setShowLogin(false)
+    setActivePage('Home')
+    setAuthNotice('')
+
+    if (accessToken) {
+      try {
+        await signOut(accessToken)
+      } catch (error) {
+        setAuthNotice(`You are signed out on this device, but server sign-out failed: ${error.message}`)
+      }
+    }
+  }
+
+  if (isCheckingSession) {
+    return <SplashPage isLoading onGetStarted={() => setShowLogin(true)} />
+  }
+
+  if (!session) {
+    if (showLogin && !isCheckingSession) {
+      return <LoginPage onSignIn={handleSignIn} notice={authNotice} onBack={() => setShowLogin(false)} />
+    }
+    return (
+      <SplashPage
+        isLoading={isCheckingSession}
+        notice={authNotice}
+        onGetStarted={() => setShowLogin(true)}
+      />
+    )
+  }
+
+  const { user, accessToken } = session
+  const navigation = getNavigationForRole(user.role)
+  const onNavigate = (page) => setActivePage(page)
+
+  let page
+  if (activePage === 'More') {
+    page = (
+      <MorePage
+        items={navigation.more}
+        user={user}
+        onNavigate={onNavigate}
+        onSignOut={handleSignOut}
+      />
+    )
+  } else if (user.role === 'admin') {
+    if (activePage === 'Overview' || activePage === 'Business Ads') {
+      page = (
+        <AdminDashboard
+          user={user}
+          accessToken={accessToken}
+          onNavigate={onNavigate}
+          section={activePage}
+        />
+      )
+    } else {
+      page = <ComingSoon page={activePage} onBack={() => onNavigate('Overview')} />
+    }
+  } else if (user.role === 'worker') {
+    page = activePage === 'Workspace'
+      ? <WorkerDashboard user={user} onNavigate={onNavigate} />
+      : <ComingSoon page={activePage} onBack={() => onNavigate('Workspace')} />
+  } else if (activePage === 'Home') {
+    page = <HomePage user={user} onNavigate={onNavigate} />
+  } else if (activePage === 'Business Board') {
+    page = <BusinessBoard accessToken={accessToken} />
+  } else {
+    page = <ComingSoon page={activePage} onBack={() => onNavigate('Home')} />
+  }
+
   return (
-    <AppShell activePage={activePage} onNavigate={setActivePage}>
-      {activePage === 'Home' ? (
-        <HomePage onNavigate={setActivePage} />
-      ) : activePage === 'Business Board' ? (
-        <BusinessBoard />
-      ) : (
-        <section className="coming-soon" aria-live="polite">
-          <span className="eyebrow">DAYSTAR CONNECT</span>
-          <h1>{pageTitles[activePage] ?? activePage}</h1>
-          <p>
-            This part of your parish workspace is being prepared. Your home
-            dashboard is ready to explore in the meantime.
-          </p>
-          <button className="button button-primary" onClick={() => setActivePage('Home')}>
-            Back to home
-          </button>
-        </section>
-      )}
+    <AppShell
+      activePage={activePage}
+      onNavigate={onNavigate}
+      onSignOut={handleSignOut}
+      user={user}
+    >
+      {page}
     </AppShell>
   )
 }
