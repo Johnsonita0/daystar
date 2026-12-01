@@ -2,6 +2,11 @@ import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import { fetchAdminDashboard, reviewBusinessAd } from '../services/api.js'
 import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
+import AdminAds from './AdminAds.jsx'
+import AdminContent from './AdminContent.jsx'
+import AdminDepartments from './AdminDepartments.jsx'
+import AdminLiveStream from './AdminLiveStream.jsx'
+import AdminMembers from './AdminMembers.jsx'
 import '../styles/admin-dashboard.css'
 
 function formatDate(value) {
@@ -13,6 +18,16 @@ function formatDate(value) {
 }
 
 export default function AdminDashboard({ user, accessToken, onNavigate, section = 'Overview' }) {
+  if (section === 'Members') return <AdminMembers accessToken={accessToken} user={user} />
+  if (section === 'Departments') return <AdminDepartments accessToken={accessToken} />
+  if (section === 'Content' || section === 'Announcements') {
+    return <AdminContent accessToken={accessToken} section={section} />
+  }
+  if (section === 'Live Stream') return <AdminLiveStream accessToken={accessToken} />
+  return <AdminOverview user={user} accessToken={accessToken} onNavigate={onNavigate} section={section} />
+}
+
+function AdminOverview({ user, accessToken, onNavigate, section }) {
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
@@ -147,6 +162,7 @@ export default function AdminDashboard({ user, accessToken, onNavigate, section 
           <button onClick={() => onNavigate('Events')}><Icon name="events" size={18} /> Create event</button>
         </aside>}
       </div>
+      {section === 'Business Ads' && <AdminAds accessToken={accessToken} />}
     </div>
   )
 }

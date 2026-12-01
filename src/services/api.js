@@ -103,3 +103,88 @@ export function reviewBusinessAd(id, status, accessToken) {
     accessToken,
   })
 }
+
+export function fetchAdminMembers({ search = '', limit = 30, accessToken, signal } = {}) {
+  const query = new URLSearchParams({ limit: String(limit) })
+  if (search.trim()) query.set('search', search.trim())
+  return request(`/admin/members?${query}`, { accessToken, signal })
+}
+
+export function updateAdminMember(id, changes, accessToken) {
+  return request(`/admin/members/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: changes,
+    accessToken,
+  })
+}
+
+export function fetchAdminDepartments(accessToken, { signal } = {}) {
+  return request('/admin/departments', { accessToken, signal })
+}
+
+export function createAdminDepartment(department, accessToken) {
+  return request('/admin/departments', { method: 'POST', body: department, accessToken })
+}
+
+export function assignDepartmentMember(departmentId, profileId, position, accessToken) {
+  return request(
+    `/admin/departments/${encodeURIComponent(departmentId)}/members/${encodeURIComponent(profileId)}`,
+    { method: 'PATCH', body: { position }, accessToken },
+  )
+}
+
+export function removeDepartmentMember(departmentId, profileId, accessToken) {
+  return request(
+    `/admin/departments/${encodeURIComponent(departmentId)}/members/${encodeURIComponent(profileId)}`,
+    { method: 'DELETE', accessToken },
+  )
+}
+
+export function fetchAdminAds(accessToken, { signal } = {}) {
+  return request('/admin/ads', { accessToken, signal })
+}
+
+export function createAdminAd(ad, accessToken) {
+  return request('/admin/ads', { method: 'POST', body: ad, accessToken })
+}
+
+export function updateAdminAdStatus(id, status, accessToken) {
+  return request(`/admin/ads/${encodeURIComponent(id)}/status`, {
+    method: 'PATCH',
+    body: { status },
+    accessToken,
+  })
+}
+
+export function fetchAdminContent(contentType, accessToken, { signal } = {}) {
+  const query = contentType ? `?type=${encodeURIComponent(contentType)}` : ''
+  return request(`/admin/content${query}`, { accessToken, signal })
+}
+
+export function createAdminContent(content, accessToken) {
+  return request('/admin/content', { method: 'POST', body: content, accessToken })
+}
+
+export function updateAdminContentStatus(id, status, accessToken) {
+  return request(`/admin/content/${encodeURIComponent(id)}/status`, {
+    method: 'PATCH',
+    body: { status },
+    accessToken,
+  })
+}
+
+export function fetchAdminLiveStream(accessToken, { signal } = {}) {
+  return request('/admin/live-stream', { accessToken, signal })
+}
+
+export function updateAdminLiveStream(stream, accessToken) {
+  return request('/admin/live-stream', { method: 'PATCH', body: stream, accessToken })
+}
+
+export function fetchPublishedContent(contentType, { signal } = {}) {
+  return request(`/content?type=${encodeURIComponent(contentType)}`, { signal })
+}
+
+export function fetchLiveStream({ signal } = {}) {
+  return request('/live-stream', { signal })
+}

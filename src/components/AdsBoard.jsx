@@ -41,7 +41,11 @@ export default function AdsBoard({ onNavigate }) {
               <span className="ad-card-category">{advertisement.category || 'Parish business'}</span>
               <h3>{advertisement.title}</h3>
               <p>{advertisement.description}</p>
-              <button className="ad-card-link" onClick={() => onNavigate('Business Board')}>Explore</button>
+              {advertisement.link ? (
+                <a className="ad-card-link" href={advertisement.link} target="_blank" rel="noopener noreferrer">Explore</a>
+              ) : (
+                <button className="ad-card-link" onClick={() => onNavigate('Business Board')}>Explore</button>
+              )}
             </article>
           ))}
         </div>

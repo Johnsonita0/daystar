@@ -1,0 +1,189 @@
+import { useEffect, useState } from 'react'
+import {
+  assignDepartmentMember,
+  createAdminDepartment,
+  fetchAdminDepartments,
+  fetchAdminMembers,
+  removeDepartmentMember,
+} from '../services/api.js'
+import '../styles/admin-management.css'
+
+export default function AdminDepartments({ accessToken }) {
+  const [departments, setDepartments] = useState([])
+  const [members, setMembers] = useState([])
+  const [memberSearch, setMemberSearch] = useState('')
+  const [selectedMember, setSelectedMember] = useState('')
+  const [position, setPosition] = useState('member')
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [loadError, setLoadError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true)
+    setLoadError('')
+    Promise.all([
+      fetchAdminDepartments(accessToken, { signal: controller.signal }),
+      fetchAdminMembers({ limit: 100, accessToken, signal: controller.signal }),
+    ])
+      .then(([departmentRows, memberRows]) => {
+        setDepartments(departmentRows)
+        setMembers(memberRows)
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') setLoadError(error.message)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
+  }, [accessToken, reloadToken])
+
+  async function createDepartment(event) {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      await createAdminDepartment({
+        name: form.get('name'),
+        description: form.get('description'),
+      }, accessToken)
+      formElement.reset()
+      setNotice('Department created.')
+      setReloadToken((value) => value + 1)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function addMember(event, departmentId) {
+    event.preventDefault()
+    if (!selectedMember) {
+      setActionError('Choose a member before assigning a department position.')
+      return
+    }
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      await assignDepartmentMember(departmentId, selectedMember, position, accessToken)
+      setNotice('Department position saved.')
+      setReloadToken((value) => value + 1)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function removeMember(departmentId, profileId) {
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      await removeDepartmentMember(departmentId, profileId, accessToken)
+      setNotice('Member removed from the department.')
+      setReloadToken((value) => value + 1)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function searchMembers(event) {
+    event.preventDefault()
+    setActionError('')
+    try {
+      setMembers(await fetchAdminMembers({ search: memberSearch, limit: 100, accessToken }))
+    } catch (error) {
+      setActionError(error.message)
+    }
+  }
+
+  return (
+    <section className="admin-feature">
+      <header className="admin-feature-header">
+        <div>
+          <span className="eyebrow">PARISH ORGANIZATION</span>
+          <h1>Departments</h1>
+          <p>Create departments, appoint a head, add executives, and manage each team’s members.</p>
+        </div>
+        <span className="admin-feature-count">{departments.length} departments</span>
+      </header>
+
+      <form className="admin-form-card admin-department-create" onSubmit={createDepartment}>
+        <h2>Create a department</h2>
+        <div className="admin-form-grid">
+          <label className="admin-field"><span>Department name</span><input name="name" required minLength={2} maxLength={80} placeholder="e.g. Hospitality" /></label>
+          <label className="admin-field"><span>Description</span><input name="description" maxLength={500} placeholder="What this department does" /></label>
+        </div>
+        <button className="button button-primary" disabled={busy} type="submit">{busy ? 'Saving…' : 'Create department'}</button>
+      </form>
+
+      <form className="admin-search-form" onSubmit={searchMembers}>
+        <label className="admin-field admin-search-field">
+          <span>Find a member to assign</span>
+          <input value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder="Search by name, email, or phone" maxLength={80} />
+        </label>
+        <button className="button button-outline" type="submit">Search directory</button>
+      </form>
+
+      {actionError && <p className="admin-message admin-message-error" role="alert">{actionError}</p>}
+      {notice && <p className="admin-message admin-message-success" role="status">{notice}</p>}
+      {loadError && <p className="admin-message admin-message-error" role="alert">{loadError}</p>}
+      {loading ? <p className="dashboard-loading" role="status">Loading departments…</p> : null}
+      {!loading && !loadError && departments.length === 0 && (
+        <div className="admin-empty-state"><h2>No departments yet</h2><p>Create a department, then assign its head and members.</p></div>
+      )}
+
+      <div className="admin-department-list">
+        {departments.map((department) => (
+          <article className="admin-form-card" key={department.id}>
+            <header className="admin-department-heading">
+              <div><h2>{department.name}</h2><p>{department.description || 'No description'}</p></div>
+              <span className="admin-feature-count">{department.members.length} members</span>
+            </header>
+            <form className="admin-assignment-form" onSubmit={(event) => addMember(event, department.id)}>
+              <label className="admin-field">
+                <span>Member</span>
+                <select value={selectedMember} onChange={(event) => setSelectedMember(event.target.value)} required>
+                  <option value="">Select a member</option>
+                  {members.filter((member) => member.status === 'active').map((member) => (
+                    <option key={member.id} value={member.id}>{member.displayName} — {member.email || member.phone || member.role}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="admin-field">
+                <span>Department position</span>
+                <select value={position} onChange={(event) => setPosition(event.target.value)}>
+                  <option value="member">Member</option>
+                  <option value="executive">Executive</option>
+                  <option value="head">Head of department</option>
+                </select>
+              </label>
+              <button className="button button-primary" disabled={busy || !members.length} type="submit">Assign</button>
+            </form>
+            <div className="admin-department-members">
+              {department.members.map((membership) => (
+                <div className="admin-department-member" key={membership.id}>
+                  <span><strong>{membership.profile?.display_name || 'Member'}</strong><small>{membership.position.replace('_', ' ')} · {membership.profile?.role || 'member'}</small></span>
+                  <button className="admin-remove-button" disabled={busy} onClick={() => removeMember(department.id, membership.profile.id)} type="button">Remove</button>
+                </div>
+              ))}
+              {department.members.length === 0 && <p className="admin-muted">No members assigned yet.</p>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}

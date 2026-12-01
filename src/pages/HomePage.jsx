@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import AdsBoard from '../components/AdsBoard.jsx'
-import { fetchDashboard } from '../services/api.js'
+import { fetchDashboard, fetchPublishedContent } from '../services/api.js'
 import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
 import '../styles/ads-board.css'
 
@@ -17,6 +17,9 @@ function SectionHeading({ title, action, onClick }) {
 export default function HomePage({ onNavigate, user }) {
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
+  const [announcement, setAnnouncement] = useState(null)
+  const [announcementError, setAnnouncementError] = useState('')
+  const [announcementReloadToken, setAnnouncementReloadToken] = useState(0)
   const today = new Intl.DateTimeFormat('en-GB', {
     weekday: 'long',
     day: 'numeric',
@@ -32,6 +35,21 @@ export default function HomePage({ onNavigate, user }) {
       })
     return () => controller.abort()
   }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setAnnouncementError('')
+    fetchPublishedContent('announcement', { signal: controller.signal })
+      .then((items) => setAnnouncement(items[0] || null))
+      .catch((error) => {
+        if (error.name !== 'AbortError') setAnnouncementError(error.message)
+      })
+    return () => controller.abort()
+  }, [announcementReloadToken])
+
+  const announcementSummary = announcement?.body
+    ? `${announcement.body.slice(0, 180)}${announcement.body.length > 180 ? '…' : ''}`
+    : 'New parish announcements will appear here.'
 
   if (loadError) {
     return (
@@ -74,11 +92,16 @@ export default function HomePage({ onNavigate, user }) {
         <div className="announcement-icon"><Icon name="announcements" size={22} /></div>
         <div className="announcement-copy">
           <span className="eyebrow">PARISH NOTICE <span className="notice-dot" /></span>
-          <h2>{dashboard.announcement.title}</h2>
-          <p>{dashboard.announcement.summary}</p>
+          <h2>{announcementError ? 'Announcements are unavailable' : announcement?.title || 'No new announcements'}</h2>
+          <p>{announcementError || announcementSummary}</p>
         </div>
-        <button className="announcement-link" onClick={() => onNavigate('Announcements')}>
-          Read update
+        <button
+          className="announcement-link"
+          onClick={() => announcementError
+            ? setAnnouncementReloadToken((token) => token + 1)
+            : onNavigate('Announcements')}
+        >
+          {announcementError ? 'Try again' : 'Read update'}
         </button>
         <div className="announcement-decoration" aria-hidden="true">✦</div>
       </section>

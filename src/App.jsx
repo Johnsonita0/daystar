@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import AppShell, { getNavigationForRole } from './layouts/AppShell.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 import BusinessBoard from './pages/BusinessBoard.jsx'
+import LiveStreamPage from './pages/LiveStreamPage.jsx'
+import PublishedContentPage from './pages/PublishedContentPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MorePage from './pages/MorePage.jsx'
@@ -23,6 +25,12 @@ const pageTitles = {
   'Business Board': 'Business Board',
   'Business Ads': 'Business Ads',
   Members: 'Members',
+  Departments: 'Departments',
+  Content: 'Content',
+  Sermons: 'Sermons',
+  'Sunday School Lessons': 'Sunday School Lessons',
+  'Daily Devotional': 'Daily Devotional',
+  'Live Stream': 'Live Stream',
   'My Profile': 'My Profile',
 }
 
@@ -148,6 +156,12 @@ export default function App() {
   const { user, accessToken } = session
   const navigation = getNavigationForRole(user.role)
   const onNavigate = (page) => setActivePage(page)
+  const contentTypeByPage = {
+    Announcements: 'announcement',
+    Sermons: 'sermon',
+    'Sunday School Lessons': 'sunday_school',
+    'Daily Devotional': 'devotional',
+  }
 
   let page
   if (activePage === 'More') {
@@ -160,7 +174,7 @@ export default function App() {
       />
     )
   } else if (user.role === 'admin') {
-    if (activePage === 'Overview' || activePage === 'Business Ads') {
+    if (['Overview', 'Business Ads', 'Members', 'Departments', 'Content', 'Announcements', 'Live Stream'].includes(activePage)) {
       page = (
         <AdminDashboard
           user={user}
@@ -169,9 +183,15 @@ export default function App() {
           section={activePage}
         />
       )
+    } else if (contentTypeByPage[activePage]) {
+      page = <PublishedContentPage contentType={contentTypeByPage[activePage]} title={activePage} />
     } else {
       page = <ComingSoon page={activePage} onBack={() => onNavigate('Overview')} />
     }
+  } else if (activePage === 'Live Stream') {
+    page = <LiveStreamPage />
+  } else if (contentTypeByPage[activePage]) {
+    page = <PublishedContentPage contentType={contentTypeByPage[activePage]} title={activePage} />
   } else if (user.role === 'worker') {
     page = activePage === 'Workspace'
       ? <WorkerDashboard user={user} onNavigate={onNavigate} />

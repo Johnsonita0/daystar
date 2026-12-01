@@ -1,0 +1,178 @@
+import { useEffect, useState } from 'react'
+import { createAdminContent, fetchAdminContent, updateAdminContentStatus } from '../services/api.js'
+import '../styles/admin-management.css'
+
+const types = [
+  { value: 'sermon', label: 'Sermon' },
+  { value: 'sunday_school', label: 'Sunday school lesson' },
+  { value: 'devotional', label: 'Daily devotional' },
+  { value: 'announcement', label: 'Announcement' },
+]
+
+const typeLabels = Object.fromEntries(types.map((item) => [item.value, item.label]))
+
+function formatDate(value) {
+  if (!value) return 'Not published'
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(value))
+}
+
+export default function AdminContent({ accessToken, section }) {
+  const [filter, setFilter] = useState(section === 'Announcements' ? 'announcement' : '')
+  const [formType, setFormType] = useState(section === 'Announcements' ? 'announcement' : 'sermon')
+  const [content, setContent] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [reloadToken, setReloadToken] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true)
+    setLoadError('')
+    fetchAdminContent(filter, accessToken, { signal: controller.signal })
+      .then(setContent)
+      .catch((error) => {
+        if (error.name !== 'AbortError') setLoadError(error.message)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
+  }, [accessToken, filter, reloadToken])
+
+  async function createPost(event) {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      await createAdminContent({
+        contentType: section === 'Announcements' ? 'announcement' : formType,
+        title: form.get('title'),
+        body: form.get('body'),
+        scriptureReference: form.get('scriptureReference'),
+        status: form.get('status'),
+      }, accessToken)
+      formElement.reset()
+      if (section !== 'Announcements') setFormType(filter || 'sermon')
+      setNotice(form.get('status') === 'published' ? 'Content published in the parish app.' : 'Draft saved.')
+      setReloadToken((value) => value + 1)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function changeStatus(post, status) {
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      await updateAdminContentStatus(post.id, status, accessToken)
+      setNotice(status === 'published' ? 'Content published.' : status === 'archived' ? 'Content archived.' : 'Draft saved.')
+      setReloadToken((value) => value + 1)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const title = section === 'Announcements' ? 'Announcements' : 'Parish content'
+
+  return (
+    <section className="admin-feature">
+      <header className="admin-feature-header">
+        <div>
+          <span className="eyebrow">PUBLISH TO THE PARISH APP</span>
+          <h1>{title}</h1>
+          <p>Prepare sermons, Sunday school lessons, devotionals, and announcements for members.</p>
+        </div>
+      </header>
+
+      <form className="admin-form-card" onSubmit={createPost}>
+        <h2>Create parish content</h2>
+        <div className="admin-form-grid">
+          {section !== 'Announcements' && (
+            <label className="admin-field">
+              <span>Content type</span>
+              <select name="contentType" value={formType} onChange={(event) => setFormType(event.target.value)}>
+                {types.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              </select>
+            </label>
+          )}
+          <label className="admin-field">
+            <span>Title</span>
+            <input name="title" required minLength={2} maxLength={150} />
+          </label>
+          <label className="admin-field">
+            <span>Scripture reference (optional)</span>
+            <input name="scriptureReference" maxLength={120} placeholder="e.g. John 3:16" />
+          </label>
+          <label className="admin-field admin-field-wide">
+            <span>Message or lesson</span>
+            <textarea name="body" required minLength={2} maxLength={12000} rows={7} />
+          </label>
+          <label className="admin-field">
+            <span>Publication</span>
+            <select name="status" defaultValue="published">
+              <option value="published">Publish now</option>
+              <option value="draft">Save draft</option>
+            </select>
+          </label>
+        </div>
+        {actionError && <p className="admin-message admin-message-error" role="alert">{actionError}</p>}
+        {notice && <p className="admin-message admin-message-success" role="status">{notice}</p>}
+        <button className="button button-primary" disabled={busy} type="submit">{busy ? 'Saving…' : 'Save content'}</button>
+      </form>
+
+      <section className="admin-form-card">
+        <header className="admin-department-heading">
+          <div><h2>Published and draft content</h2><p>Change publication status or archive items.</p></div>
+          {section !== 'Announcements' && (
+            <label className="admin-filter-field">
+              <span className="sr-only">Filter content</span>
+              <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+                <option value="">All content</option>
+                {types.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              </select>
+            </label>
+          )}
+        </header>
+        {loadError && <p className="admin-message admin-message-error" role="alert">{loadError}</p>}
+        {loading ? <p className="dashboard-loading" role="status">Loading parish content…</p> : null}
+        <div className="admin-post-list">
+          {content.map((post) => (
+            <article className="admin-post-card admin-content-card" key={post.id}>
+              <div>
+                <span className="admin-post-type">{typeLabels[post.content_type]}</span>
+                <span className={`admin-status-pill admin-status-${post.status}`}>{post.status}</span>
+                <h3>{post.title}</h3>
+                {post.scripture_reference && <small>{post.scripture_reference}</small>}
+                <p className="admin-post-body">{post.body}</p>
+                <time>{formatDate(post.published_at || post.created_at)}</time>
+              </div>
+              <div className="admin-post-actions">
+                {post.status !== 'published' && post.status !== 'archived' && (
+                  <button className="button button-primary" disabled={busy} onClick={() => changeStatus(post, 'published')} type="button">Publish</button>
+                )}
+                {post.status === 'published' && (
+                  <button className="button button-outline" disabled={busy} onClick={() => changeStatus(post, 'draft')} type="button">Unpublish</button>
+                )}
+                {post.status !== 'archived' && (
+                  <button className="admin-remove-button" disabled={busy} onClick={() => changeStatus(post, 'archived')} type="button">Archive</button>
+                )}
+              </div>
+            </article>
+          ))}
+          {!loading && !loadError && content.length === 0 && <p className="admin-muted">No content in this section yet.</p>}
+        </div>
+      </section>
+    </section>
+  )
+}
