@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import AdsBoard from '../components/AdsBoard.jsx'
+import BirthdayGreeting from '../components/BirthdayGreeting.jsx'
+import DashboardUpdatesCarousel from '../components/DashboardUpdatesCarousel.jsx'
 import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import SavedPhotoCarousel from '../components/SavedPhotoCarousel.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
@@ -17,7 +19,7 @@ function SectionHeading({ title, action, onClick }) {
   )
 }
 
-export default function HomePage({ user, accessToken, onNavigate }) {
+export default function HomePage({ user, accessToken, onNavigate, menuItems }) {
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
   useToastMessages([
@@ -66,6 +68,14 @@ export default function HomePage({ user, accessToken, onNavigate }) {
         </div>
       </section>
 
+      <BirthdayGreeting user={user} destination="Home" />
+      <DashboardUpdatesCarousel
+        role={user.role}
+        accessToken={accessToken}
+        menuItems={menuItems}
+        onNavigate={onNavigate}
+        initialDashboard={dashboard}
+      />
       <SavedPhotoCarousel accessToken={accessToken} onNavigate={onNavigate} />
 
       <section className="business-section">

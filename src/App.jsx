@@ -205,6 +205,15 @@ function AppContent() {
     setSession(updatedSession)
   }
 
+  function handleBirthdayUpdate(birthDate) {
+    const updatedSession = {
+      ...session,
+      user: { ...session.user, birthDate },
+    }
+    saveSession(updatedSession)
+    setSession(updatedSession)
+  }
+
   async function handleSignOut() {
     const accessToken = session?.accessToken
     clearSession()
@@ -256,6 +265,7 @@ function AppContent() {
     return <ChangePasswordPage onChangePassword={handlePasswordChange} onSignOut={handleSignOut} />
   }
   const navigation = getNavigationForRole(user.role)
+  const menuItems = [...navigation.primary, ...navigation.more]
   const activeMenuIcon = [...navigation.primary, ...navigation.more]
     .find((item) => item.label === activePage)?.icon || 'workspace'
   const onNavigate = (page, options = {}) => {
@@ -279,7 +289,14 @@ function AppContent() {
       />
     )
   } else if (activePage === 'My Profile') {
-    page = <MemberProfilePage user={user} accessToken={accessToken} onProfileUpdated={handleProfileUpdate} />
+    page = (
+      <MemberProfilePage
+        user={user}
+        accessToken={accessToken}
+        onProfileUpdated={handleProfileUpdate}
+        onBirthdayUpdated={handleBirthdayUpdate}
+      />
+    )
   } else if (activePage === 'Photo Gallery') {
     page = <ServicePhotoGallery accessToken={accessToken} />
   } else if (user.role === 'admin') {
@@ -289,6 +306,7 @@ function AppContent() {
           user={user}
           accessToken={accessToken}
           onNavigate={onNavigate}
+          menuItems={menuItems}
           section={activePage}
         />
       )
@@ -303,10 +321,10 @@ function AppContent() {
     page = <PublishedContentPage contentType={contentTypeByPage[activePage]} title={activePage} />
   } else if (user.role === 'worker') {
     page = activePage === 'Workspace'
-      ? <WorkerDashboard user={user} onNavigate={onNavigate} />
+      ? <WorkerDashboard user={user} accessToken={accessToken} menuItems={menuItems} onNavigate={onNavigate} />
       : <ComingSoon page={activePage} icon={activeMenuIcon} onBack={() => onNavigate('Workspace')} />
   } else if (activePage === 'Home') {
-    page = <HomePage user={user} accessToken={accessToken} onNavigate={onNavigate} />
+    page = <HomePage user={user} accessToken={accessToken} onNavigate={onNavigate} menuItems={menuItems} />
   } else if (activePage === 'Business Board') {
     page = <BusinessBoard accessToken={accessToken} openRequestForm={openBusinessRequest} />
   } else {

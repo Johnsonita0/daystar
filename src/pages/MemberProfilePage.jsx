@@ -6,6 +6,7 @@ import {
   createMemberGalleryUploadUrl,
   createProfilePhotoUploadUrl,
   fetchMemberGallery,
+  saveProfileBirthday,
   saveProfilePhoto,
   uploadSignedImage,
 } from '../services/api.js'
@@ -20,7 +21,7 @@ function selectedImage(file) {
   return file
 }
 
-export default function MemberProfilePage({ user, accessToken, onProfileUpdated }) {
+export default function MemberProfilePage({ user, accessToken, onProfileUpdated, onBirthdayUpdated }) {
   const [photos, setPhotos] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -30,6 +31,7 @@ export default function MemberProfilePage({ user, accessToken, onProfileUpdated 
   const [reloadToken, setReloadToken] = useState(0)
   const [profilePhoto, setProfilePhoto] = useState(null)
   const [galleryPhoto, setGalleryPhoto] = useState(null)
+  const [birthdayBusy, setBirthdayBusy] = useState(false)
   useToastMessages([
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
@@ -100,6 +102,23 @@ export default function MemberProfilePage({ user, accessToken, onProfileUpdated 
     }
   }
 
+  async function saveBirthday(event) {
+    event.preventDefault()
+    setBirthdayBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      const form = new FormData(event.currentTarget)
+      const updated = await saveProfileBirthday(form.get('birthDate') || null, accessToken)
+      onBirthdayUpdated(updated.birthDate)
+      setNotice(updated.birthDate ? 'Your birthday has been saved privately.' : 'Your birthday has been removed.')
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBirthdayBusy(false)
+    }
+  }
+
   return (
     <section className="photo-gallery-page">
       <header className="admin-feature-header">
@@ -143,6 +162,23 @@ export default function MemberProfilePage({ user, accessToken, onProfileUpdated 
       {user.role === 'admin' && (
         <p className="admin-muted profile-admin-note">Administrator profiles use the official Daystar logo.</p>
       )}
+
+      <form className="admin-form-card" onSubmit={saveBirthday}>
+        <h2>Birthday reminders</h2>
+        <p className="admin-muted">Your birthday is private. It helps the parish send you an in-app birthday wish.</p>
+        <label className="admin-field">
+          <span>Date of birth</span>
+          <input
+            name="birthDate"
+            type="date"
+            max={new Date().toISOString().slice(0, 10)}
+            defaultValue={user.birthDate || ''}
+          />
+        </label>
+        <button className="button button-primary" disabled={birthdayBusy} type="submit">
+          {birthdayBusy ? 'Saving…' : 'Save birthday'}
+        </button>
+      </form>
 
       <section className="admin-form-card">
         <header className="admin-department-heading">

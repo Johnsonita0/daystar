@@ -245,6 +245,7 @@ export default function AdminMembers({ accessToken, user }) {
         displayName: form.get('displayName'),
         role: form.get('role'),
         status: form.get('status'),
+        birthDate: form.get('birthDate') || null,
       }, accessToken)
       setMembers((current) => current.map((item) => item.id === member.id ? result.member : item))
       if (result.temporaryPassword) {
@@ -532,6 +533,15 @@ export default function AdminMembers({ accessToken, user }) {
                         { value: 'active', label: 'Active' },
                         { value: 'suspended', label: 'Suspended' },
                       ]}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>Birthday (private)</span>
+                    <input
+                      name="birthDate"
+                      type="date"
+                      max={new Date().toISOString().slice(0, 10)}
+                      defaultValue={member.birthDate || ''}
                     />
                   </label>
                   <button className="button button-primary" disabled={busyId === member.id} type="submit">

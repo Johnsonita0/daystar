@@ -32,6 +32,7 @@ export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
   const [notifications, setNotifications] = useState([])
   const currentDestination = useRef('Home')
+  const sentNotificationKeys = useRef(new Set())
 
   const addNotification = useCallback((event) => {
     const notification = {
@@ -62,6 +63,12 @@ export function ToastProvider({ children }) {
     currentDestination.current = destination
   }, [])
 
+  const notifyOnce = useCallback((key, message, type = 'info', destination) => {
+    if (sentNotificationKeys.current.has(key)) return
+    sentNotificationKeys.current.add(key)
+    notifyToast(message, type, destination)
+  }, [])
+
   useEffect(() => {
     function handleOffline() {
       notifyToast('You are offline. Some features may be unavailable.', 'error')
@@ -88,7 +95,8 @@ export function ToastProvider({ children }) {
     markNotificationRead,
     markAllNotificationsRead,
     setCurrentDestination,
-  }), [notifications, markNotificationRead, markAllNotificationsRead, setCurrentDestination])
+    notifyOnce,
+  }), [notifications, markNotificationRead, markAllNotificationsRead, setCurrentDestination, notifyOnce])
 
   return (
     <NotificationsContext.Provider value={value}>

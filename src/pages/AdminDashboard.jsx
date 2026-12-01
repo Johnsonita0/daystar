@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import AdsBoard from '../components/AdsBoard.jsx'
+import AdminBirthdayReminders from '../components/AdminBirthdayReminders.jsx'
+import DashboardUpdatesCarousel from '../components/DashboardUpdatesCarousel.jsx'
 import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import { fetchAdminDashboard, reviewBusinessAd } from '../services/api.js'
 import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
@@ -22,7 +24,7 @@ function formatDate(value) {
   }).format(new Date(value))
 }
 
-export default function AdminDashboard({ user, accessToken, onNavigate, section = 'Overview' }) {
+export default function AdminDashboard({ user, accessToken, onNavigate, menuItems, section = 'Overview' }) {
   if (section === 'Members') return <AdminMembers accessToken={accessToken} user={user} />
   if (section === 'Landing Page') return <AdminLandingPage accessToken={accessToken} />
   if (section === 'Visit Planner') return <AdminVisitorPlans accessToken={accessToken} />
@@ -31,10 +33,10 @@ export default function AdminDashboard({ user, accessToken, onNavigate, section 
     return <AdminContent accessToken={accessToken} section={section} />
   }
   if (section === 'Live Stream') return <AdminLiveStream accessToken={accessToken} />
-  return <AdminOverview user={user} accessToken={accessToken} onNavigate={onNavigate} section={section} />
+  return <AdminOverview user={user} accessToken={accessToken} onNavigate={onNavigate} menuItems={menuItems} section={section} />
 }
 
-function AdminOverview({ user, accessToken, onNavigate, section }) {
+function AdminOverview({ user, accessToken, onNavigate, menuItems, section }) {
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
@@ -101,6 +103,19 @@ function AdminOverview({ user, accessToken, onNavigate, section }) {
         </div>
         <span className="admin-workspace-mark"><Icon name="community" size={18} /> ADMIN WORKSPACE</span>
       </header>
+
+      {section === 'Overview' && (
+        <>
+          <AdminBirthdayReminders accessToken={accessToken} onNavigate={onNavigate} />
+          <DashboardUpdatesCarousel
+            role={user.role}
+            accessToken={accessToken}
+            menuItems={menuItems}
+            onNavigate={onNavigate}
+            adminDashboard={dashboard}
+          />
+        </>
+      )}
 
       {section === 'Overview' && <section className="admin-metrics" aria-label="Parish metrics">
         <article className="admin-metric-card">

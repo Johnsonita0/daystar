@@ -213,7 +213,11 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
               }}
             >
               <Icon name="bell" size={20} />
-              {unreadCount > 0 && <i />}
+              {unreadCount > 0 && (
+                <span className="notification-count" aria-hidden="true">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
             </button>
             <div className="topbar-profile" ref={profileMenuRef}>
               <button

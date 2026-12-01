@@ -121,6 +121,14 @@ export function saveProfilePhoto(objectPath, mimeType, accessToken) {
   })
 }
 
+export function saveProfileBirthday(birthDate, accessToken) {
+  return request('/profile/birthday', {
+    method: 'PATCH',
+    body: { birthDate },
+    accessToken,
+  })
+}
+
 export function fetchMemberGallery(accessToken, { signal } = {}) {
   return request('/profile/gallery', { accessToken, signal })
 }
@@ -253,6 +261,10 @@ export function submitBusinessListing({ name, category, description, accessToken
 
 export function fetchAdminDashboard(accessToken, { signal } = {}) {
   return request('/admin/dashboard', { accessToken, signal })
+}
+
+export function fetchAdminBirthdays(accessToken, { signal } = {}) {
+  return request('/admin/birthdays', { accessToken, signal })
 }
 
 export function reviewBusinessAd(id, status, accessToken) {

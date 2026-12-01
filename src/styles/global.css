@@ -76,7 +76,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #75b887; outline-offs
 .member-badge { display: flex; align-items: center; gap: 7px; color: #607087; font-size: 11px; }
 .member-badge span { width: 7px; height: 7px; border-radius: 50%; background: #37a990; box-shadow: 0 0 0 3px #e6f4f0; }
 .icon-button { width: 32px; height: 32px; position: relative; }
-.notification-button i { position: absolute; width: 7px; height: 7px; right: 3px; top: 3px; border-radius: 50%; background: #e28e51; border: 1px solid white; }
+.notification-count { position: absolute; top: -4px; right: -7px; min-width: 17px; height: 17px; padding: 0 4px; display: grid; place-items: center; border: 2px solid #fff; border-radius: 10px; color: #fff; background: #d97738; font-size: 9px; font-weight: 700; line-height: 1; }
 .notification-button:hover { color: #197746; }
 .notification-modal-backdrop { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: start center; padding: 82px 16px 20px; background: rgba(15,27,23,.32); backdrop-filter: blur(2px); }
 .notification-modal { display: flex; width: min(460px,100%); max-height: min(610px,calc(100vh - 105px)); flex-direction: column; overflow: hidden; border: 1px solid #e3ebe5; border-radius: 13px; background: #fff; box-shadow: 0 20px 60px rgba(20,45,31,.2); }
