@@ -159,6 +159,8 @@
 .published-content-card > time { color: #8792a0; font-size: 10px; }
 .published-content-card h2 { margin: 8px 0; color: #2b3a4e; font-size: 18px; }
 .published-content-card > p { margin: 12px 0 16px; color: #526174; font-size: 13px; line-height: 1.8; white-space: pre-wrap; }
+.published-content-image { display: block; width: min(100%,720px); max-height: 420px; margin: 12px 0; border-radius: 8px; object-fit: cover; }
+.admin-announcement-image { width: min(100%,360px); max-height: 200px; }
 .published-scripture { color: #34734a; font-size: 11px; }
 .published-content-card .button { text-decoration: none; }
 .published-sermon-media { margin: 12px 0; }

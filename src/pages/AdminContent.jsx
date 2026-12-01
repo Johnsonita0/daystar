@@ -4,8 +4,10 @@ import SearchableSelect from '../components/SearchableSelect.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
   createAdminContent,
+  createLandingMediaUploadUrl,
   createSermonUploadUrl,
   fetchAdminContent,
+  uploadSignedImage,
   updateAdminContentStatus,
 } from '../services/api.js'
 import '../styles/admin-management.css'
@@ -18,6 +20,7 @@ const types = [
 ]
 
 const typeLabels = Object.fromEntries(types.map((item) => [item.value, item.label]))
+const maxAnnouncementImageBytes = 10 * 1024 * 1024
 
 function formatDate(value) {
   if (!value) return 'Not published'
@@ -30,6 +33,7 @@ export default function AdminContent({ accessToken, section }) {
   const [mediaType, setMediaType] = useState('audio')
   const [mediaSource, setMediaSource] = useState('supabase')
   const [mediaFile, setMediaFile] = useState(null)
+  const [announcementImageFile, setAnnouncementImageFile] = useState(null)
   const [content, setContent] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -110,6 +114,19 @@ export default function AdminContent({ accessToken, section }) {
           })
         }
       }
+      if (content.contentType === 'announcement' && announcementImageFile) {
+        if (announcementImageFile.size > 10 * 1024 * 1024) {
+          throw new Error('Announcement images must be 10 MB or smaller.')
+        }
+        const upload = await createLandingMediaUploadUrl(announcementImageFile, accessToken)
+        await uploadSignedImage(upload, announcementImageFile)
+        Object.assign(content, {
+          mediaSource: 'supabase',
+          mediaType: 'image',
+          mediaPath: upload.mediaPath,
+          mediaMimeType: upload.mimeType,
+        })
+      }
       await createAdminContent({
         ...content,
       }, accessToken)
@@ -118,6 +135,7 @@ export default function AdminContent({ accessToken, section }) {
       setMediaSource('supabase')
       setMediaType('audio')
       setMediaFile(null)
+      setAnnouncementImageFile(null)
       setNotice(form.get('status') === 'published' ? 'Content published in the parish app.' : 'Draft saved.')
       setReloadToken((value) => value + 1)
     } catch (error) {
@@ -163,7 +181,10 @@ export default function AdminContent({ accessToken, section }) {
               <SearchableSelect
                 ariaLabel="Content type"
                 value={formType}
-                onChange={setFormType}
+                onChange={(value) => {
+                  setFormType(value)
+                  setAnnouncementImageFile(null)
+                }}
                 options={types.map((item) => ({ value: item.value, label: item.label }))}
               />
             </label>
@@ -232,6 +253,21 @@ export default function AdminContent({ accessToken, section }) {
               )}
             </>
           )}
+          {(section === 'Announcements' || formType === 'announcement') && (
+            <label className="admin-field admin-field-wide announcement-image-field">
+              <span>Announcement image (optional, JPEG, PNG, or WebP; up to 10 MB)</span>
+              <FileDropzone
+                file={announcementImageFile}
+                onChange={setAnnouncementImageFile}
+                accept="image/jpeg,image/png,image/webp"
+                label="announcement image"
+                invalidMessage="Choose a JPEG, PNG, or WebP announcement image."
+                maxFileSize={maxAnnouncementImageBytes}
+                maxFileSizeMessage="Announcement images must be 10 MB or smaller."
+                disabled={busy}
+              />
+            </label>
+          )}
           <label className="admin-field admin-field-wide">
             <span>Message or lesson</span>
             <textarea name="body" required minLength={2} maxLength={12000} rows={7} />
@@ -280,7 +316,10 @@ export default function AdminContent({ accessToken, section }) {
                 <span className={`admin-status-pill admin-status-${post.status}`}>{post.status}</span>
                 <h3>{post.title}</h3>
                 {post.scripture_reference && <small>{post.scripture_reference}</small>}
-                {post.media_url && <p className="admin-post-media">Sermon {post.media_type} · {post.media_source === 'google_drive' ? 'Google Drive' : 'Daystar storage'}</p>}
+                {post.media_type === 'image' && post.media_url && (
+                  <img className="published-content-image admin-announcement-image" src={post.media_url} alt="" loading="lazy" />
+                )}
+                {post.media_url && <p className="admin-post-media">{post.media_type === 'image' ? 'Announcement image' : `Sermon ${post.media_type}`} · {post.media_source === 'google_drive' ? 'Google Drive' : 'Daystar storage'}</p>}
                 <p className="admin-post-body">{post.body}</p>
                 <time>{formatDate(post.published_at || post.created_at)}</time>
               </div>

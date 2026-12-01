@@ -14,6 +14,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import MorePage from './pages/MorePage.jsx'
 import SplashPage from './pages/SplashPage.jsx'
 import WorkerDashboard from './pages/WorkerDashboard.jsx'
+import Icon from './components/Icon.jsx'
 import { notifyToast, ToastProvider, useNotifications } from './components/Toast.jsx'
 import useToastMessages from './hooks/useToastMessages.js'
 import {
@@ -54,13 +55,23 @@ const pageTitles = {
   'Photo Gallery': 'Photo Gallery',
 }
 
-function ComingSoon({ page, onBack }) {
+function ComingSoon({ page, icon, onBack }) {
   return (
     <section className="coming-soon">
-      <span className="eyebrow">DAYSTAR CONNECT</span>
-      <h1>{pageTitles[page] ?? page}</h1>
-      <p>This part of your parish workspace is being prepared.</p>
-      <button className="button button-primary" onClick={onBack}>Back to workspace</button>
+      <div className="coming-soon-copy">
+        <span className="eyebrow">DAYSTAR CONNECT</span>
+        <h1>{pageTitles[page] ?? page}</h1>
+        <p>This part of your parish workspace is being prepared. We’re working to bring it to you soon.</p>
+        <button className="button button-primary" onClick={onBack}>Back to workspace</button>
+      </div>
+      <div className="coming-soon-art" aria-hidden="true">
+        <span className="coming-soon-art-orbit coming-soon-art-orbit-one" />
+        <span className="coming-soon-art-orbit coming-soon-art-orbit-two" />
+        <span className="coming-soon-art-spark coming-soon-art-spark-one">✦</span>
+        <span className="coming-soon-art-spark coming-soon-art-spark-two">✦</span>
+        <span className="coming-soon-art-icon"><Icon name={icon} size={42} /></span>
+        <span className="coming-soon-art-caption">COMING SOON</span>
+      </div>
     </section>
   )
 }
@@ -245,6 +256,8 @@ function AppContent() {
     return <ChangePasswordPage onChangePassword={handlePasswordChange} onSignOut={handleSignOut} />
   }
   const navigation = getNavigationForRole(user.role)
+  const activeMenuIcon = [...navigation.primary, ...navigation.more]
+    .find((item) => item.label === activePage)?.icon || 'workspace'
   const onNavigate = (page, options = {}) => {
     setOpenBusinessRequest(page === 'Business Board' && options.openRequestForm === true)
     setActivePage(page)
@@ -283,7 +296,7 @@ function AppContent() {
     } else if (contentTypeByPage[activePage]) {
       page = <PublishedContentPage contentType={contentTypeByPage[activePage]} title={activePage} />
     } else {
-      page = <ComingSoon page={activePage} onBack={() => onNavigate('Overview')} />
+      page = <ComingSoon page={activePage} icon={activeMenuIcon} onBack={() => onNavigate('Overview')} />
     }
   } else if (activePage === 'Live Stream') {
     page = <LiveStreamPage />
@@ -292,13 +305,13 @@ function AppContent() {
   } else if (user.role === 'worker') {
     page = activePage === 'Workspace'
       ? <WorkerDashboard user={user} onNavigate={onNavigate} />
-      : <ComingSoon page={activePage} onBack={() => onNavigate('Workspace')} />
+      : <ComingSoon page={activePage} icon={activeMenuIcon} onBack={() => onNavigate('Workspace')} />
   } else if (activePage === 'Home') {
     page = <HomePage user={user} accessToken={accessToken} onNavigate={onNavigate} />
   } else if (activePage === 'Business Board') {
     page = <BusinessBoard accessToken={accessToken} openRequestForm={openBusinessRequest} />
   } else {
-    page = <ComingSoon page={activePage} onBack={() => onNavigate('Home')} />
+    page = <ComingSoon page={activePage} icon={activeMenuIcon} onBack={() => onNavigate('Home')} />
   }
 
   return (

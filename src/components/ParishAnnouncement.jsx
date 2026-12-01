@@ -23,9 +23,11 @@ export default function ParishAnnouncement({ onNavigate }) {
   const announcementSummary = announcement?.body
     ? `${announcement.body.slice(0, 180)}${announcement.body.length > 180 ? '…' : ''}`
     : 'New parish announcements will appear here.'
+  const announcementImage = announcement?.media_type === 'image' ? announcement.media_url : ''
 
   return (
-    <section className="announcement-card">
+    <section className={`announcement-card${announcementImage ? ' announcement-card-with-image' : ''}`}>
+      {announcementImage && <img className="announcement-background-image" src={announcementImage} alt="" />}
       <div className="announcement-icon"><Icon name="announcements" size={22} /></div>
       <div className="announcement-copy">
         <span className="eyebrow">PARISH NOTICE <span className="notice-dot" /></span>

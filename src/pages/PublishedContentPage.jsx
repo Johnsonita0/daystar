@@ -45,7 +45,15 @@ export default function PublishedContentPage({ contentType, title }) {
             <h2>{post.title}</h2>
             {post.scripture_reference && <strong className="published-scripture">{post.scripture_reference}</strong>}
             <p>{post.body}</p>
-            {post.media_type && post.media_source === 'supabase' && (
+            {post.media_type === 'image' && post.media_url && (
+              <img
+                className="published-content-image"
+                src={post.media_url}
+                alt={`Announcement image for ${post.title}`}
+                loading="lazy"
+              />
+            )}
+            {post.media_type && post.media_type !== 'image' && post.media_source === 'supabase' && (
               <div className="published-sermon-media">
                 {post.media_type === 'audio' ? (
                   <audio controls preload="metadata" src={post.media_url}>

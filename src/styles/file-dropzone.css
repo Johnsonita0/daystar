@@ -29,3 +29,6 @@
 audio.file-dropzone-media-preview { height: 36px; }
 .file-dropzone-remove { align-self: flex-end; flex: 0 0 auto; margin: 0 7px 7px; padding: 6px 9px; border: 1px solid #dfe8e1; border-radius: 6px; color: #687669; background: #fff; cursor: pointer; font-size: 9px; }
 .file-dropzone-remove:hover { color: #a63d42; border-color: #efcccc; }
+.announcement-image-field .file-dropzone { min-height: 132px; }
+.announcement-image-field .file-dropzone-picker { min-height: 130px; }
+.announcement-image-field .file-dropzone-preview img { width: 116px; height: 88px; flex-basis: 116px; }

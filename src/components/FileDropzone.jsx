@@ -23,6 +23,8 @@ export default function FileDropzone({
   accept,
   label,
   invalidMessage,
+  maxFileSize,
+  maxFileSizeMessage,
   disabled = false,
 }) {
   const inputRef = useRef(null)
@@ -45,6 +47,11 @@ export default function FileDropzone({
     if (!isAcceptedFile(candidate, accept)) {
       if (inputRef.current) inputRef.current.value = ''
       notifyToast(invalidMessage || `Choose a valid ${label.toLowerCase()} file.`, 'error')
+      return
+    }
+    if (maxFileSize && candidate.size > maxFileSize) {
+      if (inputRef.current) inputRef.current.value = ''
+      notifyToast(maxFileSizeMessage || `${label} files must be ${formatFileSize(maxFileSize)} or smaller.`, 'error')
       return
     }
     onChange(candidate)
