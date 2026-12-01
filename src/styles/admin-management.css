@@ -125,6 +125,13 @@
 .published-media-download { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; margin-top: 5px; padding: 0 12px; font-size: 10px; }
 .published-content-page .admin-empty-state { margin-top: 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+@media (max-width: 640px) {
+  .admin-application-link-card { align-items: flex-start; flex-direction: column; }
+  .admin-application-link-card .button { width: 100%; }
+  .admin-csv-import-form { grid-template-columns: 1fr; }
+  .admin-csv-import-actions { flex-direction: column; }
+  .admin-csv-import-actions .button { width: 100%; }
+}
 @media (max-width: 760px) {
   .admin-member-edit { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .admin-member-edit .button { grid-column: 1 / -1; }

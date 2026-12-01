@@ -4,6 +4,8 @@
       "source": "/api/v1/:path*",
       "destination": "https://daystarbackend.vercel.app/api/v1/:path*"
     },
+    { "source": "/app/signin", "destination": "/" },
+    { "source": "/app/", "destination": "/" },
     { "source": "/app", "destination": "/" },
     { "source": "/app/:path*", "destination": "/" },
     { "source": "/register", "destination": "/" },

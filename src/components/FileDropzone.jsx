@@ -123,7 +123,7 @@ export default function FileDropzone({
             </div>
           ) : (
             <span className="file-dropzone-empty">
-              <span className="file-dropzone-icon" aria-hidden="true">↑</span>
+              <span className="file-dropzone-icon" aria-hidden="true">+</span>
               <strong>Drop {label.toLowerCase()} here or browse</strong>
               <small>{accept.includes('image/') ? 'JPEG, PNG, or WebP' : 'Choose a supported file'}</small>
             </span>

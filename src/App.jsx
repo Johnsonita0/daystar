@@ -191,7 +191,7 @@ function AppContent() {
     if (currentPath === '/register') return <MemberApplicationPage />
     const isAdminPath = currentPath === '/admin' || currentPath.startsWith('/admin/')
     const isAppPath = currentPath === '/app' || currentPath.startsWith('/app/')
-    if (isAdminPath || isAppPath || currentPath === '/worker') {
+    if (isAdminPath || isAppPath) {
       return (
         <LoginPage
           onSignIn={handleSignIn}

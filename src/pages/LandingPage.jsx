@@ -154,8 +154,8 @@ export default function LandingPage({ onApply }) {
             <a href="#visit">Visit us</a>
           </nav>
           <div className="landing-header-actions">
-            <a className="landing-signin-button" href="/app/">Members sign in</a>
-            <button className="landing-header-cta" onClick={scrollToVisit}>Plan a visit <span aria-hidden="true">↗</span></button>
+            <a className="landing-signin-button" href="/app/signin">Members sign in</a>
+            <button className="landing-header-cta" onClick={scrollToVisit}>Plan a visit</button>
           </div>
         </div>
       </header>
@@ -176,8 +176,8 @@ export default function LandingPage({ onApply }) {
           <blockquote>“{currentReflection.text}”</blockquote>
           <p className="landing-hero-reference">{currentReflection.reference}</p>
           <div className="landing-hero-actions">
-            <button className="landing-primary-button" onClick={scrollToVisit}>Plan your visit <span aria-hidden="true">↗</span></button>
-            <a className="landing-text-button" href="#about">Discover Daystar <span aria-hidden="true">↓</span></a>
+            <button className="landing-primary-button" onClick={scrollToVisit}>Plan your visit</button>
+            <a className="landing-text-button" href="#about">Discover Daystar</a>
           </div>
         </div>
         <div className="landing-hero-controls">
@@ -198,11 +198,11 @@ export default function LandingPage({ onApply }) {
             ))}
           </div>
           <div className="landing-slide-arrows">
-            <button aria-label="Previous reflection" onClick={() => setActiveReflection((activeReflection + reflections.length - 1) % reflections.length)}>←</button>
-            <button aria-label="Next reflection" onClick={() => setActiveReflection((activeReflection + 1) % reflections.length)}>→</button>
+            <button aria-label="Previous reflection" onClick={() => setActiveReflection((activeReflection + reflections.length - 1) % reflections.length)}>PREV</button>
+            <button aria-label="Next reflection" onClick={() => setActiveReflection((activeReflection + 1) % reflections.length)}>NEXT</button>
           </div>
         </div>
-        <a className="landing-hero-scroll" href="#about">SCROLL TO EXPLORE <span aria-hidden="true">↓</span></a>
+        <a className="landing-hero-scroll" href="#about">SCROLL TO EXPLORE</a>
       </section>
 
       <section className="landing-welcome" id="about">
@@ -210,7 +210,7 @@ export default function LandingPage({ onApply }) {
         <div className="landing-welcome-copy">
           <h2>Faith grows <em>better together.</em></h2>
           <p>Welcome to RCCG Daystar Parish—a church family learning to follow Jesus, care for one another and make a difference in our community. Wherever you are on your faith journey, there is a place for you here.</p>
-          <button className="landing-inline-link" onClick={onApply}>Come as you are <span aria-hidden="true">↗</span></button>
+          <button className="landing-inline-link" onClick={onApply}>Come as you are</button>
         </div>
         <div className="landing-welcome-note">
           <span className="landing-note-mark" aria-hidden="true">✦</span>
@@ -233,21 +233,21 @@ export default function LandingPage({ onApply }) {
             <div className="landing-ministry-icon" aria-hidden="true">✧</div>
             <h3>Gather in worship</h3>
             <p>Make space for prayer, praise and the life-giving message of the Gospel.</p>
-            <a href="#visit">Join us this Sunday <span aria-hidden="true">↗</span></a>
+            <a href="#visit">Join us this Sunday</a>
           </article>
           <article className="landing-ministry-card">
             <span className="landing-ministry-number">02 / COMMUNITY</span>
             <div className="landing-ministry-icon" aria-hidden="true">◎</div>
             <h3>Grow in community</h3>
             <p>Build meaningful friendships and find encouragement for everyday life.</p>
-            <button onClick={onApply}>Find your people <span aria-hidden="true">↗</span></button>
+            <button onClick={onApply}>Find your people</button>
           </article>
           <article className="landing-ministry-card">
             <span className="landing-ministry-number">03 / SERVICE</span>
             <div className="landing-ministry-icon" aria-hidden="true">⌁</div>
             <h3>Serve with purpose</h3>
             <p>Use your gifts to care for others and make a difference together.</p>
-            <button onClick={onApply}>Explore serving <span aria-hidden="true">↗</span></button>
+            <button onClick={onApply}>Explore serving</button>
           </article>
         </div>
       </section>
@@ -260,8 +260,8 @@ export default function LandingPage({ onApply }) {
           </div>
           <div className="landing-gallery-controls">
             <span>01 — 05</span>
-            <button aria-label="Scroll gallery left" onClick={() => moveGallery(-1)}>←</button>
-            <button aria-label="Scroll gallery right" onClick={() => moveGallery(1)}>→</button>
+            <button aria-label="Previous gallery photos" onClick={() => moveGallery(-1)}>PREV</button>
+            <button aria-label="Next gallery photos" onClick={() => moveGallery(1)}>NEXT</button>
           </div>
         </div>
         <div className="landing-gallery-track" ref={galleryTrack} aria-label="Daystar photo gallery">
@@ -274,7 +274,7 @@ export default function LandingPage({ onApply }) {
             >
               <span className="landing-gallery-image-wrap">
                 <img src={photoUrl(photo.image, 720)} alt={photo.imageAlt} loading="lazy" />
-                <span className="landing-gallery-open" aria-hidden="true">↗</span>
+                <span className="landing-gallery-open" aria-hidden="true">VIEW</span>
               </span>
               <span className="landing-gallery-card-copy">
                 <span className="landing-gallery-tag">{photo.category}</span>
@@ -300,7 +300,7 @@ export default function LandingPage({ onApply }) {
             <span className="landing-time-icon" aria-hidden="true">◷</span>
             <span><small>SUNDAY CELEBRATION SERVICE</small><strong>Sunday · 8:00 AM</strong></span>
           </div>
-          <button className="landing-primary-button" onClick={onApply}>Apply to join the parish <span aria-hidden="true">↗</span></button>
+          <button className="landing-primary-button" onClick={onApply}>Apply to join the parish</button>
           <p className="landing-visit-note">Questions? Our parish team will be happy to help when you arrive.</p>
         </div>
       </section>
@@ -309,13 +309,12 @@ export default function LandingPage({ onApply }) {
         <span className="landing-eyebrow"><i /> THERE’S A PLACE FOR YOU <i /></span>
         <h2>Come grow with us.</h2>
         <p>Take your next step with the Daystar family.</p>
-        <button className="landing-primary-button" onClick={onApply}>Apply to join the Daystar family <span aria-hidden="true">↗</span></button>
+        <button className="landing-primary-button" onClick={onApply}>Apply to join the Daystar family</button>
       </section>
 
       <footer className="landing-footer">
         <a className="landing-footer-brand" href="#home"><img src="/logo/logo%202.png" alt="" /> DAYSTAR</a>
         <span>RCCG DAYSTAR PARISH <i /> FAITH · FAMILY · FELLOWSHIP</span>
-        <a href="/admin">Admin access</a>
         <small>© {new Date().getFullYear()} Daystar Parish</small>
       </footer>
 
