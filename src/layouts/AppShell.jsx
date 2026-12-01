@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import { useNotifications } from '../components/Toast.jsx'
-import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
+import { getDisplayName } from '../utils/greeting.js'
 
 const navigationByRole = {
   member: {
@@ -103,11 +103,6 @@ function ProfileAvatar({ className, displayName, user }) {
 export default function AppShell({ activePage, onNavigate, onSignOut, user, children }) {
   const navigation = getNavigationForRole(user.role)
   const displayName = getDisplayName(user)
-  const today = new Intl.DateTimeFormat('en-GB', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }).format(new Date()).toUpperCase()
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const {
     notifications,
@@ -176,19 +171,11 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
           <a className="mobile-brand" href="#" onClick={goHome}>
             <img src="/logo/logo%202.png" alt="Daystar Connect" />
           </a>
-          {user.role === 'member' ? (
-            <div className="topbar-member-greeting">
-              <span>{today}</span>
-              <strong>{getTimeGreeting()}, {displayName}</strong>
-              <small>Stay connected. Grow in faith.</small>
-            </div>
-          ) : (
-            <div className="breadcrumb">
-              <span>RCCG Daystar Parish</span>
-              <Icon name="chevron" size={15} />
-              <strong>{activePage === navigation.homePage ? navigation.workspace : activePage}</strong>
-            </div>
-          )}
+          <div className="breadcrumb">
+            <span>RCCG Daystar Parish</span>
+            <Icon name="chevron" size={15} />
+            <strong>{activePage === navigation.homePage ? navigation.workspace : activePage}</strong>
+          </div>
           <div className="topbar-actions">
             <span className="member-badge"><span /> {navigation.workspace}</span>
             <button

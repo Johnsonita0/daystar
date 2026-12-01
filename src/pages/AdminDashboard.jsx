@@ -87,6 +87,12 @@ function AdminOverview({ user, accessToken, onNavigate, section }) {
 
   return (
     <div className="admin-dashboard">
+      {section === 'Overview' && (
+        <>
+          <AdsBoard onNavigate={onNavigate} isAdmin />
+          <ParishAnnouncement onNavigate={onNavigate} />
+        </>
+      )}
       <header className="admin-welcome">
         <div>
           <span className="eyebrow"><span className="eyebrow-dot" /> {section === 'Overview' ? 'PARISH OVERVIEW' : 'BUSINESS ADVERTS'}</span>
@@ -95,13 +101,6 @@ function AdminOverview({ user, accessToken, onNavigate, section }) {
         </div>
         <span className="admin-workspace-mark"><Icon name="community" size={18} /> ADMIN WORKSPACE</span>
       </header>
-
-      {section === 'Overview' && (
-        <>
-          <AdsBoard onNavigate={onNavigate} isAdmin />
-          <ParishAnnouncement onNavigate={onNavigate} />
-        </>
-      )}
 
       {section === 'Overview' && <section className="admin-metrics" aria-label="Parish metrics">
         <article className="admin-metric-card">

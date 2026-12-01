@@ -1,4 +1,5 @@
 import AdsBoard from '../components/AdsBoard.jsx'
+import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
 import '../styles/worker-dashboard.css'
 
@@ -6,6 +7,7 @@ export default function WorkerDashboard({ user, onNavigate }) {
   return (
     <div className="worker-dashboard">
       <AdsBoard onNavigate={onNavigate} />
+      <ParishAnnouncement onNavigate={onNavigate} />
       <section className="worker-welcome">
         <span className="eyebrow"><span className="eyebrow-dot" /> WORKER WORKSPACE</span>
         <h1>{getTimeGreeting()}, {getDisplayName(user)}.</h1>

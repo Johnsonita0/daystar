@@ -72,10 +72,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #75b887; outline-offs
 .mobile-brand { display: none; }
 .breadcrumb svg { color: #b0b8c4; }
 .breadcrumb strong { color: #48566b; font-weight: 600; }
-.topbar-member-greeting { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: center; gap: 1px; text-align: center; }
-.topbar-member-greeting > span { overflow: hidden; color: #829083; font-size: 7px; font-weight: 700; letter-spacing: .1em; text-overflow: ellipsis; white-space: nowrap; }
-.topbar-member-greeting strong { overflow: hidden; color: #234331; font-size: 13px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
-.topbar-member-greeting small { color: #788496; font-size: 9px; }
 .topbar-actions { display: flex; align-items: center; gap: 20px; }
 .member-badge { display: flex; align-items: center; gap: 7px; color: #607087; font-size: 11px; }
 .member-badge span { width: 7px; height: 7px; border-radius: 50%; background: #37a990; box-shadow: 0 0 0 3px #e6f4f0; }
@@ -107,7 +103,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #75b887; outline-offs
 .topbar-avatar { width: 32px; height: 32px; border: 0; cursor: default; font-size: 12px; }
 .page-content { max-width: 1320px; margin: 0 auto; padding: 39px 42px 25px; }
 .dashboard { max-width: 1160px; margin: 0 auto; }
-.welcome-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+.welcome-row { display: flex; align-items: center; justify-content: center; margin-bottom: 26px; text-align: center; }
 .eyebrow { display: flex; align-items: center; gap: 7px; color: #8793a3; font-size: 9px; font-weight: 700; letter-spacing: .1em; }
 .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: #d3a650; }
 h1, h2, h3, p { margin-top: 0; }
@@ -247,9 +243,6 @@ h1, h2, h3, p { margin-top: 0; }
   .breadcrumb span { max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .page-content { padding: 25px 16px 88px; }
   .topbar { height: 64px; }
-  .topbar-member-greeting { margin: 0 6px; }
-  .topbar-member-greeting > span,.topbar-member-greeting small { display: none; }
-  .topbar-member-greeting strong { font-size: 11px; }
   .announcement-card { min-height: 112px; gap: 11px; padding: 16px 13px; background-position: center,right center; }
   .announcement-icon { flex-basis: 36px; width: 36px; height: 36px; }
   .announcement-copy { min-width: 0; }

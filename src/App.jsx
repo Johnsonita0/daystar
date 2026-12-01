@@ -294,7 +294,7 @@ function AppContent() {
       ? <WorkerDashboard user={user} onNavigate={onNavigate} />
       : <ComingSoon page={activePage} onBack={() => onNavigate('Workspace')} />
   } else if (activePage === 'Home') {
-    page = <HomePage accessToken={accessToken} onNavigate={onNavigate} />
+    page = <HomePage user={user} accessToken={accessToken} onNavigate={onNavigate} />
   } else if (activePage === 'Business Board') {
     page = <BusinessBoard accessToken={accessToken} openRequestForm={openBusinessRequest} />
   } else {

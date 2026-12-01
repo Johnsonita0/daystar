@@ -5,6 +5,7 @@ import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import SavedPhotoCarousel from '../components/SavedPhotoCarousel.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchDashboard } from '../services/api.js'
+import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
 import '../styles/ads-board.css'
 
 function SectionHeading({ title, action, onClick }) {
@@ -16,7 +17,7 @@ function SectionHeading({ title, action, onClick }) {
   )
 }
 
-export default function HomePage({ accessToken, onNavigate }) {
+export default function HomePage({ user, accessToken, onNavigate }) {
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
   useToastMessages([
@@ -57,6 +58,13 @@ export default function HomePage({ accessToken, onNavigate }) {
     <div className="dashboard">
       <AdsBoard onNavigate={onNavigate} />
       <ParishAnnouncement onNavigate={onNavigate} />
+      <section className="welcome-row">
+        <div>
+          <span className="eyebrow"><span className="eyebrow-dot" /> YOUR PARISH</span>
+          <h1>{getTimeGreeting()}, {getDisplayName(user)}.</h1>
+          <p>Stay connected. Grow in faith.</p>
+        </div>
+      </section>
 
       <SavedPhotoCarousel accessToken={accessToken} onNavigate={onNavigate} />
 
