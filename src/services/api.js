@@ -1,16 +1,26 @@
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '')
+const apiBaseUrl = (
+  import.meta.env.PROD
+    ? '/api/v1'
+    : import.meta.env.VITE_API_BASE_URL || '/api/v1'
+).replace(/\/$/, '')
 
 async function request(path, { method = 'GET', body, signal, accessToken } = {}) {
   const headers = {}
   if (body) headers['content-type'] = 'application/json'
   if (accessToken) headers.authorization = `Bearer ${accessToken}`
 
-  const response = await fetch(`${apiBaseUrl}${path}`, {
-    method,
-    signal,
-    headers: Object.keys(headers).length ? headers : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  })
+  let response
+  try {
+    response = await fetch(`${apiBaseUrl}${path}`, {
+      method,
+      signal,
+      headers: Object.keys(headers).length ? headers : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    throw new Error('Unable to reach Daystar Connect. Check your connection and try again.')
+  }
 
   const contentType = response.headers.get('content-type') || ''
   if (!contentType.toLowerCase().includes('application/json')) {
