@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchAdminVisitorPlans, replyToVisitorPlan, updateVisitorPlanStatus } from '../services/api.js'
 import '../styles/admin-management.css'
@@ -96,7 +97,11 @@ export default function AdminVisitorPlans({ accessToken }) {
       {loadError && <div className="admin-retry-row"><button className="text-link" type="button" onClick={() => setReloadToken((token) => token + 1)}>Retry loading visit requests</button></div>}
       {loading && <p className="dashboard-loading" role="status">Loading visit requests…</p>}
       {!loading && !loadError && plans.length === 0 && (
-        <div className="admin-empty-state"><h2>No visit requests yet</h2><p>New visit planner responses will appear here.</p></div>
+        <IllustratedEmptyState
+          icon="events"
+          title="No visit requests yet"
+          description="New visit planner responses will appear here."
+        />
       )}
 
       <div className="admin-visitor-plan-list">

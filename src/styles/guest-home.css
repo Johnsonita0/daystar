@@ -9,6 +9,7 @@
 .guest-resource-card > strong { color: #2e4034; font-size: 13px; }
 .guest-resource-card > span:not(.guest-resource-icon):not(.guest-resource-link) { margin-top: 7px; color: #7d8999; font-size: 10px; line-height: 1.6; }
 .guest-resource-link { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 14px; color: #287447; font-size: 9px; font-weight: 700; }
+.guest-offline-status { margin: 18px 0 0; padding: 11px 13px; border: 1px solid #dce9df; border-radius: 9px; color: #326444; background: #f3f8f4; font-size: 11px; line-height: 1.5; }
 .guest-home-note { margin: 19px 0 0; color: #879287; font-size: 10px; line-height: 1.6; }
 .guest-home-note a { color: #287447; font-weight: 700; text-decoration: none; }
 .guest-home-note a:hover { text-decoration: underline; }

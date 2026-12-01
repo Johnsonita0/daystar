@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import FileDropzone from '../components/FileDropzone.jsx'
+import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
   createMemberGalleryPhoto,
@@ -206,7 +207,11 @@ export default function MemberProfilePage({ user, accessToken, onProfileUpdated,
         {loadError && <button className="text-link" onClick={() => setReloadToken((value) => value + 1)} type="button">Retry loading your photos</button>}
         {loading && <p className="dashboard-loading" role="status">Loading your photos…</p>}
         {!loading && !loadError && photos.length === 0 && (
-          <div className="admin-empty-state"><h2>Your gallery is ready</h2><p>Photos you upload here remain private to your account.</p></div>
+          <IllustratedEmptyState
+            icon="community"
+            title="Your gallery is ready"
+            description="Photos you upload here remain private to your account."
+          />
         )}
         <div className="member-gallery-grid">
           {photos.map((photo) => (

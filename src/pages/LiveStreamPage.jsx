@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import { fetchLiveStream } from '../services/api.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import '../styles/admin-management.css'
@@ -33,7 +34,13 @@ export default function LiveStreamPage() {
       </header>
       {error && <button className="text-link" onClick={() => setReloadToken((value) => value + 1)} type="button">Retry checking for a live service</button>}
       {loading && <p className="dashboard-loading" role="status">Checking for a live service…</p>}
-      {!loading && !error && !stream && <div className="admin-empty-state"><h2>We’re not live right now</h2><p>Please check back during the next service.</p></div>}
+      {!loading && !error && !stream && (
+        <IllustratedEmptyState
+          icon="clock"
+          title="We’re not live right now"
+          description="Please check back during the next service."
+        />
+      )}
       {!loading && !error && stream && (
         <article className="published-content-card">
           <h2>{stream.title}</h2>

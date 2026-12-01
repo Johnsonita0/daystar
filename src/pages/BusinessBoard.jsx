@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchBusinesses, submitBusinessListing } from '../services/api.js'
@@ -142,14 +143,15 @@ export default function BusinessBoard({ accessToken, openRequestForm = false }) 
           ))}
         </section>
       ) : (
-        <section className="empty-businesses">
-          <span className="empty-search-icon"><Icon name="search" size={22} /></span>
-          <h2>No businesses found</h2>
-          <p>Try a different search or choose another category.</p>
+        <IllustratedEmptyState
+          icon="business"
+          title="No businesses found"
+          description="Try a different search or choose another category."
+        >
           <button className="text-link" onClick={() => { setQuery(''); setActiveCategory('All') }}>
             Clear filters
           </button>
-        </section>
+        </IllustratedEmptyState>
       )}
 
       {showForm && (

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import FileDropzone from '../components/FileDropzone.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
@@ -477,7 +478,11 @@ export default function AdminMembers({ accessToken, user }) {
       </div>}
       {loading ? <p className="dashboard-loading" role="status">Loading member directory…</p> : null}
       {!loading && !loadError && members.length === 0 && (
-        <div className="admin-empty-state"><h2>No members found</h2><p>Try a different name, email, or phone number.</p></div>
+        <IllustratedEmptyState
+          icon="community"
+          title="No members found"
+          description="Try a different name, email, or phone number."
+        />
       )}
 
       <div className="admin-member-list">

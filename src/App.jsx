@@ -4,6 +4,7 @@ import AdminDashboard from './pages/AdminDashboard.jsx'
 import BusinessBoard from './pages/BusinessBoard.jsx'
 import BibleReader from './pages/BibleReader.jsx'
 import BibleNotesPage from './pages/BibleNotesPage.jsx'
+import MemberIdCardPage from './pages/MemberIdCardPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx'
 import GuestHomePage from './pages/GuestHomePage.jsx'
@@ -31,6 +32,7 @@ import {
   verifySignInCode,
 } from './services/api.js'
 import { clearSession, loadSession, saveSession } from './services/session.js'
+import { syncPendingBibleNotes } from './services/offlineBibleNotes.js'
 import PwaInstallPrompt from './components/PwaInstallPrompt.jsx'
 import { applyPwaProfile } from './pwa/appConfig.js'
 
@@ -58,6 +60,7 @@ const pageTitles = {
   'My Profile': 'My Profile',
   'Photo Gallery': 'Photo Gallery',
   Notes: 'My Notes',
+  'ID Card': 'My ID Card',
   Settings: 'Settings',
 }
 
@@ -108,6 +111,49 @@ function AppContent() {
   }, [activePage, setCurrentDestination])
 
   useEffect(() => {
+    const profileId = session?.user?.id
+    const accessToken = session?.accessToken
+    if (!profileId || !accessToken || !globalThis.indexedDB) return undefined
+
+    let active = true
+    let syncing = false
+    let lastFailure = ''
+    async function syncNotes() {
+      if (!active || syncing || navigator.onLine === false) return
+      syncing = true
+      try {
+        const syncedCount = await syncPendingBibleNotes(profileId, accessToken)
+        lastFailure = ''
+        if (active && syncedCount > 0) {
+          notifyToast(`${syncedCount} offline Bible note change(s) synced to your account.`, 'success')
+        }
+      } catch (error) {
+        if (active && error.message !== lastFailure) {
+          lastFailure = error.message
+          notifyToast(`Offline Bible notes could not sync: ${error.message}`, 'error')
+        }
+      } finally {
+        syncing = false
+      }
+    }
+
+    function syncWhenVisible() {
+      if (document.visibilityState === 'visible') syncNotes()
+    }
+
+    window.addEventListener('online', syncNotes)
+    window.addEventListener('focus', syncNotes)
+    document.addEventListener('visibilitychange', syncWhenVisible)
+    syncNotes()
+    return () => {
+      active = false
+      window.removeEventListener('online', syncNotes)
+      window.removeEventListener('focus', syncNotes)
+      document.removeEventListener('visibilitychange', syncWhenVisible)
+    }
+  }, [session?.user?.id, session?.accessToken])
+
+  useEffect(() => {
     let active = true
     let loadingTimer
     const loadingStartedAt = Date.now()
@@ -135,6 +181,15 @@ function AppContent() {
           setSession(currentSession)
         }
       } catch (error) {
+        const networkUnavailable = navigator.onLine === false
+          || (!error.status && error.message.startsWith('Unable to reach Daystar Connect.'))
+        if (networkUnavailable && savedSession?.user?.id) {
+          if (active) {
+            setSession(savedSession)
+            notifyToast('You are offline. Your saved workspace is available, and offline Bible note changes will sync when you reconnect.', 'info')
+          }
+          return
+        }
         if (error.status === 401 || error.status === 403) clearSession()
         if (active) setAuthNotice(error.message)
       } finally {
@@ -308,9 +363,11 @@ function AppContent() {
   if (activePage === 'Settings' && user.role !== 'guest') {
     page = <SettingsPage accessToken={accessToken} />
   } else if (activePage === 'Notes' && user.role !== 'guest') {
-    page = <BibleNotesPage accessToken={accessToken} />
+    page = <BibleNotesPage accessToken={accessToken} profileId={user.id} />
+  } else if (activePage === 'ID Card' && user.role !== 'guest') {
+    page = <MemberIdCardPage accessToken={accessToken} />
   } else if (activePage === 'Bible') {
-    page = <BibleReader accessToken={accessToken} onNavigate={onNavigate} />
+    page = <BibleReader accessToken={accessToken} profileId={user.id} onNavigate={onNavigate} />
   } else if (user.role === 'guest' && activePage === 'Guest Home') {
     page = <GuestHomePage onNavigate={onNavigate} />
   } else if (user.role === 'guest' && contentTypeByPage[activePage]) {

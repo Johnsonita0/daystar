@@ -1,4 +1,5 @@
-const CACHE_NAME = 'daystar-connect-shell-v3'
+const CACHE_NAME = 'daystar-connect-shell-v4'
+const PUBLIC_CONTENT_CACHE = 'daystar-connect-public-v1'
 const APP_SHELL = [
   '/',
   '/manifest.webmanifest',
@@ -11,6 +12,45 @@ const APP_SHELL = [
   '/logo/app-icon-512.png',
 ]
 
+self.addEventListener('message', (event) => {
+  const message = event.data
+  if (message?.type !== 'CACHE_PUBLIC_IMAGES' || !Array.isArray(message.urls)) return
+
+  event.waitUntil((async () => {
+    const cache = await caches.open(PUBLIC_CONTENT_CACHE)
+    const urls = [...new Set(message.urls)]
+    let cached = 0
+    let failed = 0
+
+    await Promise.all(urls.map(async (value) => {
+      try {
+        const url = new URL(value)
+        if (url.protocol !== 'https:' && url.origin !== self.location.origin) {
+          failed += 1
+          return
+        }
+        const response = await fetch(new Request(url.href, { mode: 'no-cors' }))
+        if (!response.ok && response.type !== 'opaque') {
+          failed += 1
+          return
+        }
+        await cache.put(url.href, response)
+        cached += 1
+      } catch {
+        failed += 1
+      }
+    }))
+
+    event.source?.postMessage({
+      type: 'PUBLIC_IMAGES_CACHED',
+      requestId: message.requestId,
+      total: urls.length,
+      cached,
+      failed,
+    })
+  })())
+})
+
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)))
   self.skipWaiting()
@@ -19,15 +59,66 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))),
+      Promise.all(
+        keys
+          .filter((key) => ![CACHE_NAME, PUBLIC_CONTENT_CACHE].includes(key))
+          .map((key) => caches.delete(key)),
+      ),
     ),
   )
   self.clients.claim()
 })
 
+function isPublicContentRequest(url) {
+  if (url.pathname === '/api/v1/bible/translations') return true
+  if (/^\/api\/v1\/bible\/translations\/[^/]+\/books(?:\/[^/]+\/chapters(?:\/[^/]+)?)?$/.test(url.pathname)) {
+    return true
+  }
+  return url.pathname === '/api/v1/content'
+    && ['devotional', 'sunday_school'].includes(url.searchParams.get('type'))
+}
+
+function isExternalImageRequest(request, url) {
+  return request.destination === 'image'
+    && url.origin !== self.location.origin
+    && url.protocol === 'https:'
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request
   const url = new URL(request.url)
+  if (request.method !== 'GET') return
+
+  if (url.origin === self.location.origin && isPublicContentRequest(url)) {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request)
+        if (response.ok) {
+          try {
+            const cache = await caches.open(PUBLIC_CONTENT_CACHE)
+            await cache.put(request, response.clone())
+          } catch (error) {
+            console.error('Public content could not be cached for offline use:', error)
+          }
+        }
+        return response
+      } catch {
+        const cached = await caches.match(request)
+        if (cached) return cached
+        throw new Error('Offline public content is not available.')
+      }
+    })())
+    return
+  }
+
+  if (isExternalImageRequest(request, url)) {
+    event.respondWith((async () => {
+      const cached = await caches.match(request)
+      return cached || fetch(request)
+    })())
+    return
+  }
+
   const isAppAsset =
     request.destination === 'script' ||
     request.destination === 'style' ||
@@ -36,7 +127,6 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.webmanifest')
 
   if (
-    request.method !== 'GET' ||
     url.origin !== self.location.origin ||
     (!isAppAsset && request.mode !== 'navigate') ||
     url.pathname.startsWith('/api/')

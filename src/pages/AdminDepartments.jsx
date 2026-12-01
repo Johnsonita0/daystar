@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
@@ -147,7 +148,11 @@ export default function AdminDepartments({ accessToken }) {
       {loadError && <button className="text-link" onClick={() => setReloadToken((value) => value + 1)} type="button">Retry loading departments</button>}
       {loading ? <p className="dashboard-loading" role="status">Loading departments…</p> : null}
       {!loading && !loadError && departments.length === 0 && (
-        <div className="admin-empty-state"><h2>No departments yet</h2><p>Create a department, then assign its head and members.</p></div>
+        <IllustratedEmptyState
+          icon="community"
+          title="No departments yet"
+          description="Create a department, then assign its head and members."
+        />
       )}
 
       <div className="admin-department-list">

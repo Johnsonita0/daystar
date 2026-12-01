@@ -21,9 +21,20 @@
 .admin-message { margin: 0 0 13px; padding: 10px 12px; border-radius: 6px; font-size: 11px; line-height: 1.5; }
 .admin-message-error { border: 1px solid #efcccc; color: #9f2d35; background: #fff5f5; }
 .admin-message-success { border: 1px solid #cfe4d3; color: #28643a; background: #f0f8f1; }
-.admin-empty-state { display: grid; justify-items: center; padding: 30px 16px; border: 1px dashed #dfe8e1; border-radius: 9px; background: #fff; text-align: center; }
-.admin-empty-state h2 { margin: 0 0 5px; color: #34445a; font-size: 14px; }
-.admin-empty-state p,.admin-muted { margin: 0; color: #8792a0; font-size: 11px; line-height: 1.55; }
+.illustrated-empty-state { display: grid; justify-items: center; gap: 5px; padding: 21px 16px; border: 1px dashed #dfe8e1; border-radius: 9px; background: #fff; text-align: center; }
+.illustrated-empty-art { position: relative; display: grid; width: 116px; height: 96px; place-items: center; margin-bottom: 4px; }
+.illustrated-empty-orbit { position: absolute; width: 77px; height: 77px; border: 1px solid rgba(43, 126, 69, .16); border-radius: 50%; animation: coming-soon-orbit 16s linear infinite; }
+.illustrated-empty-orbit-one::before,.illustrated-empty-orbit-two::after { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #d7a64e; content: ''; }
+.illustrated-empty-orbit-one::before { top: 10px; left: 8px; }
+.illustrated-empty-orbit-two { width: 58px; height: 58px; border-style: dashed; animation-direction: reverse; }
+.illustrated-empty-orbit-two::after { right: 3px; bottom: 10px; width: 5px; height: 5px; background: #4a9b61; }
+.illustrated-empty-icon { position: relative; display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid #deebe0; border-radius: 16px; color: #247748; background: rgba(255,255,255,.95); box-shadow: 0 9px 18px rgba(34,97,53,.12); animation: coming-soon-float 3.8s ease-in-out infinite; }
+.illustrated-empty-spark { position: absolute; color: #cf9d45; font-size: 11px; animation: coming-soon-twinkle 2.8s ease-in-out infinite; }
+.illustrated-empty-spark-one { top: 9px; right: 17px; }
+.illustrated-empty-spark-two { bottom: 12px; left: 14px; animation-delay: 1s; }
+.illustrated-empty-copy h2 { margin: 0 0 5px; color: #34445a; font-size: 14px; }
+.illustrated-empty-copy p,.admin-muted { margin: 0; color: #8792a0; font-size: 11px; line-height: 1.55; }
+.illustrated-empty-copy > .text-link { margin-top: 9px; }
 .admin-member-list,.admin-department-list,.admin-post-list { display: grid; gap: 10px; }
 .admin-member-card { padding: 14px; border: 1px solid var(--border); border-radius: 9px; background: #fff; }
 .admin-member-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; color: inherit; cursor: pointer; list-style: none; text-align: left; }
@@ -169,7 +180,7 @@
 .published-sermon-embed { position: relative; overflow: hidden; width: min(100%,720px); aspect-ratio: 16 / 9; margin: 12px 0; border-radius: 8px; background: #14251a; }
 .published-sermon-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .published-media-download { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; margin-top: 5px; padding: 0 12px; font-size: 10px; }
-.published-content-page .admin-empty-state { margin-top: 12px; }
+.published-content-page .illustrated-empty-state { margin-top: 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
 @media (max-width: 640px) {
   .admin-application-link-card { align-items: flex-start; flex-direction: column; }
@@ -189,6 +200,9 @@
   .admin-application-actions .admin-field { width: 100%; }
   .admin-application-actions .button { width: 100%; white-space: normal; }
   .admin-application-actions .admin-remove-button { width: 100%; min-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .illustrated-empty-orbit,.illustrated-empty-icon,.illustrated-empty-spark { animation: none; }
 }
 @media (max-width: 560px) {
   .admin-feature-header { flex-direction: column; gap: 10px; }

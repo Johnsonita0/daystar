@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import { createAdminAd, fetchAdminAds, updateAdminAdStatus } from '../services/api.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import '../styles/admin-management.css'
@@ -106,7 +107,13 @@ export default function AdminAds({ accessToken }) {
               </button>
             </article>
           ))}
-          {!loading && !loadError && ads.length === 0 && <p className="admin-muted">No admin-created adverts yet.</p>}
+          {!loading && !loadError && ads.length === 0 && (
+            <IllustratedEmptyState
+              icon="business"
+              title="No admin-created adverts yet"
+              description="Create an advert to feature it on the existing Ads Board."
+            />
+          )}
         </div>
       </section>
     </section>

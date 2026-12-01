@@ -1,6 +1,7 @@
 import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
+import { notifyToast } from '../components/Toast.jsx'
 import {
   deleteBibleNote,
   fetchBiblePreference,
@@ -11,6 +12,14 @@ import {
   fetchBibleTranslations,
   saveBibleNote,
 } from '../services/api.js'
+import {
+  cacheSyncedBibleNote,
+  getCachedBibleNotes,
+  mergeCachedBibleNotes,
+  queueBibleNote,
+  queueBibleNoteDeletion,
+  removeCachedBibleNote,
+} from '../services/offlineBibleNotes.js'
 import '../styles/bible-reader.css'
 
 const safeBibleClasses = new Set([
@@ -158,7 +167,17 @@ function getChapterVerses(html) {
   return numbers.map((number) => ({ value: String(number), label: String(number) }))
 }
 
-export default function BibleReader({ accessToken, onNavigate }) {
+function isNetworkUnavailable(error) {
+  return navigator.onLine === false
+    || (!error.status && error.message.startsWith('Unable to reach Daystar Connect.'))
+}
+
+function toNotesByVerse(items) {
+  return Object.fromEntries(items.filter((item) => !item.deleted)
+    .map((item) => [item.verseNumber, item.note]))
+}
+
+export default function BibleReader({ accessToken, profileId, onNavigate }) {
   const [translations, setTranslations] = useState([])
   const [translationId, setTranslationId] = useState('kjv')
   const [preferenceError, setPreferenceError] = useState('')
@@ -171,6 +190,7 @@ export default function BibleReader({ accessToken, onNavigate }) {
   const [notesByVerse, setNotesByVerse] = useState({})
   const [notesLoading, setNotesLoading] = useState(false)
   const [notesLoadError, setNotesLoadError] = useState('')
+  const [notesLoadNotice, setNotesLoadNotice] = useState('')
   const [noteVerse, setNoteVerse] = useState(null)
   const [noteDialogOpen, setNoteDialogOpen] = useState(false)
   const [noteDraft, setNoteDraft] = useState('')
@@ -298,7 +318,8 @@ export default function BibleReader({ accessToken, onNavigate }) {
   useEffect(() => {
     setNotesByVerse({})
     setNotesLoadError('')
-    if (!accessToken || !translationId || !bookId || !chapterId) {
+    setNotesLoadNotice('')
+    if (!accessToken || !profileId || !translationId || !bookId || !chapterId) {
       setNotesLoading(false)
       return undefined
     }
@@ -312,17 +333,47 @@ export default function BibleReader({ accessToken, onNavigate }) {
       accessToken,
       signal: controller.signal,
     })
-      .then((items) => {
-        setNotesByVerse(Object.fromEntries(items.map((item) => [item.verseNumber, item.note])))
+      .then(async (items) => {
+        let visibleNotes = items
+        try {
+          visibleNotes = await mergeCachedBibleNotes(profileId, items, {
+            translationId,
+            bookId,
+            chapterId,
+          })
+        } catch (storageError) {
+          if (!controller.signal.aborted) setNotesLoadError(storageError.message)
+        }
+        if (!controller.signal.aborted) setNotesByVerse(toNotesByVerse(visibleNotes))
       })
-      .catch((requestError) => {
-        if (requestError.name !== 'AbortError') setNotesLoadError(requestError.message)
+      .catch(async (requestError) => {
+        if (requestError.name === 'AbortError') return
+        if (!isNetworkUnavailable(requestError)) {
+          setNotesLoadError(requestError.message)
+          return
+        }
+        try {
+          const cachedNotes = await getCachedBibleNotes(profileId, {
+            translationId,
+            bookId,
+            chapterId,
+          })
+          if (controller.signal.aborted) return
+          if (cachedNotes.length) {
+            setNotesByVerse(toNotesByVerse(cachedNotes))
+            setNotesLoadNotice('Offline: showing notes saved on this device. Pending changes will sync when you are online.')
+          } else {
+            setNotesLoadError('You are offline and no saved notes for this chapter are available on this device.')
+          }
+        } catch (storageError) {
+          if (!controller.signal.aborted) setNotesLoadError(storageError.message)
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setNotesLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, translationId, bookId, chapterId])
+  }, [accessToken, profileId, translationId, bookId, chapterId])
 
   useEffect(() => {
     if (!noteDialogOpen || noteVerse === null || notesLoading) return
@@ -387,44 +438,96 @@ export default function BibleReader({ accessToken, onNavigate }) {
   )
 
   async function saveNote() {
-    if (!accessToken || noteVerse === null) return
+    if (!accessToken || !profileId || noteVerse === null) return
     setSavingNote(true)
     setNoteError('')
+    const note = {
+      translationId,
+      bookId,
+      chapterId,
+      verseNumber: noteVerse,
+      note: noteDraft,
+    }
+
+    async function saveLocally() {
+      await queueBibleNote(profileId, note)
+      setNotesByVerse((existing) => ({ ...existing, [noteVerse]: noteDraft }))
+      setNoteDialogOpen(false)
+      notifyToast('Your note is saved on this device and will sync to your account when you are online.', 'success')
+    }
+
     try {
-      const savedNote = await saveBibleNote({
-        translationId,
-        bookId,
-        chapterId,
-        verseNumber: noteVerse,
-        note: noteDraft,
-      }, accessToken)
+      if (navigator.onLine === false) {
+        await saveLocally()
+        return
+      }
+
+      const savedNote = await saveBibleNote(note, accessToken)
       setNotesByVerse((existing) => ({ ...existing, [savedNote.verseNumber]: savedNote.note }))
       setNoteDialogOpen(false)
+      try {
+        await cacheSyncedBibleNote(profileId, savedNote)
+      } catch (storageError) {
+        notifyToast(`Your note is saved to your account, but an offline copy could not be stored: ${storageError.message}`, 'info')
+      }
     } catch (requestError) {
-      setNoteError(requestError.message)
+      if (isNetworkUnavailable(requestError)) {
+        try {
+          await saveLocally()
+        } catch (storageError) {
+          setNoteError(storageError.message)
+        }
+      } else {
+        setNoteError(requestError.message)
+      }
     } finally {
       setSavingNote(false)
     }
   }
 
   async function removeNote() {
-    if (!accessToken || noteVerse === null) return
+    if (!accessToken || !profileId || noteVerse === null) return
     setSavingNote(true)
     setNoteError('')
-    try {
-      await deleteBibleNote({
-        translationId,
-        bookId,
-        chapterId,
-        verseNumber: noteVerse,
-        accessToken,
-      })
+    const note = { translationId, bookId, chapterId, verseNumber: noteVerse }
+
+    function removeFromReader() {
       setNotesByVerse((existing) => Object.fromEntries(
         Object.entries(existing).filter(([verse]) => Number(verse) !== noteVerse),
       ))
       setNoteDialogOpen(false)
+    }
+
+    try {
+      if (navigator.onLine === false) {
+        await queueBibleNoteDeletion(profileId, note)
+        removeFromReader()
+        notifyToast('Your note deletion is saved on this device and will sync when you are online.', 'success')
+        return
+      }
+
+      await deleteBibleNote({
+        ...note,
+        accessToken,
+      })
+      removeFromReader()
+      try {
+        await removeCachedBibleNote(profileId, note)
+      } catch (storageError) {
+        notifyToast(`Your note was deleted from your account, but its offline copy could not be removed: ${storageError.message}`, 'info')
+      }
     } catch (requestError) {
-      setNoteError(requestError.message)
+      if (isNetworkUnavailable(requestError)) {
+        try {
+          await queueBibleNoteDeletion(profileId, note)
+          removeFromReader()
+          notifyToast('Your note deletion is saved on this device and will sync when you are online.', 'success')
+        } catch (storageError) {
+          setNoteError(storageError.message)
+        }
+      } else {
+        setNoteError(requestError.message)
+      }
     } finally {
       setSavingNote(false)
     }
@@ -654,6 +757,7 @@ export default function BibleReader({ accessToken, onNavigate }) {
               <>
                 {notesLoading && <p className="bible-note-status" role="status">Loading your saved note…</p>}
                 {notesLoadError && <p className="bible-note-error" role="alert">{notesLoadError}</p>}
+                {notesLoadNotice && <p className="bible-note-status" role="status">{notesLoadNotice}</p>}
                 {noteError && <p className="bible-note-error" role="alert">{noteError}</p>}
                 <label className="bible-note-label" htmlFor="bible-note-draft">Your note</label>
                 <textarea
@@ -666,7 +770,7 @@ export default function BibleReader({ accessToken, onNavigate }) {
                 />
                 <div className="bible-note-footer">
                   <span>{noteDraft.length}/3000</span>
-                  <span>Saved privately to your account</span>
+                  <span>Private to your account; offline changes sync when online</span>
                 </div>
                 <div className="bible-note-actions">
                   {notesByVerse[noteVerse] && (

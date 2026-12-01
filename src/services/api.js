@@ -133,6 +133,10 @@ export function fetchMemberGallery(accessToken, { signal } = {}) {
   return request('/profile/gallery', { accessToken, signal })
 }
 
+export function fetchOwnIdCard(accessToken, { signal } = {}) {
+  return request('/profile/id-card', { accessToken, signal })
+}
+
 export function createMemberGalleryUploadUrl(file, accessToken) {
   return request('/profile/gallery/upload-url', {
     method: 'POST',

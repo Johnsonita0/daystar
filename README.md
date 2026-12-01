@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-By default, the Vite development server proxies `/api` requests to
+The Vite development server runs on port `5174` and proxies `/api` requests to
 `http://127.0.0.1:3000`. Start the Daystar API separately. To use a deployed
 API, set `VITE_API_BASE_URL` to its API base URL, such as
 `https://api.example.com/api/v1`.
@@ -48,6 +48,12 @@ in a downloadable CSV; share these credentials privately.
 Application success and error messages use dismissible toasts. The notification
 bell keeps recent notices in a modal; selecting a notice opens the related
 workspace page. Browser online/offline changes are also announced.
+
+The guest PWA caches Bible catalogs and chapters as they are read, plus
+published devotionals, Sunday School lessons, and their images. Signed-in Bible
+notes are kept in profile-scoped browser storage while offline and are retried
+when the connection returns. Member and worker ID cards can be printed or saved
+as PDF from **ID Card**.
 
 The supplied logo artwork is kept under `public/logo/` and used without
 cropping or modification.

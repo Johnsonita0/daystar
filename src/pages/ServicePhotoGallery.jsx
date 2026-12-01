@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import FileDropzone from '../components/FileDropzone.jsx'
+import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
   createServicePhotoUploadUrl,
@@ -138,7 +139,11 @@ export default function ServicePhotoGallery({ accessToken }) {
       {loadError && <button className="text-link" onClick={() => setReloadToken((token) => token + 1)} type="button">Retry loading service photos</button>}
       {loading && <p className="dashboard-loading" role="status">Loading service photos…</p>}
       {!loading && !loadError && photos.length === 0 && (
-        <div className="admin-empty-state"><h2>No service photos yet</h2><p>Photos shared by the Media department will appear here.</p></div>
+        <IllustratedEmptyState
+          icon="community"
+          title="No service photos yet"
+          description="Photos shared by the Media department will appear here."
+        />
       )}
       <div className="service-photo-grid">
         {photos.map((photo) => (

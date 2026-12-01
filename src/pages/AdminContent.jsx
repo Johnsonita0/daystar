@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import FileDropzone from '../components/FileDropzone.jsx'
+import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
@@ -336,7 +337,13 @@ export default function AdminContent({ accessToken, section }) {
               </div>
             </article>
           ))}
-          {!loading && !loadError && content.length === 0 && <p className="admin-muted">No content in this section yet.</p>}
+          {!loading && !loadError && content.length === 0 && (
+            <IllustratedEmptyState
+              icon="bible"
+              title="No content in this section yet"
+              description="Add a parish resource to make it available to your community."
+            />
+          )}
         </div>
       </section>
     </section>

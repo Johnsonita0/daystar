@@ -6,14 +6,12 @@
 .bible-note-card { padding: 15px 17px; border: 1px solid #e6ece8; border-radius: 9px; background: #fff; }
 .bible-note-card header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 12px; }
 .bible-note-card header strong { color: #287447; font-size: 10px; letter-spacing: .03em; }
+.bible-note-pending { padding: 3px 7px; border-radius: 12px; color: #806b43; background: #fff7e6; font-size: 8px; font-weight: 700; }
 .bible-note-card time { color: #879287; font-size: 9px; }
 .bible-note-card p { margin: 10px 0 0; color: #354336; font: 400 13px/1.65 'Segoe UI',Arial,sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bible-notes-status,.bible-notes-error { padding: 13px 15px; border-radius: 8px; font-size: 11px; }
 .bible-notes-status { color: #69778a; background: #f7f9f7; }
 .bible-notes-error { border: 1px solid #efcccc; color: #923c42; background: #fff7f6; }
-.bible-notes-empty { padding: 24px; border: 1px dashed #cbd9ce; border-radius: 9px; color: #526457; background: #fff; text-align: center; }
-.bible-notes-empty strong { font-size: 12px; }
-.bible-notes-empty p { margin: 7px 0 0; color: #879287; font-size: 10px; line-height: 1.5; }
 @media (max-width: 700px) {
   .bible-notes-heading h1 { font-size: 23px; }
   .bible-note-card { padding: 13px; }

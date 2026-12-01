@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import { fetchPublishedContent } from '../services/api.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import '../styles/admin-management.css'
@@ -37,7 +38,13 @@ export default function PublishedContentPage({ contentType, title }) {
       </header>
       {error && <button className="text-link" onClick={() => setReloadToken((value) => value + 1)} type="button">Retry loading {title.toLowerCase()}</button>}
       {loading && <p className="dashboard-loading" role="status">Loading {title.toLowerCase()}…</p>}
-      {!loading && !error && posts.length === 0 && <div className="admin-empty-state"><h2>Nothing published yet</h2><p>New {title.toLowerCase()} will appear here when the parish shares them.</p></div>}
+      {!loading && !error && posts.length === 0 && (
+        <IllustratedEmptyState
+          icon={contentType === 'sermon' ? 'bible' : 'events'}
+          title="Nothing published yet"
+          description={`New ${title.toLowerCase()} will appear here when the parish shares them.`}
+        />
+      )}
       <div className="published-content-list">
         {posts.map((post) => (
           <article className="published-content-card" key={post.id}>
