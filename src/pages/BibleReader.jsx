@@ -3,6 +3,7 @@ import Icon from '../components/Icon.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import {
   deleteBibleNote,
+  fetchBiblePreference,
   fetchBibleBooks,
   fetchBibleChapter,
   fetchBibleChapters,
@@ -159,7 +160,8 @@ function getChapterVerses(html) {
 
 export default function BibleReader({ accessToken }) {
   const [translations, setTranslations] = useState([])
-  const [translationId, setTranslationId] = useState('yor')
+  const [translationId, setTranslationId] = useState('kjv')
+  const [preferenceError, setPreferenceError] = useState('')
   const [books, setBooks] = useState([])
   const [bookId, setBookId] = useState('')
   const [chapters, setChapters] = useState([])
@@ -217,6 +219,17 @@ export default function BibleReader({ accessToken }) {
   }, [])
 
   useEffect(() => {
+    if (!accessToken) return undefined
+    const controller = new AbortController()
+    fetchBiblePreference(accessToken, { signal: controller.signal })
+      .then((preference) => setTranslationId(preference.defaultTranslationId))
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setPreferenceError(requestError.message)
+      })
+    return () => controller.abort()
+  }, [accessToken])
+
+  useEffect(() => {
     if (!translationId) return undefined
     const controller = new AbortController()
     setBooks([])
@@ -230,7 +243,7 @@ export default function BibleReader({ accessToken }) {
     fetchBibleBooks(translationId, { signal: controller.signal })
       .then((items) => {
         setBooks(items)
-        setBookId(items[0]?.id ?? '')
+        setBookId('')
       })
       .catch((requestError) => {
         if (requestError.name !== 'AbortError') setError(requestError.message)
@@ -430,6 +443,11 @@ export default function BibleReader({ accessToken }) {
         <p>Choose a language, translation, book and chapter to begin.</p>
       </header>
 
+      {preferenceError && (
+        <p className="bible-reader-preference-warning" role="status">
+          Could not load your saved default translation. Using KJV. {preferenceError}
+        </p>
+      )}
       <div className="bible-reader-controls" ref={passageControlsRef}>
         <label>
           Translation
@@ -495,6 +513,24 @@ export default function BibleReader({ accessToken }) {
         <span className="bible-red-letter-sample">Words marked by the source</span>
         <span>Red-letter marking follows the source text; unmarked speech is not guessed.</span>
       </div>
+
+      {!chapter && !error && !loadingTranslations && !loadingBooks && !loadingChapters && !loadingChapter && (
+        <section className="bible-reader-empty">
+          <div className="bible-reader-illustration" aria-hidden="true">
+            <svg viewBox="0 0 220 145" fill="none">
+              <path d="M110 42C89 27 63 26 34 35v74c31-8 56-5 76 9 20-14 45-17 76-9V35c-29-9-55-8-76 7Z" fill="#fff" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
+              <path d="M110 42v76M48 51c18-4 35-2 51 6M48 68c18-4 35-2 51 6M48 85c18-4 35-2 51 6M172 51c-18-4-35-2-51 6m51 11c-18-4-35-2-51 6m51 11c-18-4-35-2-51 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <path d="M110 19v-8m-47 15-6-7m100 7 6-7" stroke="#c89d3c" strokeWidth="3" strokeLinecap="round" />
+              <circle cx="110" cy="8" r="3" fill="#c89d3c" />
+            </svg>
+          </div>
+          <div className="bible-reader-empty-copy">
+            <span>READY WHEN YOU ARE</span>
+            <h2>Open the Bible</h2>
+            <p>Choose a book and chapter to start reading. Your default translation is {selectedTranslation?.abbreviation || 'KJV'}.</p>
+          </div>
+        </section>
+      )}
 
       {error && (
         <div className="bible-reader-error" role="alert">

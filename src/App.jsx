@@ -4,6 +4,7 @@ import AdminDashboard from './pages/AdminDashboard.jsx'
 import BusinessBoard from './pages/BusinessBoard.jsx'
 import BibleReader from './pages/BibleReader.jsx'
 import BibleNotesPage from './pages/BibleNotesPage.jsx'
+import SettingsPage from './pages/SettingsPage.jsx'
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx'
 import GuestHomePage from './pages/GuestHomePage.jsx'
 import LiveStreamPage from './pages/LiveStreamPage.jsx'
@@ -57,6 +58,7 @@ const pageTitles = {
   'My Profile': 'My Profile',
   'Photo Gallery': 'Photo Gallery',
   Notes: 'My Notes',
+  Settings: 'Settings',
 }
 
 function ComingSoon({ page, icon, onBack }) {
@@ -303,7 +305,9 @@ function AppContent() {
   }
 
   let page
-  if (activePage === 'Notes' && user.role !== 'guest') {
+  if (activePage === 'Settings' && user.role !== 'guest') {
+    page = <SettingsPage accessToken={accessToken} />
+  } else if (activePage === 'Notes' && user.role !== 'guest') {
     page = <BibleNotesPage accessToken={accessToken} />
   } else if (activePage === 'Bible') {
     page = <BibleReader accessToken={accessToken} />

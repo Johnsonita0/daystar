@@ -16,6 +16,7 @@ const paths = {
   chevron: <path d="m9 18 6-6-6-6" />,
   eye: <><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" /><circle cx="12" cy="12" r="2.5" /></>,
   'eye-off': <><path d="m3 3 18 18M10.6 6.2A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a16.4 16.4 0 0 1-3.2 3.6M6.2 6.3C3.5 8 2 12 2 12s3.5 6 10 6c1.2 0 2.3-.2 3.3-.6" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></>,
+  settings: <><path d="M4 6h10m4 0h2M4 12h2m4 0h10M4 18h6m4 0h6" /><circle cx="16" cy="6" r="2" /><circle cx="8" cy="12" r="2" /><circle cx="12" cy="18" r="2" /></>,
 }
 
 export default function Icon({ name, size = 20, className = '' }) {

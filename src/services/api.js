@@ -396,6 +396,18 @@ export function fetchBibleTranslations({ signal } = {}) {
   return request('/bible/translations', { signal })
 }
 
+export function fetchBiblePreference(accessToken, { signal } = {}) {
+  return request('/bible/preferences', { accessToken, signal })
+}
+
+export function saveBiblePreference(defaultTranslationId, accessToken) {
+  return request('/bible/preferences', {
+    method: 'PUT',
+    body: { defaultTranslationId },
+    accessToken,
+  })
+}
+
 export function fetchBibleBooks(translationId, { signal } = {}) {
   return request(`/bible/translations/${encodeURIComponent(translationId)}/books`, { signal })
 }

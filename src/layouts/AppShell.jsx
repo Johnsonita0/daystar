@@ -25,6 +25,7 @@ const navigationByRole = {
       { label: 'Photo Gallery', icon: 'community', description: 'Browse service photos and save favorites' },
       { label: 'Business Board', icon: 'business', description: 'Member businesses and adverts' },
       { label: 'My Profile', icon: 'profile', description: 'Your personal details' },
+      { label: 'Settings', icon: 'settings', description: 'Set your default Bible translation' },
     ],
   },
   guest: {
@@ -62,6 +63,7 @@ const navigationByRole = {
       { label: 'Photo Gallery', icon: 'community', description: 'Browse service photos and save favorites' },
       { label: 'Business Board', icon: 'business', description: 'Member businesses and adverts' },
       { label: 'My Profile', icon: 'profile', description: 'Your personal details' },
+      { label: 'Settings', icon: 'settings', description: 'Set your default Bible translation' },
     ],
   },
   admin: {
@@ -88,6 +90,7 @@ const navigationByRole = {
       { label: 'Photo Gallery', icon: 'community', description: 'Browse service photos and save favorites' },
       { label: 'Events', icon: 'events', description: 'Create and manage programmes' },
       { label: 'My Profile', icon: 'profile', description: 'Your personal details' },
+      { label: 'Settings', icon: 'settings', description: 'Set your default Bible translation' },
     ],
   },
 }
