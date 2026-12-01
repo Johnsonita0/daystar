@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import AdsBoard from '../components/AdsBoard.jsx'
+import SavedPhotoCarousel from '../components/SavedPhotoCarousel.jsx'
+import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchDashboard, fetchPublishedContent } from '../services/api.js'
 import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
 import '../styles/ads-board.css'
@@ -14,12 +16,16 @@ function SectionHeading({ title, action, onClick }) {
   )
 }
 
-export default function HomePage({ onNavigate, user }) {
+export default function HomePage({ accessToken, onNavigate, user }) {
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [announcement, setAnnouncement] = useState(null)
   const [announcementError, setAnnouncementError] = useState('')
   const [announcementReloadToken, setAnnouncementReloadToken] = useState(0)
+  useToastMessages([
+    { key: 'dashboard-error', message: loadError },
+    { key: 'announcement-error', message: announcementError },
+  ])
   const today = new Intl.DateTimeFormat('en-GB', {
     weekday: 'long',
     day: 'numeric',
@@ -55,9 +61,8 @@ export default function HomePage({ onNavigate, user }) {
     return (
       <div className="dashboard">
         <AdsBoard onNavigate={onNavigate} />
-        <section className="dashboard-error" role="alert">
+        <section className="dashboard-error">
           <h1>We couldn’t load your parish dashboard</h1>
-          <p>{loadError}</p>
           <button className="button button-primary" onClick={() => window.location.reload()}>Try again</button>
         </section>
       </div>
@@ -93,7 +98,7 @@ export default function HomePage({ onNavigate, user }) {
         <div className="announcement-copy">
           <span className="eyebrow">PARISH NOTICE <span className="notice-dot" /></span>
           <h2>{announcementError ? 'Announcements are unavailable' : announcement?.title || 'No new announcements'}</h2>
-          <p>{announcementError || announcementSummary}</p>
+          <p>{announcementError ? 'Parish updates are temporarily unavailable.' : announcementSummary}</p>
         </div>
         <button
           className="announcement-link"
@@ -105,6 +110,8 @@ export default function HomePage({ onNavigate, user }) {
         </button>
         <div className="announcement-decoration" aria-hidden="true">✦</div>
       </section>
+
+      <SavedPhotoCarousel accessToken={accessToken} onNavigate={onNavigate} />
 
       <section className="business-section">
         <SectionHeading title="Daystar Business Board" action="View all" onClick={() => onNavigate('Business Board')} />

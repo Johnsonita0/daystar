@@ -90,7 +90,7 @@ export default function LoginPage({ onSignIn, notice, onBack }) {
           </form>
 
           <p className="auth-account-note">
-            Accounts are created by the parish administrator. Contact the parish office if you need access.
+            Need to join Daystar? <a href="/register">Apply for membership</a>. Accounts are activated by the parish administrator.
           </p>
         </div>
       </section>

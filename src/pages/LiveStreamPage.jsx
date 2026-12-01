@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchLiveStream } from '../services/api.js'
+import useToastMessages from '../hooks/useToastMessages.js'
 import '../styles/admin-management.css'
 
 export default function LiveStreamPage() {
@@ -7,6 +8,7 @@ export default function LiveStreamPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [reloadToken, setReloadToken] = useState(0)
+  useToastMessages([{ key: 'load-error', message: error }])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -29,7 +31,7 @@ export default function LiveStreamPage() {
         <div><span className="eyebrow">WORSHIP WITH US</span><h1>Live service</h1><p>Join the Daystar family for worship online.</p></div>
         {stream?.isLive && <span className="admin-status-pill admin-status-active">Live now</span>}
       </header>
-      {error && <div className="admin-message admin-message-error" role="alert">{error} <button className="text-link" onClick={() => setReloadToken((value) => value + 1)}>Try again</button></div>}
+      {error && <button className="text-link" onClick={() => setReloadToken((value) => value + 1)} type="button">Retry checking for a live service</button>}
       {loading && <p className="dashboard-loading" role="status">Checking for a live service…</p>}
       {!loading && !error && !stream && <div className="admin-empty-state"><h2>We’re not live right now</h2><p>Please check back during the next service.</p></div>}
       {!loading && !error && stream && (

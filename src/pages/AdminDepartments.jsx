@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import SearchableSelect from '../components/SearchableSelect.jsx'
+import useToastMessages from '../hooks/useToastMessages.js'
 import {
   assignDepartmentMember,
   createAdminDepartment,
@@ -20,6 +22,11 @@ export default function AdminDepartments({ accessToken }) {
   const [actionError, setActionError] = useState('')
   const [notice, setNotice] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
+  useToastMessages([
+    { key: 'load-error', message: loadError },
+    { key: 'action-error', message: actionError },
+    { key: 'action-notice', message: notice, type: 'success' },
+  ])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -137,9 +144,7 @@ export default function AdminDepartments({ accessToken }) {
         <button className="button button-outline" type="submit">Search directory</button>
       </form>
 
-      {actionError && <p className="admin-message admin-message-error" role="alert">{actionError}</p>}
-      {notice && <p className="admin-message admin-message-success" role="status">{notice}</p>}
-      {loadError && <p className="admin-message admin-message-error" role="alert">{loadError}</p>}
+      {loadError && <button className="text-link" onClick={() => setReloadToken((value) => value + 1)} type="button">Retry loading departments</button>}
       {loading ? <p className="dashboard-loading" role="status">Loading departments…</p> : null}
       {!loading && !loadError && departments.length === 0 && (
         <div className="admin-empty-state"><h2>No departments yet</h2><p>Create a department, then assign its head and members.</p></div>
@@ -155,20 +160,32 @@ export default function AdminDepartments({ accessToken }) {
             <form className="admin-assignment-form" onSubmit={(event) => addMember(event, department.id)}>
               <label className="admin-field">
                 <span>Member</span>
-                <select value={selectedMember} onChange={(event) => setSelectedMember(event.target.value)} required>
-                  <option value="">Select a member</option>
-                  {members.filter((member) => member.status === 'active').map((member) => (
-                    <option key={member.id} value={member.id}>{member.displayName} — {member.email || member.phone || member.role}</option>
-                  ))}
-                </select>
+                <SearchableSelect
+                  ariaLabel="Member to assign"
+                  value={selectedMember}
+                  onChange={setSelectedMember}
+                  placeholder="Search and select a member"
+                  options={[
+                    { value: '', label: 'Select a member', disabled: true },
+                    ...members.filter((member) => member.status === 'active').map((member) => ({
+                      value: member.id,
+                      label: `${member.displayName} — ${member.email || member.phone || member.role}`,
+                    })),
+                  ]}
+                />
               </label>
               <label className="admin-field">
                 <span>Department position</span>
-                <select value={position} onChange={(event) => setPosition(event.target.value)}>
-                  <option value="member">Member</option>
-                  <option value="executive">Executive</option>
-                  <option value="head">Head of department</option>
-                </select>
+                <SearchableSelect
+                  ariaLabel="Department position"
+                  value={position}
+                  onChange={setPosition}
+                  options={[
+                    { value: 'member', label: 'Member' },
+                    { value: 'executive', label: 'Executive' },
+                    { value: 'head', label: 'Head of department' },
+                  ]}
+                />
               </label>
               <button className="button button-primary" disabled={busy || !members.length} type="submit">Assign</button>
             </form>

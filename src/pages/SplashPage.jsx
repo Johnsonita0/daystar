@@ -40,7 +40,7 @@ function SplashLoadingScreen() {
   )
 }
 
-export default function SplashPage({ isLoading, notice, onGetStarted }) {
+export default function SplashPage({ isLoading, onGetStarted }) {
   if (isLoading) return <SplashLoadingScreen />
 
   return (
@@ -95,9 +95,8 @@ export default function SplashPage({ isLoading, notice, onGetStarted }) {
           <h1>One family.<br /><span>Growing together.</span></h1>
           <p>Stay connected to your church family, find what you need, and keep growing in faith, wherever you are.</p>
 
-          {notice && <p className="splash-notice" role="status">{notice}</p>}
-
           <button className="splash-start-button" onClick={onGetStarted}>Get started</button>
+          <a className="splash-apply-link" href="/register">New to Daystar? Apply for membership</a>
           <div className="splash-load-state">
             <span className="splash-progress-track"><span /></span>
             <span>Sign in securely with your phone number or email</span>

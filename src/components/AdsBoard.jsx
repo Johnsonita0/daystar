@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from './Icon.jsx'
+import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchAdvertisements } from '../services/api.js'
 import '../styles/ads-board.css'
 
@@ -7,6 +8,7 @@ export default function AdsBoard({ onNavigate }) {
   const [advertisements, setAdvertisements] = useState([])
   const [loadError, setLoadError] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
+  useToastMessages([{ key: 'load-error', message: loadError }])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -30,8 +32,8 @@ export default function AdsBoard({ onNavigate }) {
       </header>
 
       {loadError ? (
-        <div className="ads-board-empty" role="alert">
-          <p>Advertisements could not be loaded: {loadError}</p>
+        <div className="ads-board-empty">
+          <p>Advertisements are temporarily unavailable.</p>
           <button className="text-link" onClick={() => setReloadToken((token) => token + 1)}>Try again</button>
         </div>
       ) : advertisements.length ? (

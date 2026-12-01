@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import { useNotifications } from '../components/Toast.jsx'
 import { getDisplayName } from '../utils/greeting.js'
 
 const navigationByRole = {
@@ -19,6 +21,7 @@ const navigationByRole = {
       { label: 'Sunday School Lessons', icon: 'workspace', description: 'Study published weekly lessons' },
       { label: 'Daily Devotional', icon: 'events', description: 'Read the daily devotional' },
       { label: 'Live Stream', icon: 'clock', description: 'Watch live services' },
+      { label: 'Photo Gallery', icon: 'community', description: 'Browse service photos and save favorites' },
       { label: 'Business Board', icon: 'business', description: 'Member businesses and adverts' },
       { label: 'My Profile', icon: 'profile', description: 'Your personal details' },
     ],
@@ -40,6 +43,7 @@ const navigationByRole = {
       { label: 'Sunday School Lessons', icon: 'workspace', description: 'Study published weekly lessons' },
       { label: 'Daily Devotional', icon: 'events', description: 'Read the daily devotional' },
       { label: 'Live Stream', icon: 'clock', description: 'Watch live services' },
+      { label: 'Photo Gallery', icon: 'community', description: 'Browse service photos and save favorites' },
       { label: 'Business Board', icon: 'business', description: 'Member businesses and adverts' },
       { label: 'My Profile', icon: 'profile', description: 'Your personal details' },
     ],
@@ -61,6 +65,7 @@ const navigationByRole = {
       { label: 'Sunday School Lessons', icon: 'workspace', description: 'Study published weekly lessons' },
       { label: 'Daily Devotional', icon: 'events', description: 'Read the daily devotional' },
       { label: 'Live Stream', icon: 'clock', description: 'Manage and watch live services' },
+      { label: 'Photo Gallery', icon: 'community', description: 'Browse service photos and save favorites' },
       { label: 'Events', icon: 'events', description: 'Create and manage programmes' },
       { label: 'My Profile', icon: 'profile', description: 'Your personal details' },
     ],
@@ -84,14 +89,52 @@ function NavigationLink({ item, activePage, onNavigate }) {
   )
 }
 
+function ProfileAvatar({ className, displayName, user }) {
+  const image = user.role === 'admin' ? '/logo/logo%201.png' : user.avatarUrl
+  return (
+    <span className={`${className} profile-avatar${user.role === 'admin' ? ' is-admin-avatar' : ''}`} aria-label={`${displayName} profile`}>
+      {image ? <img src={image} alt="" /> : displayName[0].toUpperCase()}
+    </span>
+  )
+}
+
 export default function AppShell({ activePage, onNavigate, onSignOut, user, children }) {
   const navigation = getNavigationForRole(user.role)
   const displayName = getDisplayName(user)
-  const initial = displayName[0].toUpperCase()
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const {
+    notifications,
+    unreadCount,
+    markNotificationRead,
+    markAllNotificationsRead,
+  } = useNotifications()
+
+  useEffect(() => {
+    if (!notificationsOpen) return undefined
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') setNotificationsOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [notificationsOpen])
 
   function goHome(event) {
     event.preventDefault()
     onNavigate(navigation.homePage)
+  }
+
+  function openNotification(notification) {
+    markNotificationRead(notification.id)
+    const availablePages = [
+      navigation.homePage,
+      ...navigation.primary.map((item) => item.label),
+      ...navigation.more.map((item) => item.label),
+    ]
+    const destination = availablePages.includes(notification.destination)
+      ? notification.destination
+      : navigation.homePage
+    setNotificationsOpen(false)
+    onNavigate(destination)
   }
 
   return (
@@ -112,7 +155,7 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
           ))}
         </nav>
         <div className="sidebar-footer">
-          <div className="sidebar-avatar">{initial}</div>
+          <ProfileAvatar className="sidebar-avatar" displayName={displayName} user={user} />
           <div>
             <strong>{displayName}</strong>
             <span>{user.role}</span>
@@ -133,11 +176,17 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
           </div>
           <div className="topbar-actions">
             <span className="member-badge"><span /> {navigation.workspace}</span>
-            <button className="icon-button notification-button" aria-label="Notifications">
+            <button
+              className="icon-button notification-button"
+              aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+              aria-haspopup="dialog"
+              aria-expanded={notificationsOpen}
+              onClick={() => setNotificationsOpen(true)}
+            >
               <Icon name="bell" size={20} />
-              <i />
+              {unreadCount > 0 && <i />}
             </button>
-            <span className="topbar-avatar" aria-label={`${displayName} profile`}>{initial}</span>
+            <ProfileAvatar className="topbar-avatar" displayName={displayName} user={user} />
           </div>
         </header>
         <main className="page-content">{children}</main>
@@ -164,6 +213,66 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
           <span>More</span>
         </button>
       </nav>
+      {notificationsOpen && (
+        <div
+          className="notification-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setNotificationsOpen(false)
+          }}
+        >
+          <section className="notification-modal" role="dialog" aria-modal="true" aria-labelledby="notification-modal-title">
+            <header className="notification-modal-header">
+              <div>
+                <span className="eyebrow">DAYSTAR CONNECT</span>
+                <h2 id="notification-modal-title">Recent notifications</h2>
+              </div>
+              <button
+                className="notification-modal-close"
+                aria-label="Close notifications"
+                onClick={() => setNotificationsOpen(false)}
+              >
+                ×
+              </button>
+            </header>
+            {notifications.length > 0 ? (
+              <>
+                <button
+                  className="notification-mark-read"
+                  onClick={markAllNotificationsRead}
+                  type="button"
+                >
+                  Mark all as read
+                </button>
+                <div className="notification-list">
+                  {notifications.map((notification) => (
+                    <button
+                      className={`notification-item${notification.read ? '' : ' is-unread'}`}
+                      key={notification.id}
+                      onClick={() => openNotification(notification)}
+                      type="button"
+                    >
+                      <span className={`notification-item-indicator notification-item-${notification.type}`} aria-hidden="true" />
+                      <span className="notification-item-copy">
+                        <strong>{notification.message}</strong>
+                        <small>Open {notification.destination || navigation.homePage}</small>
+                        <time dateTime={new Date(notification.createdAt).toISOString()}>
+                          {new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(notification.createdAt)}
+                        </time>
+                      </span>
+                      <Icon name="chevron" size={16} />
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="notification-empty">
+                <Icon name="bell" size={22} />
+                <p>You’re all caught up. New updates will appear here.</p>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   )
 }

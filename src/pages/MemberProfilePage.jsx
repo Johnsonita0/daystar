@@ -1,0 +1,186 @@
+import { useEffect, useState } from 'react'
+import FileDropzone from '../components/FileDropzone.jsx'
+import useToastMessages from '../hooks/useToastMessages.js'
+import {
+  createMemberGalleryPhoto,
+  createMemberGalleryUploadUrl,
+  createProfilePhotoUploadUrl,
+  fetchMemberGallery,
+  saveProfilePhoto,
+  uploadSignedImage,
+} from '../services/api.js'
+import '../styles/photo-gallery.css'
+
+const imageAccept = 'image/jpeg,image/png,image/webp'
+const maxImageBytes = 10 * 1024 * 1024
+
+function selectedImage(file) {
+  if (!(file instanceof File) || file.size === 0) throw new Error('Choose a photo to upload.')
+  if (file.size > maxImageBytes) throw new Error('Photos must be 10 MB or smaller.')
+  return file
+}
+
+export default function MemberProfilePage({ user, accessToken, onProfileUpdated }) {
+  const [photos, setPhotos] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [reloadToken, setReloadToken] = useState(0)
+  const [profilePhoto, setProfilePhoto] = useState(null)
+  const [galleryPhoto, setGalleryPhoto] = useState(null)
+  useToastMessages([
+    { key: 'load-error', message: loadError },
+    { key: 'action-error', message: actionError },
+    { key: 'action-notice', message: notice, type: 'success' },
+  ])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true)
+    setLoadError('')
+    fetchMemberGallery(accessToken, { signal: controller.signal })
+      .then(setPhotos)
+      .catch((error) => {
+        if (error.name !== 'AbortError') setLoadError(error.message)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
+  }, [accessToken, reloadToken])
+
+  async function changeProfilePhoto(event) {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      const file = selectedImage(profilePhoto)
+      const upload = await createProfilePhotoUploadUrl(file, accessToken)
+      await uploadSignedImage(upload, file)
+      const updated = await saveProfilePhoto(upload.objectPath, upload.mimeType, accessToken)
+      onProfileUpdated(updated.avatarUrl)
+      formElement.reset()
+      setProfilePhoto(null)
+      setNotice('Your profile photo has been updated.')
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function addGalleryPhoto(event) {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      const file = selectedImage(galleryPhoto)
+      const upload = await createMemberGalleryUploadUrl(file, accessToken)
+      await uploadSignedImage(upload, file)
+      await createMemberGalleryPhoto({
+        objectPath: upload.objectPath,
+        mimeType: upload.mimeType,
+        caption: form.get('caption'),
+      }, accessToken)
+      formElement.reset()
+      setGalleryPhoto(null)
+      setNotice('Photo added to your private gallery.')
+      setReloadToken((token) => token + 1)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="photo-gallery-page">
+      <header className="admin-feature-header">
+        <div><span className="eyebrow">YOUR ACCOUNT</span><h1>My profile</h1><p>Manage your profile photo and personal gallery.</p></div>
+      </header>
+
+      <section className="profile-summary-card">
+        <div className={`profile-photo-preview${user.role === 'admin' ? ' is-admin-avatar' : ''}`}>
+          {user.role === 'admin' || user.avatarUrl
+            ? <img
+                src={user.role === 'admin' ? '/logo/logo%201.png' : user.avatarUrl}
+                alt={`${user.displayName || 'Daystar'} profile`}
+              />
+            : <span aria-label="No profile photo">{user.displayName?.[0]?.toUpperCase() || 'M'}</span>}
+        </div>
+        <div>
+          <span className="eyebrow">{user.role === 'admin' ? 'DAYSTAR ADMINISTRATOR' : 'DAYSTAR MEMBER'}</span>
+          <h2>{user.displayName}</h2>
+          <p>{user.email || user.phone || 'Your parish account'}</p>
+        </div>
+      </section>
+
+      {user.role !== 'admin' && (
+        <form className="admin-form-card photo-upload-card" onSubmit={changeProfilePhoto}>
+          <h2>Profile photo</h2>
+          <p className="admin-muted">Choose a JPEG, PNG, or WebP image up to 10 MB. Your photo appears on your member profile.</p>
+          <div className="admin-field">
+            <span>Choose a new profile photo</span>
+            <FileDropzone
+              file={profilePhoto}
+              onChange={setProfilePhoto}
+              accept={imageAccept}
+              label="profile photo"
+              invalidMessage="Choose a JPEG, PNG, or WebP image."
+              disabled={busy}
+            />
+          </div>
+          <button className="button button-primary" disabled={busy} type="submit">{busy ? 'Uploading…' : 'Update profile photo'}</button>
+        </form>
+      )}
+      {user.role === 'admin' && (
+        <p className="admin-muted profile-admin-note">Administrator profiles use the official Daystar logo.</p>
+      )}
+
+      <section className="admin-form-card">
+        <header className="admin-department-heading">
+          <div><h2>My photo gallery</h2><p>Your uploaded photos are private to your signed-in account.</p></div>
+          <span className="admin-feature-count">{photos.length} photos</span>
+        </header>
+        <form className="member-gallery-upload-form" onSubmit={addGalleryPhoto}>
+          <div className="admin-field">
+            <span>Choose a photo</span>
+            <FileDropzone
+              file={galleryPhoto}
+              onChange={setGalleryPhoto}
+              accept={imageAccept}
+              label="gallery photo"
+              invalidMessage="Choose a JPEG, PNG, or WebP image."
+              disabled={busy}
+            />
+          </div>
+          <label className="admin-field">
+            <span>Caption (optional)</span>
+            <input name="caption" maxLength={300} placeholder="Add a caption" />
+          </label>
+          <button className="button button-primary" disabled={busy} type="submit">{busy ? 'Uploading…' : 'Add to my gallery'}</button>
+        </form>
+        {loadError && <button className="text-link" onClick={() => setReloadToken((value) => value + 1)} type="button">Retry loading your photos</button>}
+        {loading && <p className="dashboard-loading" role="status">Loading your photos…</p>}
+        {!loading && !loadError && photos.length === 0 && (
+          <div className="admin-empty-state"><h2>Your gallery is ready</h2><p>Photos you upload here remain private to your account.</p></div>
+        )}
+        <div className="member-gallery-grid">
+          {photos.map((photo) => (
+            <article className="member-gallery-card" key={photo.id}>
+              <img src={photo.signed_url} alt={photo.caption || 'Personal gallery photo'} loading="lazy" />
+              <div><p>{photo.caption || 'My photo'}</p><time>{new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(photo.created_at))}</time></div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </section>
+  )
+}

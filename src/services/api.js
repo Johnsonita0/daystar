@@ -53,6 +53,103 @@ export function signIn({ identifier, password }) {
   })
 }
 
+export function submitMemberApplication(application) {
+  return request('/member-applications', {
+    method: 'POST',
+    body: application,
+  })
+}
+
+export function changeFirstPassword(newPassword, accessToken) {
+  return request('/auth/change-password', {
+    method: 'POST',
+    body: { newPassword },
+    accessToken,
+  })
+}
+
+function imageFileDetails(file) {
+  return { fileName: file.name, mimeType: file.type, size: file.size }
+}
+
+export async function uploadSignedImage(upload, file) {
+  let response
+  try {
+    response = await fetch(upload.uploadUrl, {
+      method: 'PUT',
+      headers: {
+        apikey: upload.publicApiKey,
+        Authorization: `Bearer ${upload.publicApiKey}`,
+        'Content-Type': upload.mimeType,
+        'x-upsert': 'false',
+      },
+      body: file,
+    })
+  } catch {
+    throw new Error('The photo could not be uploaded. Check your connection and try again.')
+  }
+  if (!response.ok) throw new Error(`The photo upload failed (HTTP ${response.status}).`)
+}
+
+export function createProfilePhotoUploadUrl(file, accessToken) {
+  return request('/profile/photo-upload-url', {
+    method: 'POST',
+    body: imageFileDetails(file),
+    accessToken,
+  })
+}
+
+export function saveProfilePhoto(objectPath, mimeType, accessToken) {
+  return request('/profile', {
+    method: 'PATCH',
+    body: { objectPath, mimeType },
+    accessToken,
+  })
+}
+
+export function fetchMemberGallery(accessToken, { signal } = {}) {
+  return request('/profile/gallery', { accessToken, signal })
+}
+
+export function createMemberGalleryUploadUrl(file, accessToken) {
+  return request('/profile/gallery/upload-url', {
+    method: 'POST',
+    body: imageFileDetails(file),
+    accessToken,
+  })
+}
+
+export function createMemberGalleryPhoto(photo, accessToken) {
+  return request('/profile/gallery', { method: 'POST', body: photo, accessToken })
+}
+
+export function fetchServicePhotos(accessToken, { signal } = {}) {
+  return request('/service-photos', { accessToken, signal })
+}
+
+export function fetchSavedServicePhotos(accessToken, { signal } = {}) {
+  return request('/service-photos/saved', { accessToken, signal })
+}
+
+export function createServicePhotoUploadUrl(file, accessToken) {
+  return request('/service-photos/upload-url', {
+    method: 'POST',
+    body: imageFileDetails(file),
+    accessToken,
+  })
+}
+
+export function publishServicePhoto(photo, accessToken) {
+  return request('/service-photos', { method: 'POST', body: photo, accessToken })
+}
+
+export function updateServicePhotoSaved(photoId, isSaved, accessToken) {
+  return request(`/service-photos/${encodeURIComponent(photoId)}/save`, {
+    method: isSaved ? 'DELETE' : 'POST',
+    accessToken,
+  })
+}
+
 export function fetchSignedInUser(accessToken) {
   return request('/auth/me', { accessToken })
 }
@@ -118,6 +215,30 @@ export function updateAdminMember(id, changes, accessToken) {
   })
 }
 
+export function createAdminMember(member, accessToken) {
+  return request('/admin/members', { method: 'POST', body: member, accessToken })
+}
+
+export function importAdminMembers(members, accessToken) {
+  return request('/admin/members/import', {
+    method: 'POST',
+    body: { members },
+    accessToken,
+  })
+}
+
+export function fetchMemberApplications(accessToken, { signal } = {}) {
+  return request('/admin/member-applications', { accessToken, signal })
+}
+
+export function reviewMemberApplication(id, review, accessToken) {
+  return request(`/admin/member-applications/${encodeURIComponent(id)}/review`, {
+    method: 'PATCH',
+    body: review,
+    accessToken,
+  })
+}
+
 export function fetchAdminDepartments(accessToken, { signal } = {}) {
   return request('/admin/departments', { accessToken, signal })
 }
@@ -163,6 +284,14 @@ export function fetchAdminContent(contentType, accessToken, { signal } = {}) {
 
 export function createAdminContent(content, accessToken) {
   return request('/admin/content', { method: 'POST', body: content, accessToken })
+}
+
+export function createSermonUploadUrl(file, mediaType, accessToken) {
+  return request('/admin/sermon-upload', {
+    method: 'POST',
+    body: { fileName: file.name, mimeType: file.type, mediaType, size: file.size },
+    accessToken,
+  })
 }
 
 export function updateAdminContentStatus(id, status, accessToken) {

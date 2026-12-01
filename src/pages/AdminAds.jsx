@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createAdminAd, fetchAdminAds, updateAdminAdStatus } from '../services/api.js'
+import useToastMessages from '../hooks/useToastMessages.js'
 import '../styles/admin-management.css'
 
 export default function AdminAds({ accessToken }) {
@@ -10,6 +11,11 @@ export default function AdminAds({ accessToken }) {
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [reloadToken, setReloadToken] = useState(0)
+  useToastMessages([
+    { key: 'load-error', message: loadError },
+    { key: 'action-error', message: actionError },
+    { key: 'action-notice', message: notice, type: 'success' },
+  ])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -86,9 +92,7 @@ export default function AdminAds({ accessToken }) {
         <button className="button button-primary" disabled={busy} type="submit">{busy ? 'Publishing…' : 'Publish advert'}</button>
       </form>
 
-      {actionError && <p className="admin-message admin-message-error" role="alert">{actionError}</p>}
-      {notice && <p className="admin-message admin-message-success" role="status">{notice}</p>}
-      {loadError && <p className="admin-message admin-message-error" role="alert">{loadError}</p>}
+      {loadError && <button className="text-link" onClick={() => setReloadToken((value) => value + 1)} type="button">Retry loading adverts</button>}
       {loading ? <p className="dashboard-loading" role="status">Loading adverts…</p> : null}
 
       <section className="admin-form-card">

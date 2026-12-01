@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchPublishedContent } from '../services/api.js'
+import useToastMessages from '../hooks/useToastMessages.js'
 import '../styles/admin-management.css'
 
 function formatDate(value) {
@@ -12,6 +13,7 @@ export default function PublishedContentPage({ contentType, title }) {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [reloadToken, setReloadToken] = useState(0)
+  useToastMessages([{ key: 'load-error', message: error }])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -33,7 +35,7 @@ export default function PublishedContentPage({ contentType, title }) {
       <header className="admin-feature-header">
         <div><span className="eyebrow">DAYSTAR CONNECT</span><h1>{title}</h1><p>Resources and updates from RCCG Daystar Parish.</p></div>
       </header>
-      {error && <div className="admin-message admin-message-error" role="alert">{error} <button className="text-link" onClick={() => setReloadToken((value) => value + 1)}>Try again</button></div>}
+      {error && <button className="text-link" onClick={() => setReloadToken((value) => value + 1)} type="button">Retry loading {title.toLowerCase()}</button>}
       {loading && <p className="dashboard-loading" role="status">Loading {title.toLowerCase()}…</p>}
       {!loading && !error && posts.length === 0 && <div className="admin-empty-state"><h2>Nothing published yet</h2><p>New {title.toLowerCase()} will appear here when the parish shares them.</p></div>}
       <div className="published-content-list">
@@ -43,6 +45,35 @@ export default function PublishedContentPage({ contentType, title }) {
             <h2>{post.title}</h2>
             {post.scripture_reference && <strong className="published-scripture">{post.scripture_reference}</strong>}
             <p>{post.body}</p>
+            {post.media_type && post.media_source === 'supabase' && (
+              <div className="published-sermon-media">
+                {post.media_type === 'audio' ? (
+                  <audio controls preload="metadata" src={post.media_url}>
+                    Your browser does not support audio playback.
+                  </audio>
+                ) : (
+                  <video controls preload="metadata" playsInline src={post.media_url}>
+                    Your browser does not support video playback.
+                  </video>
+                )}
+              </div>
+            )}
+            {post.media_type && post.media_source === 'google_drive' && post.media_embed_url && (
+              <div className="published-sermon-embed">
+                <iframe
+                  src={post.media_embed_url}
+                  title={`${post.title} ${post.media_type} player`}
+                  allow="autoplay"
+                  allowFullScreen
+                  loading="lazy"
+                />
+              </div>
+            )}
+            {post.media_download_url && (
+              <a className="button button-outline published-media-download" href={post.media_download_url}>
+                Download {post.media_type || 'sermon'}
+              </a>
+            )}
           </article>
         ))}
       </div>

@@ -12,6 +12,7 @@
   color: #2c3b4e; background: #fff; font: 400 12px 'Segoe UI',Arial,sans-serif;
 }
 .admin-field textarea { min-height: 90px; resize: vertical; line-height: 1.55; }
+.admin-field-help { color: #8792a0; font-size: 9px; font-weight: 400; line-height: 1.5; }
 .admin-field input:focus,.admin-field select:focus,.admin-field textarea:focus,.admin-filter-field select:focus { outline: 2px solid #a9d2b2; border-color: #75b887; }
 .admin-field-wide { grid-column: 1 / -1; }
 .admin-search-form { display: flex; align-items: flex-end; gap: 9px; margin: 0 0 15px; padding: 14px; border: 1px solid var(--border); border-radius: 9px; background: #fff; }
@@ -27,12 +28,50 @@
 .admin-member-card { padding: 14px; border: 1px solid var(--border); border-radius: 9px; background: #fff; }
 .admin-member-details { display: flex; align-items: center; gap: 11px; margin-bottom: 13px; }
 .admin-member-avatar { display: grid; flex: 0 0 38px; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #287447; background: #eef7f0; font-size: 14px; font-weight: 700; }
+.admin-member-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .admin-member-details h2 { margin: 0 0 4px; color: #2b3a4e; font-size: 13px; }
 .admin-member-details p { margin: 0 0 5px; color: #8792a0; font-size: 10px; }
 .admin-member-details p span { padding: 0 3px; }
 .admin-member-edit { display: grid; grid-template-columns: minmax(160px,1.4fr) minmax(120px,.8fr) minmax(120px,.8fr) auto; align-items: end; gap: 10px; padding-top: 12px; border-top: 1px solid #edf0f2; }
 .admin-member-edit .button { min-height: 37px; white-space: nowrap; }
 .admin-protected-note { margin: 0; color: #7d8999; font-size: 10px; }
+.admin-member-create-form { align-items: end; margin: 13px 0 0; }
+.admin-member-create-form > .button { min-height: 37px; }
+.admin-application-link-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 16px; padding: 17px 18px; border: 1px solid #dfeae1; border-radius: 10px; background: linear-gradient(110deg,#f6fbf6,#fff); }
+.admin-application-link-card h2 { margin: 0 0 5px; color: #2b3a4e; font-size: 13px; }
+.admin-application-link-card p { margin: 0 0 7px; color: #788496; font-size: 10px; line-height: 1.5; }
+.admin-application-link-card a { color: #197746; font-size: 10px; overflow-wrap: anywhere; }
+.admin-application-link-card .button { flex: 0 0 auto; }
+.admin-csv-import-form { display: grid; grid-template-columns: minmax(200px,1fr) auto; align-items: end; gap: 12px; margin-top: 13px; }
+.admin-csv-import-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-import-results { margin-top: 15px; padding-top: 13px; border-top: 1px solid #edf0f2; }
+.admin-import-results > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.admin-import-results h3 { margin: 0; color: #34445a; font-size: 12px; }
+.admin-import-results > header > span { color: #8792a0; font-size: 9px; }
+.admin-import-credentials { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; padding: 10px; border: 1px solid #dcecdf; border-radius: 7px; background: #f5faf5; }
+.admin-import-credentials p { margin: 0; color: #607068; font-size: 9px; line-height: 1.5; }
+.admin-import-results > ul { display: grid; max-height: 220px; gap: 5px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.admin-import-results > ul li { display: flex; flex-direction: column; gap: 3px; padding: 8px 9px; border-radius: 6px; background: #f7f9f8; }
+.admin-import-results > ul li strong { color: #34445a; font-size: 9px; }
+.admin-import-results > ul li span { color: #788496; font-size: 9px; line-height: 1.4; }
+.admin-import-results > ul li.is-created { border-left: 2px solid #32834d; }
+.admin-import-results > ul li.is-failed { border-left: 2px solid #b94b50; }
+.admin-credentials-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; padding: 14px; border: 1px solid #b9d9c0; border-radius: 9px; background: #f3faf4; }
+.admin-credentials-card h2 { margin: 0 0 6px; color: #28643a; font-size: 13px; }
+.admin-credentials-card p { margin: 3px 0; color: #506253; font-size: 10px; }
+.admin-credentials-card code { color: #233b28; font-size: 11px; user-select: all; }
+.admin-credentials-card small { display: block; margin-top: 6px; color: #28643a; font-size: 9px; }
+.admin-application-list { display: grid; gap: 9px; }
+.admin-application-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; padding: 13px; border: 1px solid #edf0f2; border-radius: 8px; }
+.admin-application-card h3 { margin: 0 0 5px; color: #2b3a4e; font-size: 13px; }
+.admin-application-card p { margin: 4px 0; color: #788496; font-size: 10px; }
+.admin-application-card p span { padding: 0 3px; }
+.admin-application-card .admin-application-message { color: #526174; line-height: 1.5; white-space: pre-wrap; }
+.admin-application-card time { color: #9aa4b2; font-size: 9px; }
+.admin-application-actions { display: flex; flex: 0 0 auto; align-items: end; gap: 8px; }
+.admin-application-actions .admin-field { width: 120px; }
+.admin-application-actions .button { min-height: 35px; white-space: nowrap; }
+.admin-post-media { color: #34734a !important; font-size: 9px !important; font-weight: 600; }
 .admin-status-pill { display: inline-flex; align-items: center; width: max-content; padding: 4px 8px; border-radius: 16px; color: #69778a; background: #f0f2f4; font-size: 9px; font-weight: 700; text-transform: capitalize; }
 .admin-status-active,.admin-status-published { color: #28643a; background: #edf7ee; }
 .admin-status-suspended,.admin-status-archived { color: #94464b; background: #fbefef; }
@@ -78,6 +117,12 @@
 .published-content-card > p { margin: 12px 0 16px; color: #526174; font-size: 13px; line-height: 1.8; white-space: pre-wrap; }
 .published-scripture { color: #34734a; font-size: 11px; }
 .published-content-card .button { text-decoration: none; }
+.published-sermon-media { margin: 12px 0; }
+.published-sermon-media audio { display: block; width: min(100%,560px); }
+.published-sermon-media video { display: block; width: min(100%,720px); max-height: 420px; border-radius: 8px; background: #14251a; }
+.published-sermon-embed { position: relative; overflow: hidden; width: min(100%,720px); aspect-ratio: 16 / 9; margin: 12px 0; border-radius: 8px; background: #14251a; }
+.published-sermon-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.published-media-download { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; margin-top: 5px; padding: 0 12px; font-size: 10px; }
 .published-content-page .admin-empty-state { margin-top: 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
 @media (max-width: 760px) {
@@ -85,6 +130,9 @@
   .admin-member-edit .button { grid-column: 1 / -1; }
   .admin-assignment-form { grid-template-columns: 1fr 1fr; }
   .admin-assignment-form .button { grid-column: 1 / -1; }
+  .admin-application-card { flex-direction: column; }
+  .admin-application-actions { width: 100%; flex-wrap: wrap; }
+  .admin-application-actions .admin-field { flex: 1 1 100%; width: auto; }
 }
 @media (max-width: 560px) {
   .admin-feature-header { flex-direction: column; gap: 10px; }
@@ -99,6 +147,17 @@
   .admin-post-card { flex-direction: column; }
   .admin-post-actions { width: 100%; flex-wrap: wrap; }
   .admin-post-actions .button { flex: 1; }
+  .admin-credentials-card { align-items: flex-start; flex-direction: column; }
+  .admin-credentials-card .button { width: 100%; }
+  .admin-application-link-card { align-items: flex-start; flex-direction: column; }
+  .admin-application-link-card .button { width: 100%; }
+  .admin-csv-import-form { grid-template-columns: 1fr; }
+  .admin-csv-import-actions { flex-direction: column; }
+  .admin-csv-import-actions .button { width: 100%; }
+  .admin-import-credentials { align-items: stretch; flex-direction: column; }
+  .admin-import-credentials .button { width: 100%; }
+  .admin-application-actions { align-items: stretch; flex-direction: column; }
+  .admin-application-actions .button { width: 100%; }
   .admin-department-heading { flex-direction: column; }
   .admin-filter-field { width: 100%; }
   .admin-form-card > .button { width: 100%; }

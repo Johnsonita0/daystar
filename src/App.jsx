@@ -2,14 +2,26 @@ import { useEffect, useState } from 'react'
 import AppShell, { getNavigationForRole } from './layouts/AppShell.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 import BusinessBoard from './pages/BusinessBoard.jsx'
+import ChangePasswordPage from './pages/ChangePasswordPage.jsx'
 import LiveStreamPage from './pages/LiveStreamPage.jsx'
+import MemberApplicationPage from './pages/MemberApplicationPage.jsx'
+import MemberProfilePage from './pages/MemberProfilePage.jsx'
 import PublishedContentPage from './pages/PublishedContentPage.jsx'
+import ServicePhotoGallery from './pages/ServicePhotoGallery.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MorePage from './pages/MorePage.jsx'
 import SplashPage from './pages/SplashPage.jsx'
 import WorkerDashboard from './pages/WorkerDashboard.jsx'
-import { fetchSignedInUser, refreshSession, signIn, signOut } from './services/api.js'
+import { notifyToast, ToastProvider, useNotifications } from './components/Toast.jsx'
+import useToastMessages from './hooks/useToastMessages.js'
+import {
+  changeFirstPassword,
+  fetchSignedInUser,
+  refreshSession,
+  signIn,
+  signOut,
+} from './services/api.js'
 import { clearSession, loadSession, saveSession } from './services/session.js'
 
 const MINIMUM_SPLASH_DURATION_MS = 6500
@@ -32,6 +44,7 @@ const pageTitles = {
   'Daily Devotional': 'Daily Devotional',
   'Live Stream': 'Live Stream',
   'My Profile': 'My Profile',
+  'Photo Gallery': 'Photo Gallery',
 }
 
 function ComingSoon({ page, onBack }) {
@@ -46,11 +59,25 @@ function ComingSoon({ page, onBack }) {
 }
 
 export default function App() {
+  return (
+    <ToastProvider>
+      <AppContent />
+    </ToastProvider>
+  )
+}
+
+function AppContent() {
   const [session, setSession] = useState(null)
   const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [showLogin, setShowLogin] = useState(false)
   const [authNotice, setAuthNotice] = useState('')
   const [activePage, setActivePage] = useState('Home')
+  const { setCurrentDestination } = useNotifications()
+  useToastMessages([{ key: 'auth-notice', message: authNotice }])
+
+  useEffect(() => {
+    setCurrentDestination(activePage)
+  }, [activePage, setCurrentDestination])
 
   useEffect(() => {
     let active = true
@@ -100,6 +127,7 @@ export default function App() {
 
   useEffect(() => {
     if (session?.user?.role) {
+      if (session.user.mustChangePassword) return
       setActivePage(getNavigationForRole(session.user.role).homePage)
       const basePath = session.user.role === 'admin'
         ? '/admin'
@@ -117,6 +145,26 @@ export default function App() {
     const newSession = await signIn(credentials)
     saveSession(newSession)
     setSession(newSession)
+  }
+
+  async function handlePasswordChange(newPassword) {
+    const updatedUser = await changeFirstPassword(newPassword, session.accessToken)
+    const updatedSession = {
+      ...session,
+      user: { ...session.user, ...updatedUser },
+    }
+    saveSession(updatedSession)
+    setSession(updatedSession)
+    notifyToast('Your password has been updated.', 'success')
+  }
+
+  function handleProfileUpdate(avatarUrl) {
+    const updatedSession = {
+      ...session,
+      user: { ...session.user, avatarUrl },
+    }
+    saveSession(updatedSession)
+    setSession(updatedSession)
   }
 
   async function handleSignOut() {
@@ -141,19 +189,22 @@ export default function App() {
   }
 
   if (!session) {
+    if (window.location.pathname === '/register') return <MemberApplicationPage />
     if (showLogin && !isCheckingSession) {
-      return <LoginPage onSignIn={handleSignIn} notice={authNotice} onBack={() => setShowLogin(false)} />
+      return <LoginPage onSignIn={handleSignIn} onBack={() => setShowLogin(false)} />
     }
     return (
       <SplashPage
         isLoading={isCheckingSession}
-        notice={authNotice}
         onGetStarted={() => setShowLogin(true)}
       />
     )
   }
 
   const { user, accessToken } = session
+  if (user.mustChangePassword) {
+    return <ChangePasswordPage onChangePassword={handlePasswordChange} onSignOut={handleSignOut} />
+  }
   const navigation = getNavigationForRole(user.role)
   const onNavigate = (page) => setActivePage(page)
   const contentTypeByPage = {
@@ -173,6 +224,10 @@ export default function App() {
         onSignOut={handleSignOut}
       />
     )
+  } else if (activePage === 'My Profile') {
+    page = <MemberProfilePage user={user} accessToken={accessToken} onProfileUpdated={handleProfileUpdate} />
+  } else if (activePage === 'Photo Gallery') {
+    page = <ServicePhotoGallery accessToken={accessToken} />
   } else if (user.role === 'admin') {
     if (['Overview', 'Business Ads', 'Members', 'Departments', 'Content', 'Announcements', 'Live Stream'].includes(activePage)) {
       page = (
@@ -197,7 +252,7 @@ export default function App() {
       ? <WorkerDashboard user={user} onNavigate={onNavigate} />
       : <ComingSoon page={activePage} onBack={() => onNavigate('Workspace')} />
   } else if (activePage === 'Home') {
-    page = <HomePage user={user} onNavigate={onNavigate} />
+    page = <HomePage user={user} accessToken={accessToken} onNavigate={onNavigate} />
   } else if (activePage === 'Business Board') {
     page = <BusinessBoard accessToken={accessToken} />
   } else {

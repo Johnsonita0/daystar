@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import SearchableSelect from '../components/SearchableSelect.jsx'
+import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchAdminLiveStream, updateAdminLiveStream } from '../services/api.js'
 import '../styles/admin-management.css'
 
@@ -11,6 +13,11 @@ export default function AdminLiveStream({ accessToken }) {
   const [actionError, setActionError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  useToastMessages([
+    { key: 'load-error', message: loadError },
+    { key: 'action-error', message: actionError },
+    { key: 'action-notice', message: notice, type: 'success' },
+  ])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -62,9 +69,7 @@ export default function AdminLiveStream({ accessToken }) {
         <span className={`admin-status-pill ${stream.isLive ? 'admin-status-active' : 'admin-status-draft'}`}>{stream.isLive ? 'Live' : 'Offline'}</span>
       </header>
 
-      {loadError && <p className="admin-message admin-message-error" role="alert">{loadError}</p>}
-      {actionError && <p className="admin-message admin-message-error" role="alert">{actionError}</p>}
-      {notice && <p className="admin-message admin-message-success" role="status">{notice}</p>}
+      {loadError && <button className="text-link" onClick={() => window.location.reload()} type="button">Retry loading stream settings</button>}
       {loading ? <p className="dashboard-loading" role="status">Loading stream settings…</p> : (
         <form className="admin-form-card" onSubmit={saveStream}>
           <h2>Service stream settings</h2>
@@ -72,11 +77,17 @@ export default function AdminLiveStream({ accessToken }) {
             <label className="admin-field"><span>Service title</span><input name="title" required minLength={2} maxLength={100} defaultValue={stream.title} /></label>
             <label className="admin-field">
               <span>Streaming platform</span>
-              <select name="platform" defaultValue={stream.platform}>
-                <option value="youtube">YouTube</option>
-                <option value="facebook">Facebook</option>
-                <option value="instagram">Instagram</option>
-              </select>
+              <SearchableSelect
+                ariaLabel="Streaming platform"
+                name="platform"
+                value={stream.platform}
+                onChange={(platform) => setStream((current) => ({ ...current, platform }))}
+                options={[
+                  { value: 'youtube', label: 'YouTube' },
+                  { value: 'facebook', label: 'Facebook' },
+                  { value: 'instagram', label: 'Instagram' },
+                ]}
+              />
             </label>
             <label className="admin-field admin-field-wide"><span>Live stream URL</span><input name="streamUrl" type="url" placeholder="https://…" defaultValue={stream.streamUrl || ''} /></label>
             <label className="admin-checkbox-field">

@@ -24,5 +24,25 @@ npm run preview
 The PWA manifest and service-worker source are kept in `src/pwa/`; the Vite
 plugin serves and emits them at the root URLs required by browsers.
 
+`/register` is an application-only route. The parish administrator reviews
+applications and creates accounts; applicants do not receive access until an
+administrator activates their account.
+
+Member and worker select controls use the app's searchable selector rather
+than the browser's native select menu. Members can manage their profile photo
+and private photo gallery from **My Profile**, browse parish service photos,
+save favorites, and view saved photos in the dashboard carousel.
+
+All photo, sermon-media, and CSV file uploads use drag-and-drop controls with
+file previews before submission.
+
+The admin **Members** area can copy the application link and import up to 50
+members from a CSV template. Successful imports provide temporary passwords
+in a downloadable CSV; share these credentials privately.
+
+Application success and error messages use dismissible toasts. The notification
+bell keeps recent notices in a modal; selecting a notice opens the related
+workspace page. Browser online/offline changes are also announced.
+
 The supplied logo artwork is kept under `public/logo/` and used without
 cropping or modification.

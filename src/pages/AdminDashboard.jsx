@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchAdminDashboard, reviewBusinessAd } from '../services/api.js'
 import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
 import AdminAds from './AdminAds.jsx'
@@ -34,6 +35,11 @@ function AdminOverview({ user, accessToken, onNavigate, section }) {
   const [notice, setNotice] = useState('')
   const [busyId, setBusyId] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
+  useToastMessages([
+    { key: 'load-error', message: loadError },
+    { key: 'action-error', message: actionError },
+    { key: 'action-notice', message: notice, type: 'success' },
+  ])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -63,10 +69,9 @@ function AdminOverview({ user, accessToken, onNavigate, section }) {
 
   if (loadError) {
     return (
-      <section className="admin-load-error" role="alert">
+      <section className="admin-load-error">
         <span className="eyebrow">ADMIN WORKSPACE</span>
         <h1>Admin overview is unavailable</h1>
-        <p>{loadError}</p>
         <button className="button button-primary" onClick={() => setReloadToken((token) => token + 1)}>Try again</button>
       </section>
     )
@@ -112,9 +117,6 @@ function AdminOverview({ user, accessToken, onNavigate, section }) {
             </div>
             <span className="admin-queue-count">{dashboard.metrics.pendingAds} pending</span>
           </header>
-
-          {actionError && <p className="admin-action-error" role="alert">{actionError}</p>}
-          {notice && <p className="admin-action-notice" role="status">{notice}</p>}
 
           {dashboard.pendingAds.length ? (
             <div className="admin-advert-list">

@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react'
-import { createAdminContent, fetchAdminContent, updateAdminContentStatus } from '../services/api.js'
+import FileDropzone from '../components/FileDropzone.jsx'
+import SearchableSelect from '../components/SearchableSelect.jsx'
+import useToastMessages from '../hooks/useToastMessages.js'
+import {
+  createAdminContent,
+  createSermonUploadUrl,
+  fetchAdminContent,
+  updateAdminContentStatus,
+} from '../services/api.js'
 import '../styles/admin-management.css'
 
 const types = [
@@ -19,6 +27,9 @@ function formatDate(value) {
 export default function AdminContent({ accessToken, section }) {
   const [filter, setFilter] = useState(section === 'Announcements' ? 'announcement' : '')
   const [formType, setFormType] = useState(section === 'Announcements' ? 'announcement' : 'sermon')
+  const [mediaType, setMediaType] = useState('audio')
+  const [mediaSource, setMediaSource] = useState('supabase')
+  const [mediaFile, setMediaFile] = useState(null)
   const [content, setContent] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -26,6 +37,11 @@ export default function AdminContent({ accessToken, section }) {
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [reloadToken, setReloadToken] = useState(0)
+  useToastMessages([
+    { key: 'load-error', message: loadError },
+    { key: 'action-error', message: actionError },
+    { key: 'action-notice', message: notice, type: 'success' },
+  ])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -50,15 +66,58 @@ export default function AdminContent({ accessToken, section }) {
     setActionError('')
     setNotice('')
     try {
-      await createAdminContent({
+      const content = {
         contentType: section === 'Announcements' ? 'announcement' : formType,
         title: form.get('title'),
         body: form.get('body'),
         scriptureReference: form.get('scriptureReference'),
         status: form.get('status'),
+      }
+      if (content.contentType === 'sermon') {
+        const file = mediaFile
+        if (mediaSource === 'supabase' && file instanceof File && file.size > 0) {
+          if (file.size > 50 * 1024 * 1024) throw new Error('Sermon files must be 50 MB or smaller.')
+          const upload = await createSermonUploadUrl(file, mediaType, accessToken)
+          let uploadResponse
+          try {
+            uploadResponse = await fetch(upload.uploadUrl, {
+              method: 'PUT',
+              headers: {
+                apikey: upload.publicApiKey,
+                Authorization: `Bearer ${upload.publicApiKey}`,
+                'Content-Type': upload.mediaMimeType,
+                'x-upsert': 'false',
+              },
+              body: file,
+            })
+          } catch {
+            throw new Error('The sermon file could not be uploaded. Check your connection and try again.')
+          }
+          if (!uploadResponse.ok) {
+            throw new Error(`The sermon file upload failed (HTTP ${uploadResponse.status}).`)
+          }
+          Object.assign(content, {
+            mediaSource: 'supabase',
+            mediaType: upload.mediaType,
+            mediaMimeType: upload.mediaMimeType,
+            mediaPath: upload.mediaPath,
+          })
+        } else if (mediaSource === 'google_drive' && String(form.get('mediaUrl') || '').trim()) {
+          Object.assign(content, {
+            mediaSource: 'google_drive',
+            mediaType,
+            mediaUrl: form.get('mediaUrl'),
+          })
+        }
+      }
+      await createAdminContent({
+        ...content,
       }, accessToken)
       formElement.reset()
       if (section !== 'Announcements') setFormType(filter || 'sermon')
+      setMediaSource('supabase')
+      setMediaType('audio')
+      setMediaFile(null)
       setNotice(form.get('status') === 'published' ? 'Content published in the parish app.' : 'Draft saved.')
       setReloadToken((value) => value + 1)
     } catch (error) {
@@ -101,9 +160,12 @@ export default function AdminContent({ accessToken, section }) {
           {section !== 'Announcements' && (
             <label className="admin-field">
               <span>Content type</span>
-              <select name="contentType" value={formType} onChange={(event) => setFormType(event.target.value)}>
-                {types.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-              </select>
+              <SearchableSelect
+                ariaLabel="Content type"
+                value={formType}
+                onChange={setFormType}
+                options={types.map((item) => ({ value: item.value, label: item.label }))}
+              />
             </label>
           )}
           <label className="admin-field">
@@ -114,20 +176,79 @@ export default function AdminContent({ accessToken, section }) {
             <span>Scripture reference (optional)</span>
             <input name="scriptureReference" maxLength={120} placeholder="e.g. John 3:16" />
           </label>
+          {formType === 'sermon' && section !== 'Announcements' && (
+            <>
+              <label className="admin-field">
+                <span>Media type (optional)</span>
+                <SearchableSelect
+                  ariaLabel="Sermon media type"
+                  value={mediaType}
+                  onChange={(value) => {
+                    setMediaType(value)
+                    setMediaFile(null)
+                  }}
+                  options={[
+                    { value: 'audio', label: 'Audio' },
+                    { value: 'video', label: 'Video' },
+                  ]}
+                />
+              </label>
+              <label className="admin-field">
+                <span>Media source</span>
+                <SearchableSelect
+                  ariaLabel="Sermon media source"
+                  value={mediaSource}
+                  onChange={(value) => {
+                    setMediaSource(value)
+                    setMediaFile(null)
+                  }}
+                  options={[
+                    { value: 'supabase', label: 'Upload to Daystar (up to 50 MB)' },
+                    { value: 'google_drive', label: 'Google Drive link' },
+                  ]}
+                />
+              </label>
+              {mediaSource === 'supabase' ? (
+                <label className="admin-field admin-field-wide">
+                  <span>{mediaType === 'audio' ? 'Audio file' : 'Video file'} (optional)</span>
+                  <FileDropzone
+                    file={mediaFile}
+                    onChange={setMediaFile}
+                    accept={mediaType === 'audio'
+                      ? 'audio/aac,audio/mp4,audio/mpeg,audio/ogg,audio/wav,audio/webm'
+                      : 'video/mp4,video/ogg,video/quicktime,video/webm'}
+                    label={mediaType === 'audio' ? 'sermon audio' : 'sermon video'}
+                    invalidMessage={`Choose a supported ${mediaType} file.`}
+                    disabled={busy}
+                  />
+                  <small className="admin-field-help">Files are publicly playable and downloadable after publishing. Maximum size: 50 MB. For larger files, use a publicly shared Google Drive link.</small>
+                </label>
+              ) : (
+                <label className="admin-field admin-field-wide">
+                  <span>Google Drive sharing link (optional)</span>
+                  <input name="mediaUrl" type="url" placeholder="https://drive.google.com/file/d/…" />
+                  <small className="admin-field-help">Set sharing access to “Anyone with the link” so members can play and download the file.</small>
+                </label>
+              )}
+            </>
+          )}
           <label className="admin-field admin-field-wide">
             <span>Message or lesson</span>
             <textarea name="body" required minLength={2} maxLength={12000} rows={7} />
           </label>
           <label className="admin-field">
             <span>Publication</span>
-            <select name="status" defaultValue="published">
-              <option value="published">Publish now</option>
-              <option value="draft">Save draft</option>
-            </select>
+            <SearchableSelect
+              ariaLabel="Publication status"
+              name="status"
+              defaultValue="published"
+              options={[
+                { value: 'published', label: 'Publish now' },
+                { value: 'draft', label: 'Save draft' },
+              ]}
+            />
           </label>
         </div>
-        {actionError && <p className="admin-message admin-message-error" role="alert">{actionError}</p>}
-        {notice && <p className="admin-message admin-message-success" role="status">{notice}</p>}
         <button className="button button-primary" disabled={busy} type="submit">{busy ? 'Saving…' : 'Save content'}</button>
       </form>
 
@@ -137,14 +258,19 @@ export default function AdminContent({ accessToken, section }) {
           {section !== 'Announcements' && (
             <label className="admin-filter-field">
               <span className="sr-only">Filter content</span>
-              <select value={filter} onChange={(event) => setFilter(event.target.value)}>
-                <option value="">All content</option>
-                {types.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-              </select>
+              <SearchableSelect
+                ariaLabel="Filter content"
+                value={filter}
+                onChange={setFilter}
+                options={[
+                  { value: '', label: 'All content' },
+                  ...types.map((item) => ({ value: item.value, label: item.label })),
+                ]}
+              />
             </label>
           )}
         </header>
-        {loadError && <p className="admin-message admin-message-error" role="alert">{loadError}</p>}
+        {loadError && <button className="text-link" onClick={() => setReloadToken((value) => value + 1)} type="button">Retry loading content</button>}
         {loading ? <p className="dashboard-loading" role="status">Loading parish content…</p> : null}
         <div className="admin-post-list">
           {content.map((post) => (
@@ -154,6 +280,7 @@ export default function AdminContent({ accessToken, section }) {
                 <span className={`admin-status-pill admin-status-${post.status}`}>{post.status}</span>
                 <h3>{post.title}</h3>
                 {post.scripture_reference && <small>{post.scripture_reference}</small>}
+                {post.media_url && <p className="admin-post-media">Sermon {post.media_type} · {post.media_source === 'google_drive' ? 'Google Drive' : 'Daystar storage'}</p>}
                 <p className="admin-post-body">{post.body}</p>
                 <time>{formatDate(post.published_at || post.created_at)}</time>
               </div>

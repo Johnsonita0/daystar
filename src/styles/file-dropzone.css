@@ -1,0 +1,31 @@
+.file-dropzone {
+  display: flex;
+  min-height: 104px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px dashed #b9cbbd;
+  border-radius: 8px;
+  color: #526357;
+  background: #fbfdfb;
+  transition: border-color .16s ease,background .16s ease;
+}
+.file-dropzone:hover,.file-dropzone.is-dragging { border-color: #26804d; background: #f0f8f2; }
+.file-dropzone[aria-disabled="true"] { cursor: not-allowed; opacity: .65; }
+.file-dropzone-main { display: flex; width: 100%; flex: 1; flex-direction: column; align-items: center; }
+.file-dropzone-picker { position: relative; display: grid; width: 100%; min-height: 104px; flex: 1; place-items: center; cursor: pointer; }
+.file-dropzone-picker[aria-disabled="true"] { cursor: not-allowed; }
+.file-dropzone-picker:focus-visible { outline: 2px solid #75b887; outline-offset: -3px; }
+.file-dropzone .file-dropzone-input { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; padding: 0; border: 0; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+.file-dropzone-empty { display: grid; justify-items: center; gap: 5px; padding: 12px; text-align: center; }
+.file-dropzone-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; color: #287447; background: #e8f4eb; font-size: 8px; font-weight: 700; line-height: 1; }
+.file-dropzone-empty .file-dropzone-icon { font-size: 19px; }
+.file-dropzone-empty strong { color: #364b3c; font-size: 11px; }
+.file-dropzone-empty small,.file-dropzone-preview small { color: #879287; font-size: 9px; }
+.file-dropzone-preview { display: flex; width: 100%; align-items: center; gap: 11px; padding: 8px; }
+.file-dropzone-preview img { display: block; width: 62px; height: 62px; flex: 0 0 62px; border-radius: 6px; object-fit: cover; background: #edf2ed; }
+.file-dropzone-preview > span:last-child { display: grid; min-width: 0; flex: 1; gap: 5px; }
+.file-dropzone-preview strong { overflow: hidden; color: #364b3c; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.file-dropzone-media-preview { display: block; width: min(100% - 16px,520px); max-height: 190px; margin: 0 auto 9px; border-radius: 6px; }
+audio.file-dropzone-media-preview { height: 36px; }
+.file-dropzone-remove { align-self: flex-end; flex: 0 0 auto; margin: 0 7px 7px; padding: 6px 9px; border: 1px solid #dfe8e1; border-radius: 6px; color: #687669; background: #fff; cursor: pointer; font-size: 9px; }
+.file-dropzone-remove:hover { color: #a63d42; border-color: #efcccc; }

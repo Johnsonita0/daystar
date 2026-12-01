@@ -1,6 +1,31 @@
 import { useEffect, useState } from 'react'
-import { fetchAdminMembers, updateAdminMember } from '../services/api.js'
+import SearchableSelect from '../components/SearchableSelect.jsx'
+import FileDropzone from '../components/FileDropzone.jsx'
+import useToastMessages from '../hooks/useToastMessages.js'
+import {
+  createAdminMember,
+  fetchAdminMembers,
+  fetchMemberApplications,
+  importAdminMembers,
+  reviewMemberApplication,
+  updateAdminMember,
+} from '../services/api.js'
+import { MAX_MEMBER_IMPORT_BYTES, parseMemberCsv } from '../utils/memberCsv.js'
 import '../styles/admin-management.css'
+
+function downloadCsv(filename, rows) {
+  const contents = rows
+    .map((row) => row.map((value) => `"${String(value ?? '').replace(/"/g, '""')}"`).join(','))
+    .join('\r\n')
+  const url = URL.createObjectURL(new Blob([contents], { type: 'text/csv;charset=utf-8' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
 
 export default function AdminMembers({ accessToken, user }) {
   const [members, setMembers] = useState([])
@@ -11,6 +36,25 @@ export default function AdminMembers({ accessToken, user }) {
   const [notice, setNotice] = useState('')
   const [actionError, setActionError] = useState('')
   const [busyId, setBusyId] = useState('')
+  const [applications, setApplications] = useState([])
+  const [applicationError, setApplicationError] = useState('')
+  const [credentialNotice, setCredentialNotice] = useState('')
+  const [credentials, setCredentials] = useState(null)
+  const [createBusy, setCreateBusy] = useState(false)
+  const [importBusy, setImportBusy] = useState(false)
+  const [csvFile, setCsvFile] = useState(null)
+  const [importResults, setImportResults] = useState(null)
+  const [applicationLinkNotice, setApplicationLinkNotice] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
+  const applicationUrl = `${window.location.origin}/register`
+  useToastMessages([
+    { key: 'load-error', message: loadError },
+    { key: 'action-error', message: actionError },
+    { key: 'application-error', message: applicationError },
+    { key: 'action-notice', message: notice, type: 'success' },
+    { key: 'credential-notice', message: credentialNotice, type: 'info' },
+    { key: 'application-link-notice', message: applicationLinkNotice, type: 'info' },
+  ])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -25,7 +69,151 @@ export default function AdminMembers({ accessToken, user }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, query])
+  }, [accessToken, query, reloadToken])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setApplicationError('')
+    fetchMemberApplications(accessToken, { signal: controller.signal })
+      .then(setApplications)
+      .catch((error) => {
+        if (error.name !== 'AbortError') setApplicationError(error.message)
+      })
+    return () => controller.abort()
+  }, [accessToken, reloadToken])
+
+  async function addMember(event) {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    setCreateBusy(true)
+    setActionError('')
+    setNotice('')
+    setCredentials(null)
+    try {
+      const result = await createAdminMember({
+        displayName: form.get('displayName'),
+        email: form.get('email'),
+        phone: form.get('phone'),
+        role: form.get('role'),
+      }, accessToken)
+      setCredentials({
+        name: result.member.displayName,
+        identifier: result.member.email || result.member.phone,
+        password: result.temporaryPassword,
+      })
+      setNotice(`Account created for ${result.member.displayName}. Share the temporary sign-in details directly with them.`)
+      formElement.reset()
+      setReloadToken((value) => value + 1)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setCreateBusy(false)
+    }
+  }
+
+  async function reviewApplication(event, application, decision) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    setBusyId(application.id)
+    setActionError('')
+    setNotice('')
+    setCredentials(null)
+    try {
+      const result = await reviewMemberApplication(application.id, {
+        decision,
+        role: form.get('role') || 'member',
+      }, accessToken)
+      setApplications((current) => current.filter((item) => item.id !== application.id))
+      if (result.temporaryPassword) {
+        setCredentials({
+          name: result.account.displayName,
+          identifier: result.account.email || result.account.phone,
+          password: result.temporaryPassword,
+        })
+        setNotice(`Application approved and account created for ${result.account.displayName}. Share the temporary sign-in details directly with them.`)
+      } else {
+        setNotice('Membership application rejected.')
+      }
+      setReloadToken((value) => value + 1)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusyId('')
+    }
+  }
+
+  async function copyCredentials() {
+    if (!credentials) return
+    try {
+      await navigator.clipboard.writeText(
+        `Daystar Connect login: ${credentials.identifier}\nTemporary password: ${credentials.password}`,
+      )
+      setCredentialNotice('Temporary sign-in details copied. Share them privately with the member.')
+    } catch {
+      setCredentialNotice('Copy is unavailable in this browser. Select and copy the sign-in details below.')
+    }
+  }
+
+  async function copyApplicationLink() {
+    try {
+      await navigator.clipboard.writeText(applicationUrl)
+      setApplicationLinkNotice('Membership application link copied. Share it with prospective members.')
+    } catch {
+      setApplicationLinkNotice('Automatic copying is unavailable. Select the application link to copy it manually.')
+    }
+  }
+
+  async function importMembers(event) {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const file = csvFile
+    setImportBusy(true)
+    setActionError('')
+    setNotice('')
+    setImportResults(null)
+    setCredentials(null)
+    try {
+      if (!(file instanceof File) || file.size === 0) throw new Error('Choose a CSV file to import.')
+      if (!file.name.toLowerCase().endsWith('.csv')) throw new Error('Choose a file with the .csv extension.')
+      if (file.size > MAX_MEMBER_IMPORT_BYTES) throw new Error('CSV files must be 64 KB or smaller.')
+      const membersToImport = parseMemberCsv(await file.text())
+      const result = await importAdminMembers(membersToImport, accessToken)
+      setImportResults(result)
+      if (result.createdCount > 0) {
+        setNotice(`Created ${result.createdCount} member account${result.createdCount === 1 ? '' : 's'}. Download and share each temporary sign-in securely.`)
+      }
+      if (result.failedCount > 0) {
+        setActionError(`${result.failedCount} CSV row${result.failedCount === 1 ? '' : 's'} failed or were not attempted. Review the import report below.`)
+      }
+      if (result.createdCount === 0 && result.failedCount === 0) {
+        setNotice('The CSV import completed with no member rows.')
+      }
+      formElement.reset()
+      setCsvFile(null)
+      setReloadToken((value) => value + 1)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setImportBusy(false)
+    }
+  }
+
+  function downloadImportCredentials() {
+    if (!importResults) return
+    const createdMembers = importResults.results.filter((row) => row.status === 'created')
+    if (!createdMembers.length) return
+    downloadCsv('daystar-member-sign-in-details.csv', [
+      ['displayName', 'email', 'phone', 'temporaryPassword'],
+      ...createdMembers.map(({ member, temporaryPassword }) => [
+        member.displayName,
+        member.email || '',
+        member.phone || '',
+        temporaryPassword,
+      ]),
+    ])
+    setCredentialNotice('Temporary sign-in CSV downloaded. Keep it private and share each account directly with its member.')
+  }
 
   async function saveMember(event, member) {
     event.preventDefault()
@@ -59,6 +247,165 @@ export default function AdminMembers({ accessToken, user }) {
         <span className="admin-feature-count">{members.length} shown</span>
       </header>
 
+      <section className="admin-form-card">
+        <h2>Create a member account</h2>
+        <p className="admin-muted">Only administrators can create accounts. New members receive a temporary password and must change it at first sign-in.</p>
+        <form className="admin-form-grid admin-member-create-form" onSubmit={addMember}>
+          <label className="admin-field">
+            <span>Full name</span>
+            <input name="displayName" required minLength={2} maxLength={80} />
+          </label>
+          <label className="admin-field">
+            <span>Email address</span>
+            <input name="email" type="email" maxLength={254} />
+          </label>
+          <label className="admin-field">
+            <span>Phone number (international)</span>
+            <input name="phone" type="tel" placeholder="+234…" maxLength={24} />
+          </label>
+          <label className="admin-field">
+            <span>Account role</span>
+            <SearchableSelect
+              ariaLabel="Account role"
+              name="role"
+              defaultValue="member"
+              options={[
+                { value: 'member', label: 'Member' },
+                { value: 'worker', label: 'Worker' },
+              ]}
+            />
+          </label>
+          <button className="button button-primary" disabled={createBusy} type="submit">
+            {createBusy ? 'Creating account…' : 'Create account'}
+          </button>
+        </form>
+      </section>
+
+      <section className="admin-application-link-card">
+        <div>
+          <h2>Share the membership application</h2>
+          <p>Send this link to people who want to join. Their details go to the admin review queue; no account is created until approved.</p>
+          <a href={applicationUrl} target="_blank" rel="noopener noreferrer">{applicationUrl}</a>
+        </div>
+        <button className="button button-outline" onClick={copyApplicationLink} type="button">Copy application link</button>
+      </section>
+
+      <section className="admin-form-card">
+        <h2>Import members from CSV</h2>
+        <p className="admin-muted">Use columns <code>displayName,email,phone,role</code>. Each row needs a full name and an email or international phone. Role is optional and defaults to member; import up to 50 accounts (64 KB) at a time.</p>
+        <form className="admin-csv-import-form" onSubmit={importMembers}>
+          <div className="admin-field">
+            <span>Member CSV file</span>
+            <FileDropzone
+              file={csvFile}
+              onChange={(file) => {
+                setCsvFile(file)
+                setImportResults(null)
+              }}
+              accept=".csv,text/csv"
+              label="member CSV file"
+              invalidMessage="Choose a .csv file."
+              disabled={importBusy}
+            />
+          </div>
+          <div className="admin-csv-import-actions">
+            <button className="button button-primary" disabled={importBusy} type="submit">
+              {importBusy ? 'Importing members…' : 'Import CSV'}
+            </button>
+            <button
+              className="button button-outline"
+              onClick={() => downloadCsv('daystar-member-import-template.csv', [['displayName', 'email', 'phone', 'role']])}
+              type="button"
+            >
+              Download CSV template
+            </button>
+          </div>
+        </form>
+        {importResults && (
+          <section className="admin-import-results" aria-label="Member CSV import report">
+            <header>
+              <h3>Import report</h3>
+              <span>{importResults.createdCount} created · {importResults.failedCount} failed or skipped</span>
+            </header>
+            {importResults.createdCount > 0 && (
+              <div className="admin-import-credentials">
+                <p>Temporary passwords are available only in the downloaded sign-in CSV. Share each one privately with its member.</p>
+                <button className="button button-outline" onClick={downloadImportCredentials} type="button">Download temporary sign-in details</button>
+              </div>
+            )}
+            <ul>
+              {importResults.results.map((row, index) => (
+                <li className={row.status === 'created' ? 'is-created' : 'is-failed'} key={`${row.rowNumber}-${row.status}-${index}`}>
+                  <strong>CSV row {row.rowNumber}{row.member ? ` · ${row.member.displayName}` : ''}</strong>
+                  <span>{row.status === 'created'
+                    ? `Account created for ${row.member.email || row.member.phone}.`
+                    : row.error}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </section>
+
+      {credentials && (
+        <section className="admin-credentials-card" aria-label="Temporary member sign-in details">
+          <div>
+            <h2>Share these details privately</h2>
+            <p>{credentials.name} · Login: <strong>{credentials.identifier}</strong></p>
+            <p>Temporary password: <code>{credentials.password}</code></p>
+          </div>
+          <button className="button button-outline" onClick={copyCredentials} type="button">Copy details</button>
+        </section>
+      )}
+
+      <section className="admin-form-card">
+        <header className="admin-department-heading">
+          <div><h2>Membership applications</h2><p>Approve an application to create an account, or reject it without issuing access.</p></div>
+          <span className="admin-feature-count">{applications.length} awaiting review</span>
+        </header>
+        {applicationError && <button className="text-link" onClick={() => setReloadToken((value) => value + 1)} type="button">Retry loading applications</button>}
+        {!applicationError && applications.length === 0 && (
+          <p className="admin-muted">There are no membership applications awaiting review.</p>
+        )}
+        <div className="admin-application-list">
+          {applications.map((application) => (
+            <article className="admin-application-card" key={application.id}>
+              <div>
+                <h3>{application.display_name}</h3>
+                <p>{application.email || 'No email'} <span>·</span> {application.phone || 'No phone'}</p>
+                {application.message && <p className="admin-application-message">{application.message}</p>}
+                <time>{new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(application.created_at))}</time>
+              </div>
+              <form className="admin-application-actions" onSubmit={(event) => reviewApplication(event, application, 'approve')}>
+                <label className="admin-field">
+                  <span>Account role</span>
+                  <SearchableSelect
+                    ariaLabel="Account role"
+                    name="role"
+                    defaultValue="member"
+                    options={[
+                      { value: 'member', label: 'Member' },
+                      { value: 'worker', label: 'Worker' },
+                    ]}
+                  />
+                </label>
+                <button className="button button-primary" disabled={busyId === application.id} type="submit">
+                  {busyId === application.id ? 'Processing…' : 'Approve & create account'}
+                </button>
+                <button
+                  className="admin-remove-button"
+                  disabled={busyId === application.id}
+                  onClick={(event) => reviewApplication(event, application, 'reject')}
+                  type="button"
+                >
+                  Reject
+                </button>
+              </form>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <form className="admin-search-form" onSubmit={(event) => {
         event.preventDefault()
         setQuery(search.trim())
@@ -75,10 +422,8 @@ export default function AdminMembers({ accessToken, user }) {
         <button className="button button-primary" type="submit">Search</button>
       </form>
 
-      {actionError && <p className="admin-message admin-message-error" role="alert">{actionError}</p>}
-      {notice && <p className="admin-message admin-message-success" role="status">{notice}</p>}
-      {loadError && <div className="admin-message admin-message-error" role="alert">
-        {loadError} <button className="text-link" onClick={() => setQuery((value) => `${value} `)}>Try again</button>
+      {loadError && <div className="admin-retry-row">
+        <button className="text-link" onClick={() => setReloadToken((value) => value + 1)}>Retry loading members</button>
       </div>}
       {loading ? <p className="dashboard-loading" role="status">Loading member directory…</p> : null}
       {!loading && !loadError && members.length === 0 && (
@@ -91,7 +436,11 @@ export default function AdminMembers({ accessToken, user }) {
           return (
             <article className="admin-member-card" key={member.id}>
               <div className="admin-member-details">
-                <span className="admin-member-avatar">{member.displayName?.[0]?.toUpperCase() || 'M'}</span>
+                <span className="admin-member-avatar">
+                  {member.avatarUrl
+                    ? <img src={member.avatarUrl} alt="" />
+                    : member.displayName?.[0]?.toUpperCase() || 'M'}
+                </span>
                 <div>
                   <h2>{member.displayName}</h2>
                   <p>{member.email || 'No email on file'} <span>·</span> {member.phone || 'No phone on file'}</p>
@@ -110,17 +459,27 @@ export default function AdminMembers({ accessToken, user }) {
                   </label>
                   <label className="admin-field">
                     <span>Account role</span>
-                    <select name="role" defaultValue={member.role}>
-                      <option value="member">Member</option>
-                      <option value="worker">Worker</option>
-                    </select>
+                    <SearchableSelect
+                      ariaLabel={`Role for ${member.displayName}`}
+                      name="role"
+                      defaultValue={member.role}
+                      options={[
+                        { value: 'member', label: 'Member' },
+                        { value: 'worker', label: 'Worker' },
+                      ]}
+                    />
                   </label>
                   <label className="admin-field">
                     <span>Status</span>
-                    <select name="status" defaultValue={member.status}>
-                      <option value="active">Active</option>
-                      <option value="suspended">Suspended</option>
-                    </select>
+                    <SearchableSelect
+                      ariaLabel={`Status for ${member.displayName}`}
+                      name="status"
+                      defaultValue={member.status}
+                      options={[
+                        { value: 'active', label: 'Active' },
+                        { value: 'suspended', label: 'Suspended' },
+                      ]}
+                    />
                   </label>
                   <button className="button button-primary" disabled={busyId === member.id} type="submit">
                     {busyId === member.id ? 'Saving…' : 'Save profile'}

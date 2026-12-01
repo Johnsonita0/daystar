@@ -16,6 +16,26 @@
   animation: toast-enter .18s ease-out;
 }
 
+.toast-viewport {
+  position: fixed;
+  z-index: 1000;
+  top: max(16px, env(safe-area-inset-top));
+  right: 20px;
+  display: flex;
+  width: min(420px, calc(100vw - 32px));
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast-viewport .toast {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 100%;
+  pointer-events: auto;
+}
+
 .toast--error { border-color: #efcccc; }
 .toast--success { border-color: #cce4d1; }
 .toast--info { border-color: #d3deeb; }
@@ -55,6 +75,8 @@
 
 @media (max-width: 760px) {
   .toast { right: 16px; left: 16px; width: auto; }
+  .toast-viewport { right: 16px; left: 16px; width: auto; }
+  .toast-viewport .toast { right: auto; left: auto; width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

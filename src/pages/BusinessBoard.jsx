@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import SearchableSelect from '../components/SearchableSelect.jsx'
+import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchBusinesses, submitBusinessListing } from '../services/api.js'
 import '../styles/business-board.css'
 
@@ -17,6 +19,11 @@ export default function BusinessBoard({ accessToken }) {
   const [loadError, setLoadError] = useState('')
   const [submissionError, setSubmissionError] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
+  useToastMessages([
+    { key: 'load-error', message: loadError },
+    { key: 'submission-error', message: submissionError },
+    { key: 'submission-status', message: submissionStatus, type: 'success' },
+  ])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -40,6 +47,11 @@ export default function BusinessBoard({ accessToken }) {
     setSubmissionStatus('')
     const form = event.currentTarget
     const formData = new FormData(form)
+    if (!formData.get('category')) {
+      setSubmissionError('Choose a business category before submitting.')
+      setIsSubmitting(false)
+      return
+    }
     try {
       const submission = await submitBusinessListing({
         name: formData.get('businessName'),
@@ -103,9 +115,9 @@ export default function BusinessBoard({ accessToken }) {
       {isLoading ? (
         <p className="dashboard-loading" role="status">Loading member businesses…</p>
       ) : loadError ? (
-        <section className="empty-businesses" role="alert">
+        <section className="empty-businesses">
           <h2>We couldn’t load member businesses</h2>
-          <p>{loadError}</p>
+          <p>Business listings are temporarily unavailable.</p>
           <button className="button button-outline" onClick={() => setReloadToken((token) => token + 1)}>Try again</button>
         </section>
       ) : businesses.length ? (
@@ -150,10 +162,16 @@ export default function BusinessBoard({ accessToken }) {
               </label>
               <label>
                 Category
-                <select name="category" required defaultValue="">
-                  <option value="" disabled>Select a category</option>
-                  {categories.slice(1).map((category) => <option key={category}>{category}</option>)}
-                </select>
+                <SearchableSelect
+                  ariaLabel="Business category"
+                  name="category"
+                  defaultValue=""
+                  placeholder="Select a category"
+                  options={[
+                    { value: '', label: 'Select a category', disabled: true },
+                    ...categories.slice(1).map((category) => ({ value: category, label: category })),
+                  ]}
+                />
               </label>
               <label>
                 Short description
@@ -162,8 +180,6 @@ export default function BusinessBoard({ accessToken }) {
               <p className="form-disclaimer">
                 Your listing will be sent to the parish for review. It will not appear publicly until approved.
               </p>
-              {submissionStatus && <p className="form-status" role="status">{submissionStatus}</p>}
-              {submissionError && <p className="form-error" role="alert">{submissionError}</p>}
               <button className="button button-primary" type="submit" disabled={isSubmitting}>
                 {isSubmitting ? 'Submitting…' : 'Submit for review'}
               </button>
