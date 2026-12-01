@@ -83,7 +83,7 @@ export default function PwaInstallPrompt() {
   return (
     <>
       <aside className="pwa-install-prompt" aria-label={`Install ${profile.name}`}>
-        <span className="pwa-install-icon" aria-hidden="true">D</span>
+        <img className="pwa-install-icon" src="/logo/app-icon-192.png" alt="" />
         <div className="pwa-install-copy">
           <strong>Install {profile.name}</strong>
           <span>Keep your Daystar workspace one tap away.</span>

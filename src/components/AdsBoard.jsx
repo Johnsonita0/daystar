@@ -28,7 +28,7 @@ const systemAdvertisements = [
   },
 ]
 
-export default function AdsBoard({ onNavigate }) {
+export default function AdsBoard({ onNavigate, isAdmin = false }) {
   const [advertisements, setAdvertisements] = useState([])
   const [loadError, setLoadError] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
@@ -83,9 +83,11 @@ export default function AdsBoard({ onNavigate }) {
               <div className="ads-board-actions">
                 <button
                   className="ads-board-cta"
-                  onClick={() => onNavigate('Business Board', { openRequestForm: true })}
+                  onClick={() => isAdmin
+                    ? onNavigate('Business Ads')
+                    : onNavigate('Business Board', { openRequestForm: true })}
                 >
-                  Request an advert
+                  {isAdmin ? 'Review adverts' : 'Request an advert'}
                 </button>
                 {loadError && (
                   <button

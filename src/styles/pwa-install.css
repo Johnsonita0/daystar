@@ -14,16 +14,11 @@
   box-shadow: 0 12px 35px rgba(27,57,38,.18);
 }
 .pwa-install-icon {
-  display: grid;
   flex: 0 0 38px;
-  place-items: center;
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  color: #fff;
-  background: #197746;
-  font-size: 19px;
-  font-weight: 800;
+  object-fit: cover;
 }
 .pwa-install-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
 .pwa-install-copy strong { color: #26364c; font-size: 11px; }

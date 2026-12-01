@@ -98,7 +98,7 @@ function AdminOverview({ user, accessToken, onNavigate, section }) {
 
       {section === 'Overview' && (
         <>
-          <AdsBoard onNavigate={onNavigate} />
+          <AdsBoard onNavigate={onNavigate} isAdmin />
           <ParishAnnouncement onNavigate={onNavigate} />
         </>
       )}
