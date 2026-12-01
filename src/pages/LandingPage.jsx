@@ -87,7 +87,7 @@ export default function LandingPage({ onSignIn, onApply }) {
     if (isPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
     const timer = window.setInterval(() => {
       setActiveReflection((current) => (current + 1) % reflections.length)
-    }, 7000)
+    }, 6000)
     return () => window.clearInterval(timer)
   }, [isPaused])
 
