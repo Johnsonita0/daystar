@@ -74,6 +74,9 @@ export default function LandingPage({ onApply }) {
   const [activeReflection, setActiveReflection] = useState(0)
   const [selectedPhoto, setSelectedPhoto] = useState(null)
   const [isPaused, setIsPaused] = useState(false)
+  const [isPastHero, setIsPastHero] = useState(false)
+  const header = useRef(null)
+  const hero = useRef(null)
   const galleryTrack = useRef(null)
   const modal = useRef(null)
   const closeButton = useRef(null)
@@ -82,6 +85,24 @@ export default function LandingPage({ onApply }) {
   function scrollToVisit() {
     document.getElementById('visit')?.scrollIntoView({ behavior: 'smooth' })
   }
+
+  useEffect(() => {
+    const headerElement = header.current
+    const heroElement = hero.current
+    if (!headerElement || !heroElement) return undefined
+
+    function updateHeader() {
+      setIsPastHero(heroElement.getBoundingClientRect().bottom <= headerElement.offsetHeight)
+    }
+
+    updateHeader()
+    window.addEventListener('scroll', updateHeader, { passive: true })
+    window.addEventListener('resize', updateHeader)
+    return () => {
+      window.removeEventListener('scroll', updateHeader)
+      window.removeEventListener('resize', updateHeader)
+    }
+  }, [])
 
   useEffect(() => {
     if (isPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
@@ -144,7 +165,7 @@ export default function LandingPage({ onApply }) {
 
   return (
     <main className="landing-page" id="home">
-      <header className="landing-header">
+      <header ref={header} className={`landing-header${isPastHero ? ' is-scrolled' : ''}`}>
         <div className="landing-header-inner">
           <Brand />
           <nav className="landing-nav" aria-label="Main navigation">
@@ -160,7 +181,7 @@ export default function LandingPage({ onApply }) {
         </div>
       </header>
 
-      <section className="landing-hero" aria-label="Faith reflections">
+      <section ref={hero} className="landing-hero" aria-label="Faith reflections">
         <img
           key={currentReflection.image}
           className="landing-hero-image"
