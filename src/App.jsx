@@ -93,6 +93,14 @@ export default function App() {
   useEffect(() => {
     if (session?.user?.role) {
       setActivePage(getNavigationForRole(session.user.role).homePage)
+      const basePath = session.user.role === 'admin'
+        ? '/admin'
+        : session.user.role === 'worker'
+          ? '/worker'
+          : '/'
+      if (window.location.pathname !== basePath) {
+        window.history.replaceState(null, '', basePath)
+      }
     }
   }, [session?.user?.id, session?.user?.role])
 
