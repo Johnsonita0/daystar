@@ -44,14 +44,19 @@
 .admin-member-details { display: flex; flex: 1; align-items: center; gap: 11px; min-width: 0; margin-bottom: 13px; }
 .admin-member-summary .admin-member-details { margin-bottom: 0; }
 .admin-member-details > div { min-width: 0; }
-.admin-member-avatar { display: grid; flex: 0 0 38px; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #287447; background: #eef7f0; font-size: 14px; font-weight: 700; }
-.admin-member-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.admin-member-avatar { display: grid; flex: 0 0 38px; place-items: center; width: 38px; min-width: 38px; max-width: 38px; height: 38px; min-height: 38px; max-height: 38px; aspect-ratio: 1; overflow: hidden; border-radius: 50%; color: #287447; background: #eef7f0; font-size: 14px; font-weight: 700; }
+.admin-member-avatar img { display: block; width: 100%; height: 100%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
 .admin-member-details h2 { margin: 0 0 4px; color: #2b3a4e; font-size: 13px; }
 .admin-member-details p { overflow-wrap: anywhere; margin: 0 0 5px; color: #8792a0; font-size: 10px; }
 .admin-member-details p span { padding: 0 3px; }
 .admin-member-details .admin-worker-id { color: #34734a; font-weight: 600; }
 .admin-worker-id code { color: #244b30; user-select: all; }
 .admin-member-manage-label { flex: 0 0 auto; padding: 6px 9px; border: 1px solid #dfeae1; border-radius: 16px; color: #287447; background: #f5faf5; font-size: 9px; font-weight: 700; }
+.admin-member-contact-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0 0 12px; padding: 11px 0; border-top: 1px solid #edf0f2; border-bottom: 1px solid #edf0f2; }
+.admin-member-contact-actions .button { min-height: 34px; padding: 7px 11px; text-decoration: none; }
+.admin-member-contact-actions .button-whatsapp { border-color: #168e4d; color: #fff; background: #168e4d; }
+.admin-member-contact-actions .button-whatsapp:hover:not(:disabled) { border-color: #0d7440; background: #0d7440; }
+.admin-member-contact-actions small { flex-basis: 100%; color: #8792a0; font-size: 9px; }
 .admin-member-edit { display: grid; grid-template-columns: minmax(160px,1.4fr) minmax(120px,.8fr) minmax(120px,.8fr) auto; align-items: end; gap: 10px; padding-top: 12px; border-top: 1px solid #edf0f2; }
 .admin-member-edit .button { min-height: 37px; white-space: nowrap; }
 .admin-protected-note { margin: 0; color: #7d8999; font-size: 10px; }

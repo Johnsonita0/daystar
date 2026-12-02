@@ -34,6 +34,13 @@ function getWhatsAppLink(phone, message) {
   return `https://wa.me/${number}?${new URLSearchParams({ text: message }).toString()}`
 }
 
+function getCallLink(phone) {
+  const number = typeof phone === 'string' ? phone.trim().replace(/[^\d+*#,;]/g, '') : ''
+  const digits = number.replace(/\D/g, '')
+  if (digits.length < 8 || digits.length > 15) return ''
+  return `tel:${number}`
+}
+
 export default function AdminMembers({ accessToken, user }) {
   const [members, setMembers] = useState([])
   const [search, setSearch] = useState('')
@@ -488,6 +495,11 @@ export default function AdminMembers({ accessToken, user }) {
       <div className="admin-member-list">
         {members.map((member) => {
           const protectedAccount = member.role === 'admin' || member.id === user.id
+          const whatsappLink = getWhatsAppLink(
+            member.phone,
+            `Hello ${member.displayName}, this is Daystar Parish administration. I'm contacting you regarding your parish account.`,
+          )
+          const callLink = getCallLink(member.phone)
           return (
             <details className="admin-member-card" key={member.id}>
               <summary className="admin-member-summary">
@@ -506,6 +518,26 @@ export default function AdminMembers({ accessToken, user }) {
                 </div>
                 <span className="admin-member-manage-label">{protectedAccount ? 'View profile' : 'Manage profile'}</span>
               </summary>
+              <div className="admin-member-contact-actions" aria-label={`Contact ${member.displayName}`}>
+                {whatsappLink ? (
+                  <a
+                    className="button button-whatsapp"
+                    href={whatsappLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    WhatsApp
+                  </a>
+                ) : (
+                  <button className="button button-whatsapp" disabled type="button">WhatsApp unavailable</button>
+                )}
+                {callLink ? (
+                  <a className="button button-outline" href={callLink}>Call</a>
+                ) : (
+                  <button className="button button-outline" disabled type="button">Call unavailable</button>
+                )}
+                <small>WhatsApp opens a message draft; call opens your device’s dialer.</small>
+              </div>
               {protectedAccount ? (
                 <p className="admin-protected-note">
                   {member.role === 'admin' ? 'Administrator profile is protected.' : 'Your own profile cannot be changed here.'}
