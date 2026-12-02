@@ -8,9 +8,13 @@ export default function OfferingPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [setupRequired, setSetupRequired] = useState(false)
+  const [reloadToken, setReloadToken] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
+    setLoading(true)
+    setError('')
+    setSetupRequired(false)
     Promise.all([
       fetchOfferingAccounts({ signal: controller.signal }),
       fetchOfferingStatus({ signal: controller.signal }),
@@ -21,15 +25,15 @@ export default function OfferingPage() {
       })
       .catch((requestError) => {
         if (requestError.name !== 'AbortError') {
-          setError(requestError.message)
-          setSetupRequired(requestError.status === 503)
+          if (requestError.status === 503) setSetupRequired(true)
+          else setError('We could not load the parish giving accounts. Please try again.')
         }
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [])
+  }, [reloadToken])
 
   async function copyAccount(accountNumber) {
     try {
@@ -54,13 +58,18 @@ export default function OfferingPage() {
             <span className="offering-setup-icon"><Icon name="offering" size={30} /></span>
           </div>
           <h2>Giving accounts are being prepared</h2>
-          <p>Daystar is setting up its verified giving accounts. Please check back soon.</p>
+          <p>Daystar is setting up its verified giving accounts. Please try again shortly.</p>
+          <button className="button button-outline" type="button" onClick={() => setReloadToken((token) => token + 1)}>Try again</button>
         </div>
       ) : error ? (
         <div className="offering-empty" role="alert">
-          <span><Icon name="offering" size={28} /></span>
+          <div className="offering-setup-art" aria-hidden="true">
+            <span className="offering-setup-orbit" />
+            <span className="offering-setup-icon"><Icon name="offering" size={30} /></span>
+          </div>
           <h2>Offering accounts are unavailable</h2>
           <p>{error}</p>
+          <button className="button button-outline" type="button" onClick={() => setReloadToken((token) => token + 1)}>Try again</button>
         </div>
       ) : loading ? (
         <p className="dashboard-loading" role="status">Loading offering accounts…</p>

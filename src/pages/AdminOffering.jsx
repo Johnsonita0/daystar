@@ -19,9 +19,13 @@ export default function AdminOffering({ accessToken }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [setupRequired, setSetupRequired] = useState(false)
+  const [reloadToken, setReloadToken] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
+    setLoading(true)
+    setError('')
+    setSetupRequired(false)
     Promise.all([
       fetchAdminOfferingAccounts(accessToken, { signal: controller.signal }),
       fetchPaystackBanks(accessToken, { signal: controller.signal }),
@@ -37,7 +41,7 @@ export default function AdminOffering({ accessToken }) {
       if (!controller.signal.aborted) setLoading(false)
     })
     return () => controller.abort()
-  }, [accessToken])
+  }, [accessToken, reloadToken])
 
   function updateField(field, value) {
     setForm((current) => ({ ...current, [field]: value }))
@@ -105,8 +109,9 @@ export default function AdminOffering({ accessToken }) {
             <span className="offering-setup-orbit" />
             <span className="offering-setup-icon"><Icon name="offering" size={30} /></span>
           </div>
-          <h2>Paystack verification is not configured yet</h2>
-          <p>Add the Paystack secret key and apply the Offering database migration before publishing accounts.</p>
+          <h2>Offering setup is not complete</h2>
+          <p>Check the Paystack configuration and reapply the Offering database migration to grant backend access.</p>
+          <button className="button button-outline" type="button" onClick={() => setReloadToken((token) => token + 1)}>Check again</button>
         </div>
       ) : (
         <>

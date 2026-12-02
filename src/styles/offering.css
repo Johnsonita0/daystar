@@ -41,6 +41,7 @@
 .offering-setup-orbit { position: absolute; inset: 8px; border: 1px solid #b8d8c1; border-radius: 50%; animation: offering-orbit 8s linear infinite; }
 .offering-setup-orbit::after { content: ''; position: absolute; top: 5px; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: #45a263; box-shadow: 0 78px 0 #45a263; }
 .offering-setup-icon { position: relative; z-index: 1; display: grid; width: 64px; height: 64px; place-items: center; border-radius: 18px; color: #197746; background: #edf6ef; box-shadow: 0 12px 30px rgba(25, 116, 70, .12); }
+.offering-setup-message .button, .offering-empty[role="alert"] .button { margin-top: 8px; }
 @keyframes offering-orbit { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .offering-setup-orbit { animation: none; }
