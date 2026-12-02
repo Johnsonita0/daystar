@@ -16,6 +16,7 @@ const navigationByRole = {
     more: [
       { label: 'Workspace', icon: 'workspace', description: 'Your parish tools and saved activity' },
       { label: 'Community', icon: 'community', description: 'Parish community' },
+      { label: 'Department Management', icon: 'community', description: 'Department controls for Heads of Department' },
       { label: 'Events', icon: 'events', description: 'Programmes and registration' },
       { label: 'Announcements', icon: 'announcements', description: 'Updates from the parish' },
       { label: 'Sermons', icon: 'bible', description: 'Read published sermons' },
@@ -55,6 +56,7 @@ const navigationByRole = {
     more: [
       { label: 'Community', icon: 'community', description: 'Parish community' },
       { label: 'Offering', icon: 'offering', description: 'View parish offering account details' },
+      { label: 'Department Management', icon: 'community', description: 'Department controls for Heads of Department' },
       { label: 'Events', icon: 'events', description: 'Programmes and registration' },
       { label: 'Announcements', icon: 'announcements', description: 'Updates from the parish' },
       { label: 'Sermons', icon: 'bible', description: 'Read published sermons' },

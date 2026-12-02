@@ -242,3 +242,19 @@
   .admin-visitor-actions .button { width: 100%; }
   .admin-visitor-reply .button { width: 100%; }
 }
+.hod-affiliation-queue,.hod-roster { margin-top: 15px; padding-top: 13px; border-top: 1px solid #edf0f2; }
+.hod-affiliation-queue h3,.hod-roster h3 { margin: 0 0 9px; color: #34445a; font-size: 12px; }
+.hod-affiliation-queue h3 span { display: inline-grid; min-width: 19px; height: 19px; margin-left: 5px; place-items: center; border-radius: 50%; color: #34734a; background: #edf7ee; font-size: 9px; }
+.hod-affiliation-request,.hod-roster-member { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #f0f2f3; }
+.hod-affiliation-request > div:first-child,.hod-roster-member > div:first-child { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.hod-affiliation-request strong,.hod-roster-member strong { color: #34445a; font-size: 11px; }
+.hod-affiliation-request small,.hod-roster-member small { color: #8792a0; font-size: 9px; }
+.hod-roster-actions { display: flex; align-items: center; gap: 8px; }
+.hod-roster-actions .button { min-height: 32px; padding: 6px 9px; font-size: 9px; }
+.birthday-photo-current { display: flex; align-items: center; gap: 10px; margin: 10px 0; color: #526174; font-size: 10px; }
+.birthday-photo-current img { display: block; width: 60px; height: 60px; flex: 0 0 60px; overflow: hidden; border-radius: 50%; object-fit: cover; }
+@media (max-width: 560px) {
+  .hod-affiliation-request,.hod-roster-member { align-items: flex-start; flex-direction: column; }
+  .hod-affiliation-request .admin-application-actions,.hod-roster-actions { width: 100%; }
+  .hod-affiliation-request .button,.hod-roster-actions .button { flex: 1; }
+}

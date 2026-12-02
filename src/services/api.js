@@ -129,6 +129,26 @@ export function saveProfileBirthday(birthDate, accessToken) {
   })
 }
 
+export function createBirthdayPhotoUploadUrl(file, accessToken) {
+  return request('/profile/birthday-photo-upload-url', {
+    method: 'POST',
+    body: imageFileDetails(file),
+    accessToken,
+  })
+}
+
+export function saveBirthdayPhoto(objectPath, mimeType, accessToken) {
+  return request('/profile/birthday-photo', {
+    method: 'PATCH',
+    body: { objectPath, mimeType },
+    accessToken,
+  })
+}
+
+export function fetchTodayBirthdayCelebrants(accessToken, { signal } = {}) {
+  return request('/birthdays/today', { accessToken, signal })
+}
+
 export function fetchMemberGallery(accessToken, { signal } = {}) {
   return request('/profile/gallery', { accessToken, signal })
 }
@@ -375,6 +395,38 @@ export function assignDepartmentMember(departmentId, profileId, position, access
 export function removeDepartmentMember(departmentId, profileId, accessToken) {
   return request(
     `/admin/departments/${encodeURIComponent(departmentId)}/members/${encodeURIComponent(profileId)}`,
+    { method: 'DELETE', accessToken },
+  )
+}
+
+export function requestDepartmentAffiliation(departmentId, profileId, accessToken) {
+  return request(
+    `/admin/departments/${encodeURIComponent(departmentId)}/affiliation-requests/${encodeURIComponent(profileId)}`,
+    { method: 'POST', accessToken },
+  )
+}
+
+export function fetchManagedDepartments(accessToken, { signal } = {}) {
+  return request('/departments/managed', { accessToken, signal })
+}
+
+export function reviewDepartmentAffiliation(departmentId, requestId, decision, accessToken) {
+  return request(
+    `/departments/${encodeURIComponent(departmentId)}/affiliations/${encodeURIComponent(requestId)}`,
+    { method: 'PATCH', body: { decision }, accessToken },
+  )
+}
+
+export function updateManagedDepartmentMember(departmentId, profileId, position, accessToken) {
+  return request(
+    `/departments/${encodeURIComponent(departmentId)}/members/${encodeURIComponent(profileId)}`,
+    { method: 'PATCH', body: { position }, accessToken },
+  )
+}
+
+export function removeManagedDepartmentMember(departmentId, profileId, accessToken) {
+  return request(
+    `/departments/${encodeURIComponent(departmentId)}/members/${encodeURIComponent(profileId)}`,
     { method: 'DELETE', accessToken },
   )
 }

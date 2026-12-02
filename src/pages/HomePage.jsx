@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import AdsBoard from '../components/AdsBoard.jsx'
 import BirthdayGreeting from '../components/BirthdayGreeting.jsx'
+import TodayBirthdayCelebrations from '../components/TodayBirthdayCelebrations.jsx'
 import DashboardUpdatesCarousel from '../components/DashboardUpdatesCarousel.jsx'
 import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import SavedPhotoCarousel from '../components/SavedPhotoCarousel.jsx'
@@ -69,6 +70,7 @@ export default function HomePage({ user, accessToken, onNavigate, menuItems }) {
       </section>
 
       <BirthdayGreeting user={user} destination="Home" />
+      <TodayBirthdayCelebrations accessToken={accessToken} />
       <DashboardUpdatesCarousel
         role={user.role}
         accessToken={accessToken}

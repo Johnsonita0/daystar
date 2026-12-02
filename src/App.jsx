@@ -11,6 +11,7 @@ import GuestHomePage from './pages/GuestHomePage.jsx'
 import LiveStreamPage from './pages/LiveStreamPage.jsx'
 import MemberApplicationPage from './pages/MemberApplicationPage.jsx'
 import MemberProfilePage from './pages/MemberProfilePage.jsx'
+import DepartmentManagementPage from './pages/DepartmentManagementPage.jsx'
 import PublishedContentPage from './pages/PublishedContentPage.jsx'
 import ServicePhotoGallery from './pages/ServicePhotoGallery.jsx'
 import HomePage from './pages/HomePage.jsx'
@@ -64,6 +65,7 @@ const pageTitles = {
   'ID Card': 'My ID Card',
   Settings: 'Settings',
   Offering: 'Offering',
+  'Department Management': 'Department management',
 }
 
 function ComingSoon({ page, icon, onBack }) {
@@ -281,6 +283,15 @@ function AppContent() {
     setSession(updatedSession)
   }
 
+  function handleBirthdayPhotoUpdate(birthdayPhotoUrl) {
+    const updatedSession = {
+      ...session,
+      user: { ...session.user, birthdayPhotoUrl },
+    }
+    saveSession(updatedSession)
+    setSession(updatedSession)
+  }
+
   async function handleSignOut() {
     const accessToken = session?.accessToken
     clearSession()
@@ -386,6 +397,8 @@ function AppContent() {
     page = user.role === 'admin'
       ? <AdminDashboard user={user} accessToken={accessToken} onNavigate={onNavigate} menuItems={menuItems} section="Offering" />
       : <OfferingPage accessToken={accessToken} />
+  } else if (activePage === 'Department Management' && ['member', 'worker'].includes(user.role)) {
+    page = <DepartmentManagementPage accessToken={accessToken} />
   } else if (activePage === 'My Profile') {
     page = (
       <MemberProfilePage
@@ -393,6 +406,7 @@ function AppContent() {
         accessToken={accessToken}
         onProfileUpdated={handleProfileUpdate}
         onBirthdayUpdated={handleBirthdayUpdate}
+        onBirthdayPhotoUpdated={handleBirthdayPhotoUpdate}
       />
     )
   } else if (activePage === 'Photo Gallery') {

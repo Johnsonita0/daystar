@@ -1,0 +1,35 @@
+.birthday-celebrations { margin: 20px 0; padding: 18px; border: 1px solid #e3ebe5; border-radius: 12px; background: linear-gradient(120deg,#fff 40%,#f3f8f3 100%); }
+.birthday-celebrations-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.birthday-celebrations-heading h2 { margin: 5px 0 0; color: #2b3a4e; font-size: 16px; }
+.birthday-celebrations-count { padding: 6px 9px; border: 1px solid #dcecdf; border-radius: 20px; color: #34734a; background: #fff; font-size: 9px; font-weight: 700; }
+.birthday-celebration-carousel { position: relative; display: grid; min-height: 184px; }
+.birthday-celebrant-card { display: none; align-items: center; gap: 20px; min-height: 184px; padding: 22px 64px; border: 1px solid #e7eee8; border-radius: 10px; background: rgba(255,255,255,.82); }
+.birthday-celebrant-card.is-active { display: flex; animation: birthday-card-in .35s ease-out; }
+.birthday-celebrant-photo { display: grid; width: 112px; height: 112px; flex: 0 0 112px; place-items: center; overflow: hidden; border: 4px solid #fff; border-radius: 50%; color: #287447; background: #eef7f0; box-shadow: 0 5px 22px rgba(34,97,53,.15); font-size: 34px; font-weight: 700; }
+.birthday-celebrant-photo img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.birthday-celebrant-copy { min-width: 0; }
+.birthday-celebrant-date { color: #a76a1b; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.birthday-celebrant-copy h3 { margin: 7px 0; color: #19392b; font-size: 22px; }
+.birthday-celebrant-copy p { max-width: 540px; margin: 0; color: #68778a; font-size: 12px; line-height: 1.65; }
+.birthday-celebration-spark { position: absolute; top: 20px; right: 24px; color: #d7a64e; font-size: 22px; }
+.birthday-carousel-arrow { position: absolute; z-index: 1; top: 50%; display: grid; width: 32px; height: 32px; place-items: center; transform: translateY(-50%); border: 1px solid #e1e9e2; border-radius: 50%; color: #287447; background: #fff; cursor: pointer; font-size: 22px; line-height: 1; }
+.birthday-carousel-arrow:hover { border-color: #b7d6bd; background: #f3faf4; }
+.birthday-carousel-previous { left: 12px; }
+.birthday-carousel-next { right: 12px; }
+.birthday-carousel-dots { position: absolute; right: 0; bottom: 10px; left: 0; display: flex; justify-content: center; gap: 6px; }
+.birthday-carousel-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: #cbd9ce; cursor: pointer; }
+.birthday-carousel-dots button.is-active { width: 19px; border-radius: 6px; background: #32834d; }
+.birthday-celebrations-status,.birthday-celebrations-error p { margin: 0; color: #788496; font-size: 10px; }
+.birthday-celebrations-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+@keyframes birthday-card-in { from { opacity: .5; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 620px) {
+  .birthday-celebrations { padding: 14px; }
+  .birthday-celebrant-card { flex-direction: column; justify-content: center; gap: 11px; padding: 22px 38px 35px; text-align: center; }
+  .birthday-celebrant-photo { width: 86px; height: 86px; flex-basis: 86px; }
+  .birthday-celebrant-copy h3 { font-size: 18px; }
+  .birthday-celebrant-copy p { font-size: 10px; }
+  .birthday-celebration-spark { top: 12px; right: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .birthday-celebrant-card.is-active { animation: none; }
+}

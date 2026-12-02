@@ -5,9 +5,11 @@ import useToastMessages from '../hooks/useToastMessages.js'
 import {
   createMemberGalleryPhoto,
   createMemberGalleryUploadUrl,
+  createBirthdayPhotoUploadUrl,
   createProfilePhotoUploadUrl,
   fetchMemberGallery,
   saveProfileBirthday,
+  saveBirthdayPhoto,
   saveProfilePhoto,
   uploadSignedImage,
 } from '../services/api.js'
@@ -22,7 +24,13 @@ function selectedImage(file) {
   return file
 }
 
-export default function MemberProfilePage({ user, accessToken, onProfileUpdated, onBirthdayUpdated }) {
+export default function MemberProfilePage({
+  user,
+  accessToken,
+  onProfileUpdated,
+  onBirthdayUpdated,
+  onBirthdayPhotoUpdated,
+}) {
   const [photos, setPhotos] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -33,6 +41,8 @@ export default function MemberProfilePage({ user, accessToken, onProfileUpdated,
   const [profilePhoto, setProfilePhoto] = useState(null)
   const [galleryPhoto, setGalleryPhoto] = useState(null)
   const [birthdayBusy, setBirthdayBusy] = useState(false)
+  const [birthdayPhoto, setBirthdayPhoto] = useState(null)
+  const [birthdayPhotoBusy, setBirthdayPhotoBusy] = useState(false)
   useToastMessages([
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
@@ -118,6 +128,28 @@ export default function MemberProfilePage({ user, accessToken, onProfileUpdated,
     } finally {
       setBirthdayBusy(false)
     }
+
+    async function changeBirthdayPhoto(event) {
+      event.preventDefault()
+      const formElement = event.currentTarget
+      setBirthdayPhotoBusy(true)
+      setActionError('')
+      setNotice('')
+      try {
+        const file = selectedImage(birthdayPhoto)
+        const upload = await createBirthdayPhotoUploadUrl(file, accessToken)
+        await uploadSignedImage(upload, file)
+        const updated = await saveBirthdayPhoto(upload.objectPath, upload.mimeType, accessToken)
+        onBirthdayPhotoUpdated(updated.birthdayPhotoUrl)
+        formElement.reset()
+        setBirthdayPhoto(null)
+        setNotice('Your birthday celebration photo has been updated.')
+      } catch (error) {
+        setActionError(error.message)
+      } finally {
+        setBirthdayPhotoBusy(false)
+      }
+    }
   }
 
   return (
@@ -166,7 +198,7 @@ export default function MemberProfilePage({ user, accessToken, onProfileUpdated,
 
       <form className="admin-form-card" onSubmit={saveBirthday}>
         <h2>Birthday reminders</h2>
-        <p className="admin-muted">Your birthday is private. It helps the parish send you an in-app birthday wish.</p>
+        <p className="admin-muted">Your full date of birth and age stay private from other members. If you save your birthday, only the day and month and your name appear on member and worker dashboards for celebrations. Administrators can view the full date.</p>
         <label className="admin-field">
           <span>Date of birth</span>
           <input
@@ -180,6 +212,33 @@ export default function MemberProfilePage({ user, accessToken, onProfileUpdated,
           {birthdayBusy ? 'Saving…' : 'Save birthday'}
         </button>
       </form>
+
+      {user.role !== 'admin' && (
+        <form className="admin-form-card photo-upload-card" onSubmit={changeBirthdayPhoto}>
+          <h2>Birthday celebration photo</h2>
+          <p className="admin-muted">This optional photo is shown to signed-in members and workers on your birthday. Your profile photo is used if you do not upload one.</p>
+          {user.birthdayPhotoUrl && (
+            <div className="birthday-photo-current">
+              <img src={user.birthdayPhotoUrl} alt="Your current birthday celebration photo" />
+              <span>Current birthday photo</span>
+            </div>
+          )}
+          <div className="admin-field">
+            <span>Choose a birthday photo</span>
+            <FileDropzone
+              file={birthdayPhoto}
+              onChange={setBirthdayPhoto}
+              accept={imageAccept}
+              label="birthday celebration photo"
+              invalidMessage="Choose a JPEG, PNG, or WebP image."
+              disabled={birthdayPhotoBusy}
+            />
+          </div>
+          <button className="button button-primary" disabled={birthdayPhotoBusy} type="submit">
+            {birthdayPhotoBusy ? 'Uploading…' : 'Save birthday photo'}
+          </button>
+        </form>
+      )}
 
       <section className="admin-form-card">
         <header className="admin-department-heading">

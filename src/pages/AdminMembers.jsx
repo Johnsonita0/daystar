@@ -5,10 +5,12 @@ import FileDropzone from '../components/FileDropzone.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
   createAdminMember,
+  fetchAdminDepartments,
   fetchAdminMembers,
   fetchMemberApplications,
   importAdminMembers,
   reviewMemberApplication,
+  requestDepartmentAffiliation,
   updateAdminMember,
 } from '../services/api.js'
 import { MAX_MEMBER_IMPORT_BYTES, parseMemberCsv } from '../utils/memberCsv.js'
@@ -51,6 +53,10 @@ export default function AdminMembers({ accessToken, user }) {
   const [actionError, setActionError] = useState('')
   const [busyId, setBusyId] = useState('')
   const [applications, setApplications] = useState([])
+  const [departments, setDepartments] = useState([])
+  const [departmentLoadError, setDepartmentLoadError] = useState('')
+  const [roleSelections, setRoleSelections] = useState({})
+  const [departmentSelections, setDepartmentSelections] = useState({})
   const [applicationError, setApplicationError] = useState('')
   const [credentialNotice, setCredentialNotice] = useState('')
   const [credentials, setCredentials] = useState(null)
@@ -71,6 +77,7 @@ export default function AdminMembers({ accessToken, user }) {
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
     { key: 'application-error', message: applicationError },
+    { key: 'department-load-error', message: departmentLoadError },
     { key: 'action-notice', message: notice, type: 'success' },
     { key: 'credential-notice', message: credentialNotice, type: 'info' },
     { key: 'application-link-notice', message: applicationLinkNotice, type: 'info' },
@@ -90,6 +97,17 @@ export default function AdminMembers({ accessToken, user }) {
       })
     return () => controller.abort()
   }, [accessToken, query, reloadToken])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setDepartmentLoadError('')
+    fetchAdminDepartments(accessToken, { signal: controller.signal })
+      .then(setDepartments)
+      .catch((error) => {
+        if (error.name !== 'AbortError') setDepartmentLoadError(error.message)
+      })
+    return () => controller.abort()
+  }, [accessToken, reloadToken])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -245,16 +263,24 @@ export default function AdminMembers({ accessToken, user }) {
   async function saveMember(event, member) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
+    const selectedRole = form.get('role')
+    const departmentId = form.get('departmentId')
+    if (selectedRole === 'worker' && member.role !== 'worker' && !departmentId) {
+      setActionError('Choose a department for this worker before saving.')
+      return
+    }
     setBusyId(member.id)
     setActionError('')
     setNotice('')
+    let profileSaved = false
     try {
       const result = await updateAdminMember(member.id, {
         displayName: form.get('displayName'),
-        role: form.get('role'),
+        role: selectedRole,
         status: form.get('status'),
         birthDate: form.get('birthDate') || null,
       }, accessToken)
+      profileSaved = true
       setMembers((current) => current.map((item) => item.id === member.id ? result.member : item))
       if (result.temporaryPassword) {
         setCredentials({
@@ -265,12 +291,28 @@ export default function AdminMembers({ accessToken, user }) {
           password: result.temporaryPassword,
           emailNotification: result.emailNotification,
         })
-        setNotice(`${result.member.displayName} is now a worker. Share the new worker ID and temporary password privately.`)
-      } else {
-        setNotice(`Saved changes for ${result.member.displayName}.`)
       }
+
+      let affiliationNotice = ''
+      if (selectedRole === 'worker' && departmentId) {
+        const department = departments.find((item) => item.id === departmentId)
+        const request = await requestDepartmentAffiliation(departmentId, member.id, accessToken)
+        affiliationNotice = request.alreadyPending
+          ? `The request for ${department?.name || 'the department'} is already awaiting its Head’s review.`
+          : `A request to join ${department?.name || 'the department'} has been sent to its Head for approval.`
+      }
+
+      if (result.temporaryPassword) {
+        setNotice(`${result.member.displayName} is now a worker. Share the new worker ID and temporary password privately.${affiliationNotice ? ` ${affiliationNotice}` : ''}`)
+      } else {
+        setNotice(`Saved changes for ${result.member.displayName}.${affiliationNotice ? ` ${affiliationNotice}` : ''}`)
+      }
+      setRoleSelections((current) => ({ ...current, [member.id]: result.member.role }))
+      setDepartmentSelections((current) => ({ ...current, [member.id]: '' }))
     } catch (error) {
-      setActionError(error.message)
+      setActionError(profileSaved
+        ? `The profile was saved, but the department request was not sent: ${error.message}`
+        : error.message)
     } finally {
       setBusyId('')
     }
@@ -495,6 +537,7 @@ export default function AdminMembers({ accessToken, user }) {
       <div className="admin-member-list">
         {members.map((member) => {
           const protectedAccount = member.role === 'admin' || member.id === user.id
+          const selectedRole = roleSelections[member.id] ?? member.role
           const whatsappLink = getWhatsAppLink(
             member.phone,
             `Hello ${member.displayName}, this is Daystar Parish administration. I'm contacting you regarding your parish account.`,
@@ -553,13 +596,47 @@ export default function AdminMembers({ accessToken, user }) {
                     <SearchableSelect
                       ariaLabel={`Role for ${member.displayName}`}
                       name="role"
-                      defaultValue={member.role}
+                      value={selectedRole}
+                      onChange={(role) => {
+                        setRoleSelections((current) => ({ ...current, [member.id]: role }))
+                        if (role !== 'worker') {
+                          setDepartmentSelections((current) => ({ ...current, [member.id]: '' }))
+                        }
+                      }}
                       options={[
                         { value: 'member', label: 'Member' },
                         { value: 'worker', label: 'Worker' },
                       ]}
                     />
                   </label>
+                  {selectedRole === 'worker' && (
+                    <label className="admin-field">
+                      <span>Department affiliation</span>
+                      <SearchableSelect
+                        ariaLabel={`Department affiliation for ${member.displayName}`}
+                        name="departmentId"
+                        value={departmentSelections[member.id] || ''}
+                        onChange={(departmentId) => setDepartmentSelections((current) => ({
+                          ...current,
+                          [member.id]: departmentId,
+                        }))}
+                        placeholder="Choose a department"
+                        options={[
+                          { value: '', label: 'Choose a department', disabled: true },
+                          ...departments.map((department) => ({
+                            value: department.id,
+                            label: department.name,
+                          })),
+                        ]}
+                        disabled={Boolean(departmentLoadError) || departments.length === 0}
+                      />
+                      {departmentLoadError
+                        ? <small className="admin-field-help">Departments could not be loaded. Retry the page before saving.</small>
+                        : departments.length === 0
+                          ? <small className="admin-field-help">Create a department first. A department Head will review the affiliation.</small>
+                          : <small className="admin-field-help">The department Head must approve this affiliation.</small>}
+                    </label>
+                  )}
                   <label className="admin-field">
                     <span>Status</span>
                     <SearchableSelect

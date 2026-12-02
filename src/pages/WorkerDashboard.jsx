@@ -1,5 +1,6 @@
 import AdsBoard from '../components/AdsBoard.jsx'
 import BirthdayGreeting from '../components/BirthdayGreeting.jsx'
+import TodayBirthdayCelebrations from '../components/TodayBirthdayCelebrations.jsx'
 import DashboardUpdatesCarousel from '../components/DashboardUpdatesCarousel.jsx'
 import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
@@ -16,6 +17,7 @@ export default function WorkerDashboard({ user, accessToken, menuItems, onNaviga
         <p>Your department workspace is being prepared.</p>
       </section>
       <BirthdayGreeting user={user} destination="Workspace" />
+      <TodayBirthdayCelebrations accessToken={accessToken} />
       <DashboardUpdatesCarousel
         role={user.role}
         accessToken={accessToken}

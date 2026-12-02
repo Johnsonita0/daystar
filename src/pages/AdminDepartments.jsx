@@ -123,7 +123,7 @@ export default function AdminDepartments({ accessToken }) {
         <div>
           <span className="eyebrow">PARISH ORGANIZATION</span>
           <h1>Departments</h1>
-          <p>Create departments, appoint a head, add executives, and manage each team’s members.</p>
+          <p>Create departments, appoint a member or worker as Head of Department, add executives, and manage each team.</p>
         </div>
         <span className="admin-feature-count">{departments.length} departments</span>
       </header>
