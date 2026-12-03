@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daystar-connect-shell-v4'
+const CACHE_NAME = 'daystar-connect-shell-v5'
 const PUBLIC_CONTENT_CACHE = 'daystar-connect-public-v1'
 const APP_SHELL = [
   '/',
@@ -6,6 +6,8 @@ const APP_SHELL = [
   '/manifest-admin.webmanifest',
   '/manifest-worker.webmanifest',
   '/manifest-member.webmanifest',
+  '/status-pages.css',
+  '/offline.html',
   '/logo/logo%201.png',
   '/logo/logo%202.png',
   '/logo/app-icon-192.png',
@@ -84,6 +86,13 @@ function isExternalImageRequest(request, url) {
     && url.protocol === 'https:'
 }
 
+function isAppRoute(pathname) {
+  return pathname === '/app'
+    || pathname.startsWith('/app/')
+    || pathname === '/admin'
+    || pathname.startsWith('/admin/')
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request
   const url = new URL(request.url)
@@ -139,10 +148,18 @@ self.addEventListener('fetch', (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
       }
       return response
-    }).catch(() =>
-      caches.match(request).then((cached) =>
-        cached || (request.mode === 'navigate' ? caches.match('/') : Promise.reject(new Error('Offline asset unavailable'))),
-      ),
-    ),
+    }).catch(async () => {
+      const cached = await caches.match(request)
+      if (cached) return cached
+      if (request.mode === 'navigate') {
+        if (isAppRoute(url.pathname)) {
+          const appShell = await caches.match('/')
+          if (appShell) return appShell
+        }
+        const offlinePage = await caches.match('/offline.html')
+        if (offlinePage) return offlinePage
+      }
+      throw new Error('Offline asset unavailable')
+    }),
   )
 })

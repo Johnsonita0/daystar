@@ -23,6 +23,7 @@ import MorePage from './pages/MorePage.jsx'
 import OfferingPage from './pages/OfferingPage.jsx'
 import SplashPage from './pages/SplashPage.jsx'
 import WorkerDashboard from './pages/WorkerDashboard.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
 import Icon from './components/Icon.jsx'
 import { notifyToast, ToastProvider, useNotifications } from './components/Toast.jsx'
 import useToastMessages from './hooks/useToastMessages.js'
@@ -73,6 +74,42 @@ const pageTitles = {
   'Department Management': 'Department management',
 }
 
+const guestResourcePages = {
+  bible: 'Bible',
+  devotional: 'Daily Devotional',
+}
+
+const knownRoutes = new Set([
+  '/',
+  '/register',
+  '/worker',
+  '/admin',
+  '/app',
+  '/app/signin',
+  '/app/guest',
+  '/app/workers',
+])
+
+function normalizePathname(pathname) {
+  return pathname.replace(/\/+$/, '') || '/'
+}
+
+function isGuestPath(pathname) {
+  return normalizePathname(pathname) === '/app/guest'
+}
+
+function getInitialPage() {
+  if (!isGuestPath(window.location.pathname)) return 'Home'
+  const resource = new URLSearchParams(window.location.search).get('resource')
+  return Object.hasOwn(guestResourcePages, resource)
+    ? guestResourcePages[resource]
+    : 'Guest Home'
+}
+
+function isKnownRoute(pathname) {
+  return knownRoutes.has(normalizePathname(pathname))
+}
+
 function ComingSoon({ page, icon, onBack }) {
   return (
     <section className="coming-soon">
@@ -107,10 +144,8 @@ function AppContent() {
   const [session, setSession] = useState(null)
   const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [authNotice, setAuthNotice] = useState('')
-  const [activePage, setActivePage] = useState(
-    window.location.pathname === '/app/guest' ? 'Guest Home' : 'Home',
-  )
-  const [isGuest, setIsGuest] = useState(window.location.pathname === '/app/guest')
+  const [activePage, setActivePage] = useState(getInitialPage)
+  const [isGuest, setIsGuest] = useState(() => isGuestPath(window.location.pathname))
   const [openBusinessRequest, setOpenBusinessRequest] = useState(false)
   const { setCurrentDestination } = useNotifications()
   useToastMessages([{ key: 'auth-notice', message: authNotice }])
@@ -166,8 +201,9 @@ function AppContent() {
     let active = true
     let loadingTimer
     const loadingStartedAt = Date.now()
-    const guestPath = window.location.pathname === '/app/guest'
-    const savedSession = guestPath ? null : loadSession()
+    const guestPath = isGuestPath(window.location.pathname)
+    const knownRoute = isKnownRoute(window.location.pathname)
+    const savedSession = guestPath || !knownRoute ? null : loadSession()
     const showLoadingSplash = window.location.pathname !== '/' && !guestPath && Boolean(savedSession)
 
     async function restoreSession() {
@@ -221,6 +257,7 @@ function AppContent() {
 
   useEffect(() => {
     if (session?.user?.role) {
+      if (!isKnownRoute(window.location.pathname)) return
       if (session.user.mustChangePassword) return
       setActivePage(getNavigationForRole(session.user.role).homePage)
       const basePath = session.user.role === 'admin'
@@ -325,6 +362,8 @@ function AppContent() {
   }
 
   const currentPath = window.location.pathname
+
+  if (!isKnownRoute(currentPath)) return <NotFoundPage />
 
   if (isCheckingSession && currentPath !== '/' && !isGuest) {
     return <SplashPage isLoading />

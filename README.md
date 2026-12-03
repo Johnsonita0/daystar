@@ -56,5 +56,8 @@ when the connection returns. Member and worker ID cards can be printed or saved
 as a 54 × 86 mm PDF from **ID Card**. Cards show a six-character reference,
 membership date, worker department assignments, and a QR code.
 
+Unknown routes show the illustrated 404 page. Offline navigation offers guest
+links to Bible chapters and devotionals already cached on the device.
+
 The supplied logo artwork is kept under `public/logo/` and is used in the ID
 card preview and downloadable PDF.
