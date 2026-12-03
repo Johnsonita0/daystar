@@ -14,7 +14,7 @@ export default function WorkerDashboard({ user, accessToken, menuItems, onNaviga
       <section className="worker-welcome">
         <span className="eyebrow"><span className="eyebrow-dot" /> WORKER WORKSPACE</span>
         <h1>{getTimeGreeting()}, {getDisplayName(user)}.</h1>
-        <p>Your department workspace is being prepared.</p>
+        <p>Submit your weekly Evangelism report and open your department operations menu.</p>
       </section>
       <BirthdayGreeting user={user} destination="Workspace" />
       <TodayBirthdayCelebrations accessToken={accessToken} />

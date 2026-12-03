@@ -8,8 +8,10 @@ import {
   fetchAdminDepartments,
   fetchAdminMembers,
   removeDepartmentMember,
+  updateAdminDepartment,
 } from '../services/api.js'
 import '../styles/admin-management.css'
+import '../styles/evangelism-reports.css'
 
 export default function AdminDepartments({ accessToken }) {
   const [departments, setDepartments] = useState([])
@@ -17,6 +19,7 @@ export default function AdminDepartments({ accessToken }) {
   const [memberSearch, setMemberSearch] = useState('')
   const [selectedMember, setSelectedMember] = useState('')
   const [position, setPosition] = useState('member')
+  const [menuDrafts, setMenuDrafts] = useState({})
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [loadError, setLoadError] = useState('')
@@ -39,6 +42,10 @@ export default function AdminDepartments({ accessToken }) {
     ])
       .then(([departmentRows, memberRows]) => {
         setDepartments(departmentRows)
+        setMenuDrafts(Object.fromEntries(departmentRows.map((department) => [
+          department.id,
+          (department.menuItems || []).join('\n'),
+        ])))
         setMembers(memberRows)
       })
       .catch((error) => {
@@ -84,6 +91,31 @@ export default function AdminDepartments({ accessToken }) {
     try {
       await assignDepartmentMember(departmentId, selectedMember, position, accessToken)
       setNotice('Department position saved.')
+      setReloadToken((value) => value + 1)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function saveDepartment(event, department) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const menuItems = String(form.get('menuItems') || '')
+      .split(/\r?\n/)
+      .map((item) => item.trim())
+      .filter(Boolean)
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      await updateAdminDepartment(department.id, {
+        name: form.get('name'),
+        description: form.get('description'),
+        menuItems,
+      }, accessToken)
+      setNotice(`${department.name} settings saved.`)
       setReloadToken((value) => value + 1)
     } catch (error) {
       setActionError(error.message)
@@ -162,6 +194,31 @@ export default function AdminDepartments({ accessToken }) {
               <div><h2>{department.name}</h2><p>{department.description || 'No description'}</p></div>
               <span className="admin-feature-count">{department.members.length} members</span>
             </header>
+            <form className="admin-department-settings" onSubmit={(event) => saveDepartment(event, department)}>
+              <label className="admin-field">
+                <span>Editable department name</span>
+                <input name="name" defaultValue={department.name} required minLength={2} maxLength={80} />
+              </label>
+              <label className="admin-field">
+                <span>Description</span>
+                <input name="description" defaultValue={department.description} maxLength={500} />
+              </label>
+              <label className="admin-field admin-field-wide">
+                <span>Department operations menu (one item per line)</span>
+                <textarea
+                  name="menuItems"
+                  maxLength={1000}
+                  onChange={(event) => setMenuDrafts((drafts) => ({
+                    ...drafts,
+                    [department.id]: event.target.value,
+                  }))}
+                  rows={4}
+                  value={menuDrafts[department.id] ?? ''}
+                />
+                <small>Use up to 12 items. “Weekly reports” is the active Evangelism reporting workflow; other menu items can be expanded as your team defines them.</small>
+              </label>
+              <button className="button button-outline" disabled={busy} type="submit">Save department settings</button>
+            </form>
             <form className="admin-assignment-form" onSubmit={(event) => addMember(event, department.id)}>
               <label className="admin-field">
                 <span>Member</span>

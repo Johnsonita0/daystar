@@ -1,0 +1,52 @@
+.evangelism-admin-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 0 0 15px; padding: 14px; border: 1px solid #e8eee9; border-radius: 12px; background: #fff; }
+.evangelism-admin-toolbar .admin-field { width: min(100%, 260px); }
+.evangelism-export-actions,.evangelism-contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.evangelism-report-list { display: grid; gap: 12px; }
+.evangelism-report-card > .admin-department-heading { margin-bottom: 12px; }
+.evangelism-status-reviewed { color: #28643c; background: #edf7ee; }
+.evangelism-status-follow_up { color: #845b15; background: #fff6df; }
+.evangelism-status-missing { color: #a63e39; background: #fff0ef; }
+.evangelism-report-details { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin: 0 0 12px; }
+.evangelism-report-details > div { padding: 10px; border: 1px solid #edf0f2; border-radius: 9px; background: #fafcfb; }
+.evangelism-report-details dt { color: #85909e; font-size: 9px; }
+.evangelism-report-details dd { margin: 4px 0 0; color: #34445a; font-size: 12px; font-weight: 700; }
+.evangelism-report-notes { margin: 0 0 12px; color: #566578; font-size: 11px; line-height: 1.55; }
+.evangelism-review-form { display: grid; grid-template-columns: minmax(150px, .7fr) minmax(220px, 1.4fr) auto; align-items: end; gap: 10px; padding-top: 12px; border-top: 1px solid #edf0f2; }
+.evangelism-review-form .button { min-height: 38px; }
+.evangelism-contact-actions { margin-top: 12px; }
+.evangelism-sms-form { display: grid; grid-template-columns: minmax(220px, 1fr) auto; align-items: end; gap: 10px; margin-top: 12px; padding: 12px; border-radius: 10px; background: #f7faf8; }
+.evangelism-sms-form small { grid-column: 1 / -1; color: #84909e; font-size: 9px; }
+.evangelism-report-form { display: grid; gap: 15px; }
+.evangelism-report-form .admin-form-grid { margin: 0; }
+.evangelism-report-status { margin: 0; color: #566578; font-size: 11px; }
+.department-workspace-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.department-workspace-menu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.department-workspace-menu-item { min-height: 36px; padding: 8px 12px; border: 1px solid #dfe9e1; border-radius: 8px; color: #28643c; background: #f6faf7; cursor: pointer; font-size: 10px; font-weight: 650; }
+.department-workspace-menu-item:hover,.department-workspace-menu-item.is-active { border-color: #75a982; background: #edf7ee; }
+.department-feature-placeholder { margin-top: 13px; }
+.department-operations-menu { margin: 12px 0; padding: 12px; border-radius: 10px; background: #f7faf8; }
+.department-operations-menu h3 { margin: 0 0 8px; color: #34445a; font-size: 11px; }
+.department-operations-menu > div { display: flex; flex-wrap: wrap; gap: 7px; }
+.department-operation-chip { padding: 6px 9px; border: 1px solid #e2ebe4; border-radius: 999px; color: #42604c; background: #fff; font-size: 9px; }
+.admin-department-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; padding: 12px; border-radius: 10px; background: #f8faf9; }
+.admin-department-settings .admin-field-wide { grid-column: 1 / -1; }
+.birthday-sms-settings { margin-top: 14px; }
+.birthday-sms-settings-form { display: grid; gap: 12px; }
+.birthday-sms-settings-form .admin-field textarea { min-height: 84px; resize: vertical; }
+.birthday-sms-enabled { color: #28643c; background: #edf7ee; }
+@media (max-width: 720px) {
+  .evangelism-admin-toolbar { align-items: stretch; flex-direction: column; }
+  .evangelism-admin-toolbar .admin-field { width: 100%; }
+  .evangelism-report-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .evangelism-review-form { grid-template-columns: 1fr; }
+  .evangelism-review-form .button { width: 100%; }
+  .department-workspace-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .evangelism-export-actions { width: 100%; }
+  .evangelism-export-actions .button { flex: 1; }
+  .evangelism-sms-form { grid-template-columns: 1fr; }
+  .evangelism-sms-form .button { width: 100%; }
+  .admin-department-settings { grid-template-columns: 1fr; }
+  .admin-department-settings .admin-field-wide { grid-column: auto; }
+}

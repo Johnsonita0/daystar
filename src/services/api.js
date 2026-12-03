@@ -145,8 +145,32 @@ export function saveBirthdayPhoto(objectPath, mimeType, accessToken) {
   })
 }
 
+export function fetchSmsPreference(accessToken, { signal } = {}) {
+  return request('/profile/sms-preference', { accessToken, signal })
+}
+
+export function saveSmsPreference(smsOptIn, accessToken) {
+  return request('/profile/sms-preference', {
+    method: 'PATCH',
+    body: { smsOptIn },
+    accessToken,
+  })
+}
+
 export function fetchTodayBirthdayCelebrants(accessToken, { signal } = {}) {
   return request('/birthdays/today', { accessToken, signal })
+}
+
+export function fetchCurrentEvangelismReport(accessToken, { signal } = {}) {
+  return request('/worker/evangelism-report', { accessToken, signal })
+}
+
+export function saveCurrentEvangelismReport(report, accessToken) {
+  return request('/worker/evangelism-report', { method: 'POST', body: report, accessToken })
+}
+
+export function fetchMyDepartmentWorkspaces(accessToken, { signal } = {}) {
+  return request('/departments/mine', { accessToken, signal })
 }
 
 export function fetchMemberGallery(accessToken, { signal } = {}) {
@@ -331,6 +355,42 @@ export function fetchAdminBirthdays(accessToken, { signal } = {}) {
   return request('/admin/birthdays', { accessToken, signal })
 }
 
+export function fetchBirthdaySmsSettings(accessToken, { signal } = {}) {
+  return request('/admin/birthday-sms/settings', { accessToken, signal })
+}
+
+export function saveBirthdaySmsSettings(settings, accessToken) {
+  return request('/admin/birthday-sms/settings', { method: 'PUT', body: settings, accessToken })
+}
+
+export function sendMemberBirthdaySms(profileId, accessToken) {
+  return request(`/admin/members/${encodeURIComponent(profileId)}/birthday-sms`, {
+    method: 'POST',
+    accessToken,
+  })
+}
+
+export function fetchAdminEvangelismReports(weekStart, accessToken, { signal } = {}) {
+  const query = weekStart ? `?weekStart=${encodeURIComponent(weekStart)}` : ''
+  return request(`/admin/evangelism-reports${query}`, { accessToken, signal })
+}
+
+export function reviewAdminEvangelismReport(reportId, review, accessToken) {
+  return request(`/admin/evangelism-reports/${encodeURIComponent(reportId)}`, {
+    method: 'PATCH',
+    body: review,
+    accessToken,
+  })
+}
+
+export function sendWorkerReportSms(profileId, message, accessToken) {
+  return request(`/admin/evangelism-reports/workers/${encodeURIComponent(profileId)}/sms`, {
+    method: 'POST',
+    body: { message },
+    accessToken,
+  })
+}
+
 export function reviewBusinessAd(id, status, accessToken) {
   return request(`/admin/business-submissions/${encodeURIComponent(id)}/status`, {
     method: 'PATCH',
@@ -383,6 +443,14 @@ export function fetchAdminDepartments(accessToken, { signal } = {}) {
 
 export function createAdminDepartment(department, accessToken) {
   return request('/admin/departments', { method: 'POST', body: department, accessToken })
+}
+
+export function updateAdminDepartment(departmentId, department, accessToken) {
+  return request(`/admin/departments/${encodeURIComponent(departmentId)}`, {
+    method: 'PATCH',
+    body: department,
+    accessToken,
+  })
 }
 
 export function assignDepartmentMember(departmentId, profileId, position, accessToken) {

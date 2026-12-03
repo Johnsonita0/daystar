@@ -15,6 +15,7 @@ const navigationByRole = {
     ],
     more: [
       { label: 'Workspace', icon: 'workspace', description: 'Your parish tools and saved activity' },
+      { label: 'Department Workspace', icon: 'community', description: 'Operations menus for your departments' },
       { label: 'Community', icon: 'community', description: 'Parish community' },
       { label: 'Department Management', icon: 'community', description: 'Department controls for Heads of Department' },
       { label: 'Events', icon: 'events', description: 'Programmes and registration' },
@@ -52,8 +53,10 @@ const navigationByRole = {
       { label: 'Workspace', icon: 'workspace' },
       { label: 'Tasks', icon: 'events' },
       { label: 'Schedule', icon: 'clock' },
+      { label: 'Evangelism Report', icon: 'community' },
     ],
     more: [
+      { label: 'Department Workspace', icon: 'community', description: 'Operations menus for your departments' },
       { label: 'Community', icon: 'community', description: 'Parish community' },
       { label: 'Offering', icon: 'offering', description: 'View parish offering account details' },
       { label: 'Department Management', icon: 'community', description: 'Department controls for Heads of Department' },
@@ -86,6 +89,7 @@ const navigationByRole = {
       { label: 'Offering', icon: 'offering', description: 'Manage approved parish offering account details' },
       { label: 'Visit Planner', icon: 'events', description: 'Review prospective visitor requests' },
       { label: 'Departments', icon: 'community', description: 'Manage department members and leaders' },
+      { label: 'Evangelism Reports', icon: 'community', description: 'Review weekly worker reports and follow up' },
       { label: 'Content', icon: 'bible', description: 'Publish sermons, lessons and devotionals' },
       { label: 'Announcements', icon: 'announcements', description: 'Publish parish updates' },
       { label: 'Sermons', icon: 'bible', description: 'Read published sermons' },

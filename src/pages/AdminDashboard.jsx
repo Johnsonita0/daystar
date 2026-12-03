@@ -3,6 +3,8 @@ import Icon from '../components/Icon.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import AdsBoard from '../components/AdsBoard.jsx'
 import AdminBirthdayReminders from '../components/AdminBirthdayReminders.jsx'
+import AdminBirthdaySmsSettings from '../components/AdminBirthdaySmsSettings.jsx'
+import AdminEvangelismReports from './AdminEvangelismReports.jsx'
 import DashboardUpdatesCarousel from '../components/DashboardUpdatesCarousel.jsx'
 import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import { fetchAdminDashboard, reviewBusinessAd } from '../services/api.js'
@@ -28,6 +30,7 @@ function formatDate(value) {
 export default function AdminDashboard({ user, accessToken, onNavigate, menuItems, section = 'Overview' }) {
   if (section === 'Offering') return <AdminOffering accessToken={accessToken} />
   if (section === 'Members') return <AdminMembers accessToken={accessToken} user={user} />
+  if (section === 'Evangelism Reports') return <AdminEvangelismReports accessToken={accessToken} />
   if (section === 'Landing Page') return <AdminLandingPage accessToken={accessToken} />
   if (section === 'Visit Planner') return <AdminVisitorPlans accessToken={accessToken} />
   if (section === 'Departments') return <AdminDepartments accessToken={accessToken} />
@@ -185,6 +188,7 @@ function AdminOverview({ user, accessToken, onNavigate, menuItems, section }) {
       {section === 'Overview' && (
         <>
           <AdminBirthdayReminders accessToken={accessToken} onNavigate={onNavigate} />
+          <AdminBirthdaySmsSettings accessToken={accessToken} />
           <DashboardUpdatesCarousel
             role={user.role}
             accessToken={accessToken}

@@ -11,6 +11,7 @@ import {
   importAdminMembers,
   reviewMemberApplication,
   requestDepartmentAffiliation,
+  sendMemberBirthdaySms,
   updateAdminMember,
 } from '../services/api.js'
 import { MAX_MEMBER_IMPORT_BYTES, parseMemberCsv } from '../utils/memberCsv.js'
@@ -52,6 +53,7 @@ export default function AdminMembers({ accessToken, user }) {
   const [notice, setNotice] = useState('')
   const [actionError, setActionError] = useState('')
   const [busyId, setBusyId] = useState('')
+  const [birthdaySmsBusyId, setBirthdaySmsBusyId] = useState('')
   const [applications, setApplications] = useState([])
   const [departments, setDepartments] = useState([])
   const [departmentLoadError, setDepartmentLoadError] = useState('')
@@ -258,6 +260,21 @@ export default function AdminMembers({ accessToken, user }) {
       ]),
     ])
     setCredentialNotice('Temporary sign-in CSV downloaded. Keep it private and share each account directly with its member.')
+  }
+
+  async function sendBirthdaySms(member) {
+    if (!window.confirm(`Send a birthday SMS to ${member.displayName}? They must have opted in to parish SMS.`)) return
+    setBirthdaySmsBusyId(member.id)
+    setActionError('')
+    setNotice('')
+    try {
+      await sendMemberBirthdaySms(member.id, accessToken)
+      setNotice(`Termii accepted the birthday SMS for ${member.displayName}.`)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBirthdaySmsBusyId('')
+    }
   }
 
   async function saveMember(event, member) {
@@ -579,7 +596,17 @@ export default function AdminMembers({ accessToken, user }) {
                 ) : (
                   <button className="button button-outline" disabled type="button">Call unavailable</button>
                 )}
-                <small>WhatsApp opens a message draft; call opens your device’s dialer.</small>
+                {member.birthDate && member.phone && member.status === 'active' && ['member', 'worker'].includes(member.role) && (
+                  <button
+                    className="button button-outline"
+                    disabled={birthdaySmsBusyId === member.id}
+                    onClick={() => sendBirthdaySms(member)}
+                    type="button"
+                  >
+                    {birthdaySmsBusyId === member.id ? 'Sending SMS…' : 'Send birthday SMS'}
+                  </button>
+                )}
+                <small>WhatsApp opens a message draft; call opens your device’s dialer. Birthday SMS requires the member’s opt-in.</small>
               </div>
               {protectedAccount ? (
                 <p className="admin-protected-note">

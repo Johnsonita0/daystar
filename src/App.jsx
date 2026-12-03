@@ -12,6 +12,8 @@ import LiveStreamPage from './pages/LiveStreamPage.jsx'
 import MemberApplicationPage from './pages/MemberApplicationPage.jsx'
 import MemberProfilePage from './pages/MemberProfilePage.jsx'
 import DepartmentManagementPage from './pages/DepartmentManagementPage.jsx'
+import DepartmentWorkspacePage from './pages/DepartmentWorkspacePage.jsx'
+import WorkerEvangelismReport from './pages/WorkerEvangelismReport.jsx'
 import PublishedContentPage from './pages/PublishedContentPage.jsx'
 import ServicePhotoGallery from './pages/ServicePhotoGallery.jsx'
 import HomePage from './pages/HomePage.jsx'
@@ -44,6 +46,9 @@ const pageTitles = {
   Bible: 'Bible',
   Community: 'Community',
   Workspace: 'Workspace',
+  'Department Workspace': 'Department workspace',
+  'Evangelism Report': 'Evangelism report',
+  'Evangelism Reports': 'Evangelism reports',
   Tasks: 'Tasks',
   Schedule: 'Schedule',
   Events: 'Events',
@@ -399,6 +404,10 @@ function AppContent() {
       : <OfferingPage accessToken={accessToken} />
   } else if (activePage === 'Department Management' && ['member', 'worker'].includes(user.role)) {
     page = <DepartmentManagementPage accessToken={accessToken} />
+  } else if (activePage === 'Department Workspace' && ['member', 'worker'].includes(user.role)) {
+    page = <DepartmentWorkspacePage accessToken={accessToken} onNavigate={onNavigate} />
+  } else if (activePage === 'Evangelism Report' && user.role === 'worker') {
+    page = <WorkerEvangelismReport accessToken={accessToken} />
   } else if (activePage === 'My Profile') {
     page = (
       <MemberProfilePage
@@ -419,7 +428,7 @@ function AppContent() {
         : 'Home'
     page = <ComingSoon page={activePage} icon={activeMenuIcon} onBack={() => onNavigate(homePage)} />
   } else if (user.role === 'admin') {
-    if (['Overview', 'Business Ads', 'Members', 'Departments', 'Content', 'Announcements', 'Live Stream', 'Landing Page', 'Visit Planner'].includes(activePage)) {
+    if (['Overview', 'Business Ads', 'Members', 'Departments', 'Evangelism Reports', 'Content', 'Announcements', 'Live Stream', 'Landing Page', 'Visit Planner'].includes(activePage)) {
       page = (
         <AdminDashboard
           user={user}

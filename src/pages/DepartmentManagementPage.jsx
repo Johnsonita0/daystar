@@ -8,6 +8,7 @@ import {
   updateManagedDepartmentMember,
 } from '../services/api.js'
 import '../styles/admin-management.css'
+import '../styles/evangelism-reports.css'
 
 function formatRequestDate(value) {
   return new Intl.DateTimeFormat('en-GB', {
@@ -133,6 +134,16 @@ export default function DepartmentManagementPage({ accessToken }) {
               <div><h2>{department.name}</h2><p>{department.description || 'Department team'}</p></div>
               <span className="admin-feature-count">{department.members.length} members</span>
             </header>
+
+            <section className="department-operations-menu" aria-label={`${department.name} operations menu`}>
+              <h3>Department operations menu</h3>
+              <div>
+                {(department.menuItems || []).map((item) => (
+                  <span className="department-operation-chip" key={item}>{item}</span>
+                ))}
+                {!department.menuItems?.length && <p className="admin-muted">An administrator can configure this menu in Departments.</p>}
+              </div>
+            </section>
 
             <section className="hod-affiliation-queue" aria-label={`${department.name} affiliation requests`}>
               <h3>Worker affiliation requests <span>{department.requests.length}</span></h3>

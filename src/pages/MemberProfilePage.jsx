@@ -8,9 +8,11 @@ import {
   createBirthdayPhotoUploadUrl,
   createProfilePhotoUploadUrl,
   fetchMemberGallery,
+  fetchSmsPreference,
   saveProfileBirthday,
   saveBirthdayPhoto,
   saveProfilePhoto,
+  saveSmsPreference,
   uploadSignedImage,
 } from '../services/api.js'
 import '../styles/photo-gallery.css'
@@ -43,6 +45,11 @@ export default function MemberProfilePage({
   const [birthdayBusy, setBirthdayBusy] = useState(false)
   const [birthdayPhoto, setBirthdayPhoto] = useState(null)
   const [birthdayPhotoBusy, setBirthdayPhotoBusy] = useState(false)
+  const [smsOptIn, setSmsOptIn] = useState(false)
+  const [smsPreferenceBusy, setSmsPreferenceBusy] = useState(false)
+  const [smsPreferenceLoaded, setSmsPreferenceLoaded] = useState(false)
+  const [smsPreferenceError, setSmsPreferenceError] = useState('')
+  const [smsPreferenceReloadToken, setSmsPreferenceReloadToken] = useState(0)
   useToastMessages([
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
@@ -63,6 +70,22 @@ export default function MemberProfilePage({
       })
     return () => controller.abort()
   }, [accessToken, reloadToken])
+
+  useEffect(() => {
+    if (user.role === 'admin') return undefined
+    const controller = new AbortController()
+    setSmsPreferenceLoaded(false)
+    setSmsPreferenceError('')
+    fetchSmsPreference(accessToken, { signal: controller.signal })
+      .then((preference) => {
+        setSmsOptIn(preference.smsOptIn)
+        setSmsPreferenceLoaded(true)
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') setSmsPreferenceError(error.message)
+      })
+    return () => controller.abort()
+  }, [accessToken, user.role, smsPreferenceReloadToken])
 
   async function changeProfilePhoto(event) {
     event.preventDefault()
@@ -128,27 +151,46 @@ export default function MemberProfilePage({
     } finally {
       setBirthdayBusy(false)
     }
+  }
 
-    async function changeBirthdayPhoto(event) {
-      event.preventDefault()
-      const formElement = event.currentTarget
-      setBirthdayPhotoBusy(true)
-      setActionError('')
-      setNotice('')
-      try {
-        const file = selectedImage(birthdayPhoto)
-        const upload = await createBirthdayPhotoUploadUrl(file, accessToken)
-        await uploadSignedImage(upload, file)
-        const updated = await saveBirthdayPhoto(upload.objectPath, upload.mimeType, accessToken)
-        onBirthdayPhotoUpdated(updated.birthdayPhotoUrl)
-        formElement.reset()
-        setBirthdayPhoto(null)
-        setNotice('Your birthday celebration photo has been updated.')
-      } catch (error) {
-        setActionError(error.message)
-      } finally {
-        setBirthdayPhotoBusy(false)
-      }
+  async function changeBirthdayPhoto(event) {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    setBirthdayPhotoBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      const file = selectedImage(birthdayPhoto)
+      const upload = await createBirthdayPhotoUploadUrl(file, accessToken)
+      await uploadSignedImage(upload, file)
+      const updated = await saveBirthdayPhoto(upload.objectPath, upload.mimeType, accessToken)
+      onBirthdayPhotoUpdated(updated.birthdayPhotoUrl)
+      formElement.reset()
+      setBirthdayPhoto(null)
+      setNotice('Your birthday celebration photo has been updated.')
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBirthdayPhotoBusy(false)
+    }
+  }
+
+  async function updateSmsPreference(event) {
+    event.preventDefault()
+    setSmsPreferenceBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      const preference = await saveSmsPreference(smsOptIn, accessToken)
+      setSmsOptIn(preference.smsOptIn)
+      setNotice(preference.smsOptIn
+        ? 'You are opted in to parish SMS messages. You can change this anytime.'
+        : 'You are opted out of parish SMS messages.')
+      setSmsPreferenceError('')
+    } catch (error) {
+      setSmsPreferenceError(error.message)
+    } finally {
+      setSmsPreferenceBusy(false)
     }
   }
 
@@ -212,6 +254,35 @@ export default function MemberProfilePage({
           {birthdayBusy ? 'Saving…' : 'Save birthday'}
         </button>
       </form>
+
+      {user.role !== 'admin' && (
+        <form className="admin-form-card" onSubmit={updateSmsPreference}>
+          <h2>Parish SMS preferences</h2>
+          <p className="admin-muted">Choose whether Daystar may send you optional parish SMS, including birthday greetings and relevant worker follow-ups. Your choice can be changed anytime.</p>
+          {smsPreferenceError && <p className="admin-message admin-message-error" role="alert">{smsPreferenceError}</p>}
+          {smsPreferenceError && !smsPreferenceLoaded && (
+            <button
+              className="text-link"
+              onClick={() => setSmsPreferenceReloadToken((token) => token + 1)}
+              type="button"
+            >
+              Retry loading SMS preference
+            </button>
+          )}
+          <label className="admin-checkbox-field">
+            <input
+              checked={smsOptIn}
+              disabled={!smsPreferenceLoaded || smsPreferenceBusy}
+              onChange={(event) => setSmsOptIn(event.target.checked)}
+              type="checkbox"
+            />
+            <span>I agree to receive optional parish SMS messages.</span>
+          </label>
+          <button className="button button-primary" disabled={smsPreferenceBusy || !smsPreferenceLoaded} type="submit">
+            {smsPreferenceBusy ? 'Saving…' : 'Save SMS preference'}
+          </button>
+        </form>
+      )}
 
       {user.role !== 'admin' && (
         <form className="admin-form-card photo-upload-card" onSubmit={changeBirthdayPhoto}>
