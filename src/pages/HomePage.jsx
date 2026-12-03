@@ -3,6 +3,7 @@ import Icon from '../components/Icon.jsx'
 import AdsBoard from '../components/AdsBoard.jsx'
 import BirthdayGreeting from '../components/BirthdayGreeting.jsx'
 import TodayBirthdayCelebrations from '../components/TodayBirthdayCelebrations.jsx'
+import RecentBirthdayComments from '../components/RecentBirthdayComments.jsx'
 import DashboardUpdatesCarousel from '../components/DashboardUpdatesCarousel.jsx'
 import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import SavedPhotoCarousel from '../components/SavedPhotoCarousel.jsx'
@@ -20,7 +21,13 @@ function SectionHeading({ title, action, onClick }) {
   )
 }
 
-export default function HomePage({ user, accessToken, onNavigate, menuItems }) {
+export default function HomePage({
+  user,
+  accessToken,
+  onNavigate,
+  onOpenBirthdayDiscussion,
+  menuItems,
+}) {
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
   useToastMessages([
@@ -70,7 +77,8 @@ export default function HomePage({ user, accessToken, onNavigate, menuItems }) {
       </section>
 
       <BirthdayGreeting user={user} destination="Home" />
-      <TodayBirthdayCelebrations accessToken={accessToken} />
+      <TodayBirthdayCelebrations accessToken={accessToken} onOpenCelebrant={onOpenBirthdayDiscussion} />
+      <RecentBirthdayComments accessToken={accessToken} onOpenCelebrant={onOpenBirthdayDiscussion} />
       <DashboardUpdatesCarousel
         role={user.role}
         accessToken={accessToken}

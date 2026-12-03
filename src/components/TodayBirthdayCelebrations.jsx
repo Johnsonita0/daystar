@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Icon from './Icon.jsx'
 import IllustratedEmptyState from './IllustratedEmptyState.jsx'
 import { fetchTodayBirthdayCelebrants } from '../services/api.js'
 import '../styles/birthday-celebrations.css'
@@ -26,7 +27,7 @@ function getTagline(celebrant) {
   return celebrationMessages[messageIndex](celebrant.displayName)
 }
 
-export default function TodayBirthdayCelebrations({ accessToken }) {
+export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant }) {
   const [celebrants, setCelebrants] = useState([])
   const [activeIndex, setActiveIndex] = useState(0)
   const [error, setError] = useState('')
@@ -115,6 +116,15 @@ export default function TodayBirthdayCelebrations({ accessToken }) {
                 <span className="birthday-celebrant-date">{getDayMonthLabel(celebrant.dayMonth)}</span>
                 <h3>{celebrant.displayName}</h3>
                 <p>{getTagline(celebrant)}</p>
+                {onOpenCelebrant && (
+                  <button
+                    className="birthday-discussion-link"
+                    type="button"
+                    onClick={() => onOpenCelebrant(celebrant.id)}
+                  >
+                    Send birthday wishes <Icon name="chevron" size={14} />
+                  </button>
+                )}
               </div>
               <span className="birthday-celebration-spark" aria-hidden="true">✦</span>
             </article>

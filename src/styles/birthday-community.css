@@ -1,0 +1,86 @@
+.birthday-recent,.birthday-community-page { color: #293849; }
+.birthday-recent { margin: 20px 0; padding: 20px; border: 1px solid #e4ebe7; border-radius: 14px; background: #fff; }
+.birthday-recent-heading,.birthday-discussion-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.birthday-recent-heading h2,.birthday-discussion-heading h2 { margin: 5px 0 0; color: #263d32; font-size: 19px; }
+.birthday-recent-status { margin: 16px 0 0; color: #788496; font-size: 13px; line-height: 1.6; }
+.birthday-recent-list { display: grid; gap: 8px; margin-top: 14px; }
+.birthday-recent-item { display: flex; width: 100%; gap: 12px; padding: 12px; border: 1px solid transparent; border-radius: 11px; color: inherit; background: #f8faf8; text-align: left; cursor: pointer; }
+.birthday-recent-item:hover { border-color: #d3e4d7; background: #f2f8f3; }
+.birthday-recent-item:focus-visible,.birthday-back-button:focus-visible,.birthday-reaction-button:focus-visible,.birthday-reply-button:focus-visible { outline: 3px solid #7bb98b; outline-offset: 2px; }
+.birthday-community-avatar { display: inline-grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; overflow: hidden; border-radius: 50%; color: #267343; background: #e7f2e9; font-size: 15px; font-weight: 700; }
+.birthday-community-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.birthday-recent-copy { display: grid; min-width: 0; flex: 1; gap: 5px; }
+.birthday-recent-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.birthday-recent-meta strong { color: #293d32; font-size: 13px; }
+.birthday-recent-meta time { flex: 0 0 auto; color: #849086; font-size: 11px; }
+.birthday-recent-message { overflow: hidden; color: #526074; font-size: 13px; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+.birthday-recent-celebrant { color: #738078; font-size: 11px; }
+.birthday-recent-celebrant strong { color: #39744c; }
+
+.birthday-community-page { width: min(820px, 100%); margin: 0 auto; padding: 26px 0 48px; }
+.birthday-back-button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; border: 0; color: #34734a; background: transparent; font-size: 13px; font-weight: 700; cursor: pointer; }
+.birthday-back-button svg { transform: rotate(180deg); }
+.birthday-post-card,.birthday-discussion-card { margin-top: 14px; padding: 22px; border: 1px solid #e2eae4; border-radius: 16px; background: #fff; box-shadow: 0 7px 24px rgba(32,66,44,.04); }
+.birthday-post-heading { display: flex; align-items: center; gap: 16px; }
+.birthday-community-avatar.birthday-post-avatar { width: 72px; height: 72px; flex-basis: 72px; font-size: 26px; }
+.birthday-post-heading h1 { margin: 5px 0 4px; color: #1d392b; font-size: clamp(22px, 4vw, 30px); }
+.birthday-post-heading p { margin: 0; color: #738078; font-size: 13px; }
+.birthday-post-card > .birthday-reaction-row { margin: 20px 0 0 88px; }
+.birthday-discussion-heading h2 { font-size: 20px; }
+.birthday-comment-count { padding: 6px 10px; border-radius: 20px; color: #3d7550; background: #eff7f0; font-size: 11px; font-weight: 700; }
+.birthday-visibility-note { margin: 10px 0 18px; color: #7a8792; font-size: 12px; line-height: 1.55; }
+.birthday-comment-form { display: flex; align-items: flex-start; gap: 11px; padding-bottom: 20px; border-bottom: 1px solid #edf0ed; }
+.birthday-comment-compose { min-width: 0; flex: 1; }
+.birthday-comment-compose textarea { display: block; width: 100%; min-height: 88px; resize: vertical; padding: 11px 12px; border: 1px solid #dfe7e0; border-radius: 10px; color: #293849; background: #fbfcfb; font: inherit; font-size: 13px; line-height: 1.5; }
+.birthday-comment-compose textarea:focus { border-color: #70a980; outline: 3px solid rgba(112,169,128,.15); }
+.birthday-comment-form-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; color: #89938e; font-size: 11px; }
+.birthday-comment-form-footer .button { min-height: 36px; padding: 8px 15px; font-size: 12px; }
+.birthday-replying-to { display: flex; align-items: center; gap: 4px; margin-bottom: 7px; color: #788496; font-size: 12px; }
+.birthday-replying-to strong { color: #34734a; }
+.birthday-replying-to button { margin-left: auto; border: 0; color: #788496; background: transparent; font-size: 19px; cursor: pointer; }
+.birthday-comment-list { display: grid; gap: 20px; padding-top: 20px; }
+.birthday-comment { display: flex; align-items: flex-start; gap: 10px; }
+.birthday-comment-main { min-width: 0; flex: 1; }
+.birthday-comment-bubble { display: inline-block; max-width: 100%; padding: 10px 13px; border-radius: 4px 14px 14px 14px; background: #f3f6f3; }
+.birthday-comment-bubble strong { color: #304337; font-size: 12px; }
+.birthday-comment-bubble p { margin: 4px 0 0; color: #4b5864; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
+.birthday-comment-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin: 6px 0 0 3px; }
+.birthday-comment-actions > time { color: #88938d; font-size: 10px; }
+.birthday-reaction-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.birthday-reaction-button { display: inline-flex; min-width: 29px; min-height: 26px; align-items: center; justify-content: center; gap: 4px; padding: 3px 6px; border: 1px solid #e4e9e5; border-radius: 16px; color: #66746b; background: #fff; font-size: 11px; cursor: pointer; }
+.birthday-reaction-button:hover { border-color: #bad8c0; background: #f6faf6; }
+.birthday-reaction-button.is-selected { border-color: #9dc8a6; color: #286d3f; background: #eaf5ec; }
+.birthday-reaction-button:disabled { opacity: .6; cursor: wait; }
+.birthday-reply-button { padding: 3px 2px; border: 0; color: #3a7750; background: transparent; font-size: 11px; font-weight: 700; cursor: pointer; }
+.birthday-replies { display: grid; gap: 16px; margin: 14px 0 0 16px; padding-left: 13px; border-left: 2px solid #e9f0e9; }
+.birthday-replies .birthday-community-avatar { width: 34px; height: 34px; flex-basis: 34px; font-size: 13px; }
+.birthday-first-comment { margin: 22px 0 4px; color: #76827b; font-size: 13px; text-align: center; }
+.birthday-action-error,.birthday-community-error p { color: #9a3e39; font-size: 12px; line-height: 1.5; }
+.birthday-community-loading { padding: 30px 0; color: #758179; text-align: center; }
+.birthday-community-error { width: min(820px, 100%); margin: 0 auto; padding: 28px 0; }
+.birthday-community-error h1 { margin-bottom: 8px; color: #293d32; }
+
+@media (max-width: 620px) {
+  .birthday-recent { padding: 15px; }
+  .birthday-recent-heading h2 { font-size: 17px; }
+  .birthday-recent-item { gap: 9px; padding: 10px 8px; }
+  .birthday-recent-meta { align-items: flex-start; }
+  .birthday-recent-meta strong { font-size: 12px; }
+  .birthday-recent-meta time { font-size: 10px; }
+  .birthday-recent-message { font-size: 12px; }
+  .birthday-community-page { padding: 14px 0 32px; }
+  .birthday-post-card,.birthday-discussion-card { padding: 16px 13px; border-radius: 12px; }
+  .birthday-community-avatar.birthday-post-avatar { width: 58px; height: 58px; flex-basis: 58px; }
+  .birthday-post-heading { gap: 11px; }
+  .birthday-post-heading h1 { font-size: 21px; }
+  .birthday-post-heading p { font-size: 12px; }
+  .birthday-post-card > .birthday-reaction-row { margin-left: 0; }
+  .birthday-discussion-heading h2 { font-size: 18px; }
+  .birthday-comment-form { gap: 8px; }
+  .birthday-comment-form > .birthday-community-avatar { width: 34px; height: 34px; flex-basis: 34px; }
+  .birthday-replies { margin-left: 4px; padding-left: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .birthday-recent-item { scroll-behavior: auto; }
+}

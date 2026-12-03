@@ -161,6 +161,41 @@ export function fetchTodayBirthdayCelebrants(accessToken, { signal } = {}) {
   return request('/birthdays/today', { accessToken, signal })
 }
 
+export function fetchBirthdayCommunity(celebrantId, accessToken, { signal } = {}) {
+  return request(`/birthdays/${encodeURIComponent(celebrantId)}/community`, { accessToken, signal })
+}
+
+export function fetchRecentBirthdayComments(accessToken, { signal } = {}) {
+  return request('/birthdays/comments/recent', { accessToken, signal })
+}
+
+export function createBirthdayComment(celebrantId, content, parentCommentId, accessToken) {
+  return request(`/birthdays/${encodeURIComponent(celebrantId)}/comments`, {
+    method: 'POST',
+    body: { content, parentCommentId },
+    accessToken,
+  })
+}
+
+export function updateBirthdayPostReaction(celebrantId, reaction, accessToken) {
+  return request(`/birthdays/${encodeURIComponent(celebrantId)}/reactions`, {
+    method: reaction ? 'PUT' : 'DELETE',
+    ...(reaction ? { body: { reaction } } : {}),
+    accessToken,
+  })
+}
+
+export function updateBirthdayCommentReaction(celebrantId, commentId, reaction, accessToken) {
+  return request(
+    `/birthdays/${encodeURIComponent(celebrantId)}/comments/${encodeURIComponent(commentId)}/reactions`,
+    {
+      method: reaction ? 'PUT' : 'DELETE',
+      ...(reaction ? { body: { reaction } } : {}),
+      accessToken,
+    },
+  )
+}
+
 export function fetchCurrentEvangelismReport(accessToken, { signal } = {}) {
   return request('/worker/evangelism-report', { accessToken, signal })
 }

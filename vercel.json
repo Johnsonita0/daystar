@@ -9,6 +9,8 @@
     { "source": "/app/guest/", "destination": "/" },
     { "source": "/app/workers", "destination": "/" },
     { "source": "/app/workers/", "destination": "/" },
+    { "source": "/app/birthdays/:celebrantId", "destination": "/" },
+    { "source": "/app/birthdays/:celebrantId/", "destination": "/" },
     { "source": "/app/", "destination": "/" },
     { "source": "/app", "destination": "/" },
     { "source": "/register", "destination": "/" },

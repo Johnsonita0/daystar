@@ -11,6 +11,9 @@
 .birthday-celebrant-date { color: #a76a1b; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
 .birthday-celebrant-copy h3 { margin: 7px 0; color: #19392b; font-size: 22px; }
 .birthday-celebrant-copy p { max-width: 540px; margin: 0; color: #68778a; font-size: 12px; line-height: 1.65; }
+.birthday-discussion-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; padding: 7px 10px; border: 1px solid #cfe2d2; border-radius: 20px; color: #2f7044; background: #f5faf5; font-size: 11px; font-weight: 700; cursor: pointer; }
+.birthday-discussion-link:hover { border-color: #9dc8a6; background: #eaf5ec; }
+.birthday-discussion-link svg { transform: rotate(180deg); }
 .birthday-celebration-spark { position: absolute; top: 20px; right: 24px; color: #d7a64e; font-size: 22px; }
 .birthday-carousel-arrow { position: absolute; z-index: 1; top: 50%; display: grid; width: 32px; height: 32px; place-items: center; transform: translateY(-50%); border: 1px solid #e1e9e2; border-radius: 50%; color: #287447; background: #fff; cursor: pointer; font-size: 22px; line-height: 1; }
 .birthday-carousel-arrow:hover { border-color: #b7d6bd; background: #f3faf4; }

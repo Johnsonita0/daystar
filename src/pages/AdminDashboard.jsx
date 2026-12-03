@@ -3,6 +3,8 @@ import Icon from '../components/Icon.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import AdsBoard from '../components/AdsBoard.jsx'
 import AdminBirthdayReminders from '../components/AdminBirthdayReminders.jsx'
+import TodayBirthdayCelebrations from '../components/TodayBirthdayCelebrations.jsx'
+import RecentBirthdayComments from '../components/RecentBirthdayComments.jsx'
 import AdminBirthdaySmsSettings from '../components/AdminBirthdaySmsSettings.jsx'
 import AdminEvangelismReports from './AdminEvangelismReports.jsx'
 import DashboardUpdatesCarousel from '../components/DashboardUpdatesCarousel.jsx'
@@ -27,7 +29,14 @@ function formatDate(value) {
   }).format(new Date(value))
 }
 
-export default function AdminDashboard({ user, accessToken, onNavigate, menuItems, section = 'Overview' }) {
+export default function AdminDashboard({
+  user,
+  accessToken,
+  onNavigate,
+  menuItems,
+  onOpenBirthdayDiscussion,
+  section = 'Overview',
+}) {
   if (section === 'Offering') return <AdminOffering accessToken={accessToken} />
   if (section === 'Members') return <AdminMembers accessToken={accessToken} user={user} />
   if (section === 'Evangelism Reports') return <AdminEvangelismReports accessToken={accessToken} />
@@ -38,10 +47,26 @@ export default function AdminDashboard({ user, accessToken, onNavigate, menuItem
     return <AdminContent accessToken={accessToken} section={section} />
   }
   if (section === 'Live Stream') return <AdminLiveStream accessToken={accessToken} />
-  return <AdminOverview user={user} accessToken={accessToken} onNavigate={onNavigate} menuItems={menuItems} section={section} />
+  return (
+    <AdminOverview
+      user={user}
+      accessToken={accessToken}
+      onNavigate={onNavigate}
+      menuItems={menuItems}
+      onOpenBirthdayDiscussion={onOpenBirthdayDiscussion}
+      section={section}
+    />
+  )
 }
 
-function AdminOverview({ user, accessToken, onNavigate, menuItems, section }) {
+function AdminOverview({
+  user,
+  accessToken,
+  onNavigate,
+  menuItems,
+  onOpenBirthdayDiscussion,
+  section,
+}) {
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
@@ -187,6 +212,14 @@ function AdminOverview({ user, accessToken, onNavigate, menuItems, section }) {
 
       {section === 'Overview' && (
         <>
+          <TodayBirthdayCelebrations
+            accessToken={accessToken}
+            onOpenCelebrant={onOpenBirthdayDiscussion}
+          />
+          <RecentBirthdayComments
+            accessToken={accessToken}
+            onOpenCelebrant={onOpenBirthdayDiscussion}
+          />
           <AdminBirthdayReminders accessToken={accessToken} onNavigate={onNavigate} />
           <AdminBirthdaySmsSettings accessToken={accessToken} />
           <DashboardUpdatesCarousel

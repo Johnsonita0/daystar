@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import AppShell, { getNavigationForRole } from './layouts/AppShell.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 import BusinessBoard from './pages/BusinessBoard.jsx'
+import BirthdayDiscussionPage from './pages/BirthdayDiscussionPage.jsx'
 import BibleReader from './pages/BibleReader.jsx'
 import BibleNotesPage from './pages/BibleNotesPage.jsx'
 import MemberIdCardPage from './pages/MemberIdCardPage.jsx'
@@ -72,6 +73,7 @@ const pageTitles = {
   Settings: 'Settings',
   Offering: 'Offering',
   'Department Management': 'Department management',
+  'Birthday Discussion': 'Birthday discussion',
 }
 
 const guestResourcePages = {
@@ -94,11 +96,19 @@ function normalizePathname(pathname) {
   return pathname.replace(/\/+$/, '') || '/'
 }
 
+function getBirthdayCelebrantId(pathname) {
+  const match = normalizePathname(pathname).match(
+    /^\/app\/birthdays\/([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i,
+  )
+  return match?.[1] || null
+}
+
 function isGuestPath(pathname) {
   return normalizePathname(pathname) === '/app/guest'
 }
 
 function getInitialPage() {
+  if (getBirthdayCelebrantId(window.location.pathname)) return 'Birthday Discussion'
   if (!isGuestPath(window.location.pathname)) return 'Home'
   const resource = new URLSearchParams(window.location.search).get('resource')
   return Object.hasOwn(guestResourcePages, resource)
@@ -108,6 +118,7 @@ function getInitialPage() {
 
 function isKnownRoute(pathname) {
   return knownRoutes.has(normalizePathname(pathname))
+    || Boolean(getBirthdayCelebrantId(pathname))
 }
 
 function ComingSoon({ page, icon, onBack }) {
@@ -145,6 +156,9 @@ function AppContent() {
   const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [authNotice, setAuthNotice] = useState('')
   const [activePage, setActivePage] = useState(getInitialPage)
+  const [birthdayCelebrantId, setBirthdayCelebrantId] = useState(
+    () => getBirthdayCelebrantId(window.location.pathname),
+  )
   const [isGuest, setIsGuest] = useState(() => isGuestPath(window.location.pathname))
   const [openBusinessRequest, setOpenBusinessRequest] = useState(false)
   const { setCurrentDestination } = useNotifications()
@@ -259,6 +273,13 @@ function AppContent() {
     if (session?.user?.role) {
       if (!isKnownRoute(window.location.pathname)) return
       if (session.user.mustChangePassword) return
+      const celebrantId = getBirthdayCelebrantId(window.location.pathname)
+      if (celebrantId) {
+        setBirthdayCelebrantId(celebrantId)
+        setActivePage('Birthday Discussion')
+        return
+      }
+      setBirthdayCelebrantId(null)
       setActivePage(getNavigationForRole(session.user.role).homePage)
       const basePath = session.user.role === 'admin'
         ? '/admin/'
@@ -271,6 +292,21 @@ function AppContent() {
       }
     }
   }, [session?.user?.id, session?.user?.role])
+
+  useEffect(() => {
+    function syncBirthdayRoute() {
+      const celebrantId = getBirthdayCelebrantId(window.location.pathname)
+      if (celebrantId) {
+        setBirthdayCelebrantId(celebrantId)
+        setActivePage('Birthday Discussion')
+      } else if (activePage === 'Birthday Discussion') {
+        setBirthdayCelebrantId(null)
+        setActivePage(getNavigationForRole(session?.user?.role).homePage)
+      }
+    }
+    window.addEventListener('popstate', syncBirthdayRoute)
+    return () => window.removeEventListener('popstate', syncBirthdayRoute)
+  }, [activePage, session?.user?.role])
 
   async function handleSignIn(credentials) {
     setAuthNotice('')
@@ -398,6 +434,13 @@ function AppContent() {
     role: 'guest',
   }
   const accessToken = session?.accessToken
+  function openBirthdayDiscussion(celebrantId) {
+    if (!getBirthdayCelebrantId(`/app/birthdays/${celebrantId}`)) return
+    setBirthdayCelebrantId(celebrantId)
+    setActivePage('Birthday Discussion')
+    window.history.pushState(null, '', `/app/birthdays/${celebrantId}`)
+  }
+
   if (user.mustChangePassword) {
     return <ChangePasswordPage onChangePassword={handlePasswordChange} onSignOut={handleSignOut} />
   }
@@ -407,6 +450,16 @@ function AppContent() {
     .find((item) => item.label === activePage)?.icon || 'workspace'
   const onNavigate = (page, options = {}) => {
     setOpenBusinessRequest(page === 'Business Board' && options.openRequestForm === true)
+    if (getBirthdayCelebrantId(window.location.pathname)) {
+      const basePath = user.role === 'admin'
+        ? '/admin/'
+        : user.role === 'worker'
+          ? '/app/workers/'
+          : '/app/'
+      window.history.replaceState(null, '', basePath)
+      applyPwaProfile(basePath)
+      setBirthdayCelebrantId(null)
+    }
     setActivePage(page)
   }
   const contentTypeByPage = {
@@ -417,7 +470,17 @@ function AppContent() {
   }
 
   let page
-  if (activePage === 'Settings' && user.role !== 'guest') {
+  if (activePage === 'Birthday Discussion' && birthdayCelebrantId && user.role !== 'guest') {
+    page = (
+      <BirthdayDiscussionPage
+        key={birthdayCelebrantId}
+        celebrantId={birthdayCelebrantId}
+        accessToken={accessToken}
+        user={user}
+        onBack={() => onNavigate(navigation.homePage)}
+      />
+    )
+  } else if (activePage === 'Settings' && user.role !== 'guest') {
     page = <SettingsPage accessToken={accessToken} />
   } else if (activePage === 'Notes' && user.role !== 'guest') {
     page = <BibleNotesPage accessToken={accessToken} profileId={user.id} />
@@ -439,7 +502,7 @@ function AppContent() {
     )
   } else if (activePage === 'Offering') {
     page = user.role === 'admin'
-      ? <AdminDashboard user={user} accessToken={accessToken} onNavigate={onNavigate} menuItems={menuItems} section="Offering" />
+      ? <AdminDashboard user={user} accessToken={accessToken} onNavigate={onNavigate} menuItems={menuItems} onOpenBirthdayDiscussion={openBirthdayDiscussion} section="Offering" />
       : <OfferingPage accessToken={accessToken} />
   } else if (activePage === 'Department Management' && ['member', 'worker'].includes(user.role)) {
     page = <DepartmentManagementPage accessToken={accessToken} />
@@ -473,6 +536,7 @@ function AppContent() {
           user={user}
           accessToken={accessToken}
           onNavigate={onNavigate}
+          onOpenBirthdayDiscussion={openBirthdayDiscussion}
           menuItems={menuItems}
           section={activePage}
         />
@@ -488,10 +552,10 @@ function AppContent() {
     page = <PublishedContentPage contentType={contentTypeByPage[activePage]} title={activePage} />
   } else if (user.role === 'worker') {
     page = activePage === 'Workspace'
-      ? <WorkerDashboard user={user} accessToken={accessToken} menuItems={menuItems} onNavigate={onNavigate} />
+      ? <WorkerDashboard user={user} accessToken={accessToken} menuItems={menuItems} onNavigate={onNavigate} onOpenBirthdayDiscussion={openBirthdayDiscussion} />
       : <ComingSoon page={activePage} icon={activeMenuIcon} onBack={() => onNavigate('Workspace')} />
   } else if (activePage === 'Home') {
-    page = <HomePage user={user} accessToken={accessToken} onNavigate={onNavigate} menuItems={menuItems} />
+    page = <HomePage user={user} accessToken={accessToken} onNavigate={onNavigate} onOpenBirthdayDiscussion={openBirthdayDiscussion} menuItems={menuItems} />
   } else if (activePage === 'Business Board') {
     page = <BusinessBoard accessToken={accessToken} openRequestForm={openBusinessRequest} />
   } else {

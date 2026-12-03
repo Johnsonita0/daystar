@@ -240,7 +240,7 @@ export default function MemberProfilePage({
 
       <form className="admin-form-card" onSubmit={saveBirthday}>
         <h2>Birthday reminders</h2>
-        <p className="admin-muted">Your full date of birth and age stay private from other members. If you save your birthday, only the day and month and your name appear on member and worker dashboards for celebrations. Administrators can view the full date.</p>
+        <p className="admin-muted">Your full date of birth and age stay private from other members. If you save your birthday, only the day and month and your name appear on signed-in parish dashboards for celebrations. Administrators can view the full date.</p>
         <label className="admin-field">
           <span>Date of birth</span>
           <input
@@ -287,7 +287,7 @@ export default function MemberProfilePage({
       {user.role !== 'admin' && (
         <form className="admin-form-card photo-upload-card" onSubmit={changeBirthdayPhoto}>
           <h2>Birthday celebration photo</h2>
-          <p className="admin-muted">This optional photo is shown to signed-in members and workers on your birthday. Your profile photo is used if you do not upload one.</p>
+          <p className="admin-muted">This optional photo is shown to signed-in parish users on your birthday. Your profile photo is used if you do not upload one.</p>
           {user.birthdayPhotoUrl && (
             <div className="birthday-photo-current">
               <img src={user.birthdayPhotoUrl} alt="Your current birthday celebration photo" />
