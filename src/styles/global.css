@@ -21,13 +21,16 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; }
+@supports (height: 100dvh) {
+  body { min-height: 100dvh; }
+}
 button, a { font: inherit; }
 button { color: inherit; }
 button:focus-visible, a:focus-visible { outline: 3px solid #75b887; outline-offset: 3px; }
 
-.app-shell { min-height: 100vh; }
+.app-shell { min-height: 100vh; min-height: 100dvh; }
 .sidebar {
-  width: 252px; height: 100vh; position: fixed; inset: 0 auto 0 0; z-index: 3;
+  width: 252px; height: 100vh; height: 100dvh; position: fixed; inset: 0 auto 0 0; z-index: 3;
   display: flex; flex-direction: column; padding: 27px 19px 18px; background: #fff;
   border-right: 1px solid var(--border);
 }
@@ -63,7 +66,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #75b887; outline-offs
 .profile-link, .icon-button { display: grid; place-items: center; border: 0; background: transparent; color: #748196; cursor: pointer; }
 .profile-link { width: 26px; height: 30px; }
 
-.main-column { min-height: 100vh; margin-left: 252px; }
+.main-column { min-height: 100vh; min-height: 100dvh; margin-left: 252px; }
 .topbar {
   position: sticky; top: 0; z-index: 2; height: 68px; display: flex; align-items: center; justify-content: space-between;
   padding: 0 42px; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--border); backdrop-filter: blur(12px);
