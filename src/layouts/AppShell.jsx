@@ -17,7 +17,6 @@ const navigationByRole = {
       { label: 'Workspace', icon: 'workspace', description: 'Your parish tools and saved activity' },
       { label: 'Department Workspace', icon: 'community', description: 'Operations menus for your departments' },
       { label: 'Community', icon: 'community', description: 'Parish community' },
-      { label: 'Department Management', icon: 'community', description: 'Department controls for Heads of Department' },
       { label: 'Events', icon: 'events', description: 'Programmes and registration' },
       { label: 'Announcements', icon: 'announcements', description: 'Updates from the parish' },
       { label: 'Sermons', icon: 'bible', description: 'Read published sermons' },
