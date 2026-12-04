@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchBusinesses, submitBusinessListing } from '../services/api.js'
 import '../styles/business-board.css'
@@ -9,6 +10,7 @@ import '../styles/business-board.css'
 const categories = ['All', 'Fashion', 'Food', 'Technology', 'Property']
 
 export default function BusinessBoard({ accessToken, openRequestForm = false }) {
+  const realtimeRefresh = useAppDataRefresh(['business_submissions', 'parish_ads'])
   const [query, setQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
   const [showForm, setShowForm] = useState(false)
@@ -43,7 +45,7 @@ export default function BusinessBoard({ accessToken, openRequestForm = false }) 
         if (!controller.signal.aborted) setIsLoading(false)
       })
     return () => controller.abort()
-  }, [activeCategory, query, reloadToken])
+  }, [activeCategory, query, realtimeRefresh, reloadToken])
 
   async function handleSubmit(event) {
     event.preventDefault()

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchBirthdaySmsSettings, saveBirthdaySmsSettings } from '../services/api.js'
 
 export default function AdminBirthdaySmsSettings({ accessToken }) {
+  const realtimeRefresh = useAppDataRefresh(['birthday_sms_settings'])
   const [settings, setSettings] = useState(null)
   const [enabled, setEnabled] = useState(false)
   const [messageTemplate, setMessageTemplate] = useState('')
@@ -35,7 +37,7 @@ export default function AdminBirthdaySmsSettings({ accessToken }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   async function saveSettings(event) {
     event.preventDefault()

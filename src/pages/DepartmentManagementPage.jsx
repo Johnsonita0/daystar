@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
   fetchManagedDepartments,
@@ -19,6 +20,12 @@ function formatRequestDate(value) {
 }
 
 export default function DepartmentManagementPage({ accessToken }) {
+  const realtimeRefresh = useAppDataRefresh([
+    'departments',
+    'department_memberships',
+    'department_affiliation_requests',
+    'user_profiles',
+  ])
   const [departments, setDepartments] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -45,7 +52,7 @@ export default function DepartmentManagementPage({ accessToken }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   async function reviewRequest(department, affiliation, decision) {
     const key = `request:${affiliation.id}`

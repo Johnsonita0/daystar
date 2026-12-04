@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { defaultLandingContent } from '../data/landingDefaults.js'
 import {
@@ -27,6 +28,7 @@ function Field({ label, value, onChange, multiline = false, maxLength }) {
 }
 
 export default function AdminLandingPage({ accessToken }) {
+  const realtimeRefresh = useAppDataRefresh(['landing_page_content'])
   const [content, setContent] = useState(() => cloneContent(defaultLandingContent))
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -53,7 +55,7 @@ export default function AdminLandingPage({ accessToken }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   function update(path, value) {
     setContent((current) => {

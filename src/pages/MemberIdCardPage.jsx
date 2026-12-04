@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import { fetchOwnIdCard } from '../services/api.js'
 import '../styles/member-id-card.css'
 
@@ -17,6 +18,7 @@ function formatMembershipDate(value) {
 }
 
 export default function MemberIdCardPage({ accessToken }) {
+  const realtimeRefresh = useAppDataRefresh(['user_profiles', 'department_memberships'])
   const [card, setCard] = useState(null)
   const [qrCode, setQrCode] = useState('')
   const [loading, setLoading] = useState(true)
@@ -46,7 +48,7 @@ export default function MemberIdCardPage({ accessToken }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken])
+  }, [accessToken, realtimeRefresh])
 
   useEffect(() => {
     if (!card?.id) return undefined

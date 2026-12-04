@@ -7,6 +7,7 @@ import RecentBirthdayComments from '../components/RecentBirthdayComments.jsx'
 import DashboardUpdatesCarousel from '../components/DashboardUpdatesCarousel.jsx'
 import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import SavedPhotoCarousel from '../components/SavedPhotoCarousel.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchDashboard } from '../services/api.js'
 import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
@@ -28,20 +29,23 @@ export default function HomePage({
   onOpenBirthdayDiscussion,
   menuItems,
 }) {
+  const realtimeRefresh = useAppDataRefresh()
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
   useToastMessages([
     { key: 'dashboard-error', message: loadError },
   ])
   useEffect(() => {
     const controller = new AbortController()
+    setLoadError('')
     fetchDashboard({ signal: controller.signal })
       .then(setDashboard)
       .catch((error) => {
         if (error.name !== 'AbortError') setLoadError(error.message)
       })
     return () => controller.abort()
-  }, [])
+  }, [realtimeRefresh, reloadToken])
 
   if (loadError) {
     return (
@@ -49,7 +53,7 @@ export default function HomePage({
         <AdsBoard onNavigate={onNavigate} />
         <section className="dashboard-error">
           <h1>We couldn’t load your parish dashboard</h1>
-          <button className="button button-primary" onClick={() => window.location.reload()}>Try again</button>
+          <button className="button button-primary" onClick={() => setReloadToken((token) => token + 1)}>Try again</button>
         </section>
       </div>
     )

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import Icon from '../components/Icon.jsx'
 import {
   fetchAdminOfferingAccounts,
@@ -10,6 +11,7 @@ import {
 import '../styles/offering.css'
 
 export default function AdminOffering({ accessToken }) {
+  const realtimeRefresh = useAppDataRefresh(['offering_accounts'])
   const [accounts, setAccounts] = useState([])
   const [banks, setBanks] = useState([])
   const [form, setForm] = useState({ label: '', bankCode: '', accountNumber: '', accountName: '', active: true })
@@ -41,7 +43,7 @@ export default function AdminOffering({ accessToken }) {
       if (!controller.signal.aborted) setLoading(false)
     })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   function updateField(field, value) {
     setForm((current) => ({ ...current, [field]: value }))

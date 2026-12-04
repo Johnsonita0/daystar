@@ -89,6 +89,7 @@ const navigationByRole = {
       { label: 'Offering', icon: 'offering', description: 'Manage approved parish offering account details' },
       { label: 'Visit Planner', icon: 'events', description: 'Review prospective visitor requests' },
       { label: 'Departments', icon: 'community', description: 'Manage department members and leaders' },
+      { label: 'Community', icon: 'community', description: 'Join birthday discussions and private group chats' },
       { label: 'Evangelism Reports', icon: 'community', description: 'Review weekly worker reports and follow up' },
       { label: 'Content', icon: 'bible', description: 'Publish sermons, lessons and devotionals' },
       { label: 'Announcements', icon: 'announcements', description: 'Publish parish updates' },
@@ -133,7 +134,15 @@ function ProfileAvatar({ className, displayName, user }) {
   )
 }
 
-export default function AppShell({ activePage, onNavigate, onSignOut, user, children }) {
+export default function AppShell({
+  activePage,
+  onNavigate,
+  onSignOut,
+  onRefresh,
+  realtimeStatus,
+  user,
+  children,
+}) {
   const navigation = getNavigationForRole(user.role)
   const displayName = getDisplayName(user)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
@@ -237,6 +246,29 @@ export default function AppShell({ activePage, onNavigate, onSignOut, user, chil
           </div>
           <div className="topbar-actions">
             <span className="member-badge"><span /> {navigation.workspace}</span>
+            <span
+              className={`live-update-status is-${realtimeStatus}`}
+              role="status"
+              aria-label={realtimeStatus === 'connected'
+                ? 'Live updates connected'
+                : realtimeStatus === 'unavailable'
+                  ? 'Live updates unavailable'
+                  : 'Connecting live updates'}
+              title={realtimeStatus === 'connected'
+                ? 'Live updates connected'
+                : realtimeStatus === 'unavailable'
+                  ? 'Live updates unavailable'
+                  : 'Connecting live updates'}
+            ><span /></span>
+            <button
+              className="icon-button refresh-button"
+              aria-label="Refresh current page data"
+              title="Refresh current page data"
+              onClick={onRefresh}
+              type="button"
+            >
+              <Icon name="refresh" size={19} />
+            </button>
             {user.role !== 'guest' && <button
               className="icon-button notification-button"
               aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import { fetchAdminBirthdays } from '../services/api.js'
 import { useNotifications } from './Toast.jsx'
 import { formatBirthdayDate, getDaysUntilBirthday, getLocalDateKey } from '../utils/birthdays.js'
@@ -10,6 +11,7 @@ function millisecondsUntilTomorrow() {
 }
 
 export default function AdminBirthdayReminders({ accessToken, onNavigate }) {
+  const realtimeRefresh = useAppDataRefresh(['user_profiles'])
   const [birthdays, setBirthdays] = useState([])
   const [loadError, setLoadError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -56,7 +58,7 @@ export default function AdminBirthdayReminders({ accessToken, onNavigate }) {
       controller.abort()
       window.clearTimeout(midnightTimer)
     }
-  }, [accessToken, notifyOnce, reloadToken, today])
+  }, [accessToken, notifyOnce, realtimeRefresh, reloadToken, today])
 
   return (
     <section className="birthday-reminders" aria-labelledby="birthday-reminders-title">

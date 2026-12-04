@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import {
   createBirthdayComment,
   fetchBirthdayCommunity,
@@ -92,6 +93,12 @@ export default function BirthdayDiscussionPage({
   user,
   onBack,
 }) {
+  const realtimeRefresh = useAppDataRefresh([
+    'birthday_comments',
+    'birthday_post_reactions',
+    'birthday_comment_reactions',
+    'user_profiles',
+  ])
   const [community, setCommunity] = useState(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -127,7 +134,7 @@ export default function BirthdayDiscussionPage({
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, celebrantId, reloadToken])
+  }, [accessToken, celebrantId, realtimeRefresh, reloadToken])
 
   async function handleSubmit(event) {
     event.preventDefault()

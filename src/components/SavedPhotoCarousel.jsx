@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import useToastMessages from '../hooks/useToastMessages.js'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import { fetchSavedServicePhotos } from '../services/api.js'
 import '../styles/photo-gallery.css'
 
 export default function SavedPhotoCarousel({ accessToken, onNavigate }) {
+  const realtimeRefresh = useAppDataRefresh(['member_saved_service_photos', 'service_photos'])
   const [photos, setPhotos] = useState([])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -24,7 +26,7 @@ export default function SavedPhotoCarousel({ accessToken, onNavigate }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   useEffect(() => {
     if (photos.length < 2) return undefined

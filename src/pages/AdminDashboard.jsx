@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import Icon from '../components/Icon.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import AdsBoard from '../components/AdsBoard.jsx'
@@ -67,6 +68,12 @@ function AdminOverview({
   onOpenBirthdayDiscussion,
   section,
 }) {
+  const realtimeRefresh = useAppDataRefresh([
+    'business_submissions',
+    'parish_ads',
+    'user_profiles',
+    'visitor_plans',
+  ])
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
@@ -88,7 +95,7 @@ function AdminOverview({
         if (error.name !== 'AbortError') setLoadError(error.message)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   async function handleReview(advertId, status) {
     setBusyId(advertId)

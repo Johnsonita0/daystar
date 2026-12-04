@@ -12,6 +12,7 @@ import GuestHomePage from './pages/GuestHomePage.jsx'
 import LiveStreamPage from './pages/LiveStreamPage.jsx'
 import MemberApplicationPage from './pages/MemberApplicationPage.jsx'
 import MemberProfilePage from './pages/MemberProfilePage.jsx'
+import CommunityPage from './pages/CommunityPage.jsx'
 import DepartmentManagementPage from './pages/DepartmentManagementPage.jsx'
 import DepartmentWorkspacePage from './pages/DepartmentWorkspacePage.jsx'
 import WorkerEvangelismReport from './pages/WorkerEvangelismReport.jsx'
@@ -28,8 +29,10 @@ import NotFoundPage from './pages/NotFoundPage.jsx'
 import Icon from './components/Icon.jsx'
 import { notifyToast, ToastProvider, useNotifications } from './components/Toast.jsx'
 import useToastMessages from './hooks/useToastMessages.js'
+import { notifyAppDataChanged } from './hooks/useAppDataRefresh.js'
 import {
   changeFirstPassword,
+  fetchRealtimeConfig,
   fetchSignedInUser,
   requestSignInCode,
   refreshSession,
@@ -98,7 +101,7 @@ function normalizePathname(pathname) {
 
 function getBirthdayCelebrantId(pathname) {
   const match = normalizePathname(pathname).match(
-    /^\/app\/birthdays\/([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i,
+    /^\/(?:app|admin)\/birthdays\/([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i,
   )
   return match?.[1] || null
 }
@@ -154,15 +157,67 @@ export default function App() {
 function AppContent() {
   const [session, setSession] = useState(null)
   const [isCheckingSession, setIsCheckingSession] = useState(true)
+  const [realtimeStatus, setRealtimeStatus] = useState('connecting')
   const [authNotice, setAuthNotice] = useState('')
   const [activePage, setActivePage] = useState(getInitialPage)
   const [birthdayCelebrantId, setBirthdayCelebrantId] = useState(
     () => getBirthdayCelebrantId(window.location.pathname),
   )
+  const [birthdayReturnPage, setBirthdayReturnPage] = useState(null)
   const [isGuest, setIsGuest] = useState(() => isGuestPath(window.location.pathname))
   const [openBusinessRequest, setOpenBusinessRequest] = useState(false)
   const { setCurrentDestination } = useNotifications()
   useToastMessages([{ key: 'auth-notice', message: authNotice }])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+    let realtimeClient
+    let channel
+
+    fetchRealtimeConfig({ signal: controller.signal })
+      .then(async ({ url, anonKey }) => {
+        if (!active) return
+        const { createClient } = await import('@supabase/supabase-js')
+        if (!active) return
+        realtimeClient = createClient(url, anonKey)
+        channel = realtimeClient
+          .channel('daystar-app', { config: { private: false } })
+          .on('broadcast', { event: 'data_changed' }, ({ payload }) => notifyAppDataChanged(payload))
+          .subscribe((status) => {
+            if (active) setRealtimeStatus(status === 'SUBSCRIBED' ? 'connected' : 'unavailable')
+          })
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          console.error('Live updates could not be configured:', error)
+          if (active) setRealtimeStatus('unavailable')
+        }
+      })
+
+    return () => {
+      active = false
+      controller.abort()
+      if (channel && realtimeClient) realtimeClient.removeChannel(channel)
+    }
+  }, [])
+
+  useEffect(() => {
+    function refreshWhenAvailable() {
+      if (navigator.onLine !== false && document.visibilityState === 'visible') {
+        notifyAppDataChanged()
+      }
+    }
+
+    window.addEventListener('focus', refreshWhenAvailable)
+    window.addEventListener('online', refreshWhenAvailable)
+    document.addEventListener('visibilitychange', refreshWhenAvailable)
+    return () => {
+      window.removeEventListener('focus', refreshWhenAvailable)
+      window.removeEventListener('online', refreshWhenAvailable)
+      document.removeEventListener('visibilitychange', refreshWhenAvailable)
+    }
+  }, [])
 
   useEffect(() => {
     setCurrentDestination(activePage)
@@ -301,12 +356,13 @@ function AppContent() {
         setActivePage('Birthday Discussion')
       } else if (activePage === 'Birthday Discussion') {
         setBirthdayCelebrantId(null)
-        setActivePage(getNavigationForRole(session?.user?.role).homePage)
+        setActivePage(birthdayReturnPage || getNavigationForRole(session?.user?.role).homePage)
+        setBirthdayReturnPage(null)
       }
     }
     window.addEventListener('popstate', syncBirthdayRoute)
     return () => window.removeEventListener('popstate', syncBirthdayRoute)
-  }, [activePage, session?.user?.role])
+  }, [activePage, birthdayReturnPage, session?.user?.role])
 
   async function handleSignIn(credentials) {
     setAuthNotice('')
@@ -435,10 +491,12 @@ function AppContent() {
   }
   const accessToken = session?.accessToken
   function openBirthdayDiscussion(celebrantId) {
-    if (!getBirthdayCelebrantId(`/app/birthdays/${celebrantId}`)) return
+    const basePath = user.role === 'admin' ? '/admin' : '/app'
+    if (!getBirthdayCelebrantId(`${basePath}/birthdays/${celebrantId}`)) return
+    setBirthdayReturnPage(activePage)
     setBirthdayCelebrantId(celebrantId)
     setActivePage('Birthday Discussion')
-    window.history.pushState(null, '', `/app/birthdays/${celebrantId}`)
+    window.history.pushState(null, '', `${basePath}/birthdays/${celebrantId}`)
   }
 
   if (user.mustChangePassword) {
@@ -470,14 +528,26 @@ function AppContent() {
   }
 
   let page
-  if (activePage === 'Birthday Discussion' && birthdayCelebrantId && user.role !== 'guest') {
+  if (activePage === 'Community' && user.role !== 'guest') {
+    page = (
+      <CommunityPage
+        accessToken={accessToken}
+        user={user}
+        onOpenBirthdayDiscussion={openBirthdayDiscussion}
+      />
+    )
+  } else if (activePage === 'Birthday Discussion' && birthdayCelebrantId && user.role !== 'guest') {
     page = (
       <BirthdayDiscussionPage
         key={birthdayCelebrantId}
         celebrantId={birthdayCelebrantId}
         accessToken={accessToken}
         user={user}
-        onBack={() => onNavigate(navigation.homePage)}
+        onBack={() => {
+          const returnPage = birthdayReturnPage || navigation.homePage
+          setBirthdayReturnPage(null)
+          onNavigate(returnPage)
+        }}
       />
     )
   } else if (activePage === 'Settings' && user.role !== 'guest') {
@@ -567,6 +637,8 @@ function AppContent() {
       activePage={activePage}
       onNavigate={onNavigate}
       onSignOut={handleSignOut}
+      onRefresh={notifyAppDataChanged}
+      realtimeStatus={realtimeStatus}
       user={user}
     >
       {page}

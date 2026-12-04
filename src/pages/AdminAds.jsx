@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import { createAdminAd, fetchAdminAds, updateAdminAdStatus } from '../services/api.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import '../styles/admin-management.css'
 
 export default function AdminAds({ accessToken }) {
+  const realtimeRefresh = useAppDataRefresh(['parish_ads'])
   const [ads, setAds] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -31,7 +33,7 @@ export default function AdminAds({ accessToken }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   async function createAd(event) {
     event.preventDefault()

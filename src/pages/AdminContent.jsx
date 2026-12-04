@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import FileDropzone from '../components/FileDropzone.jsx'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
@@ -29,6 +30,7 @@ function formatDate(value) {
 }
 
 export default function AdminContent({ accessToken, section }) {
+  const realtimeRefresh = useAppDataRefresh(['parish_content'])
   const [filter, setFilter] = useState(section === 'Announcements' ? 'announcement' : '')
   const [formType, setFormType] = useState(section === 'Announcements' ? 'announcement' : 'sermon')
   const [mediaType, setMediaType] = useState('audio')
@@ -61,7 +63,7 @@ export default function AdminContent({ accessToken, section }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, filter, reloadToken])
+  }, [accessToken, filter, realtimeRefresh, reloadToken])
 
   async function createPost(event) {
     event.preventDefault()

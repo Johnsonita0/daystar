@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchAdminLiveStream, updateAdminLiveStream } from '../services/api.js'
@@ -7,12 +8,14 @@ import '../styles/admin-management.css'
 const emptyStream = { title: 'Sunday Service', platform: 'youtube', streamUrl: '', isLive: false }
 
 export default function AdminLiveStream({ accessToken }) {
+  const realtimeRefresh = useAppDataRefresh(['live_stream_settings'])
   const [stream, setStream] = useState(emptyStream)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [reloadToken, setReloadToken] = useState(0)
   useToastMessages([
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
@@ -33,7 +36,7 @@ export default function AdminLiveStream({ accessToken }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   async function saveStream(event) {
     event.preventDefault()
@@ -69,7 +72,7 @@ export default function AdminLiveStream({ accessToken }) {
         <span className={`admin-status-pill ${stream.isLive ? 'admin-status-active' : 'admin-status-draft'}`}>{stream.isLive ? 'Live' : 'Offline'}</span>
       </header>
 
-      {loadError && <button className="text-link" onClick={() => window.location.reload()} type="button">Retry loading stream settings</button>}
+      {loadError && <button className="text-link" onClick={() => setReloadToken((token) => token + 1)} type="button">Retry loading stream settings</button>}
       {loading ? <p className="dashboard-loading" role="status">Loading stream settings…</p> : (
         <form className="admin-form-card" onSubmit={saveStream}>
           <h2>Service stream settings</h2>

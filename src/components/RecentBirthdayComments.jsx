@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import { fetchRecentBirthdayComments } from '../services/api.js'
 import { formatBirthdayTimestamp } from '../utils/birthdayCommunity.js'
 import '../styles/birthday-community.css'
@@ -15,6 +16,12 @@ function Avatar({ person }) {
 }
 
 export default function RecentBirthdayComments({ accessToken, onOpenCelebrant }) {
+  const realtimeRefresh = useAppDataRefresh([
+    'birthday_comments',
+    'birthday_post_reactions',
+    'birthday_comment_reactions',
+    'user_profiles',
+  ])
   const [comments, setComments] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -39,7 +46,7 @@ export default function RecentBirthdayComments({ accessToken, onOpenCelebrant })
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   return (
     <section className="birthday-recent" aria-labelledby="birthday-recent-title">

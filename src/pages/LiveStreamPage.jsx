@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import { fetchLiveStream } from '../services/api.js'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import '../styles/admin-management.css'
 
 export default function LiveStreamPage() {
+  const realtimeRefresh = useAppDataRefresh(['live_stream_settings'])
   const [stream, setStream] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -24,7 +26,7 @@ export default function LiveStreamPage() {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [reloadToken])
+  }, [realtimeRefresh, reloadToken])
 
   return (
     <section className="published-content-page">

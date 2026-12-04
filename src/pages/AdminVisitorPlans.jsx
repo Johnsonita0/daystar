@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchAdminVisitorPlans, replyToVisitorPlan, updateVisitorPlanStatus } from '../services/api.js'
@@ -16,6 +17,7 @@ function getWhatsAppLink(plan) {
 }
 
 export default function AdminVisitorPlans({ accessToken }) {
+  const realtimeRefresh = useAppDataRefresh(['visitor_plans', 'user_profiles'])
   const [plans, setPlans] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -43,7 +45,7 @@ export default function AdminVisitorPlans({ accessToken }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   async function sendReply(event, plan) {
     event.preventDefault()

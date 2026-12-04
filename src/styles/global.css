@@ -78,6 +78,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid #75b887; outline-offs
 .topbar-actions { display: flex; align-items: center; gap: 20px; }
 .member-badge { display: flex; align-items: center; gap: 7px; color: #607087; font-size: 11px; }
 .member-badge span { width: 7px; height: 7px; border-radius: 50%; background: #37a990; box-shadow: 0 0 0 3px #e6f4f0; }
+.live-update-status { display: grid; width: 8px; height: 8px; border-radius: 50%; background: #d97738; }
+.live-update-status > span { width: 100%; height: 100%; border-radius: inherit; }
+.live-update-status.is-connected { background: #37a990; box-shadow: 0 0 0 3px #e6f4f0; }
+.live-update-status.is-unavailable { background: #b94a48; box-shadow: 0 0 0 3px #f8e9e9; }
+.refresh-button:hover { color: #197746; }
 .icon-button { width: 32px; height: 32px; position: relative; }
 .notification-count { position: absolute; top: -4px; right: -7px; min-width: 17px; height: 17px; padding: 0 4px; display: grid; place-items: center; border: 2px solid #fff; border-radius: 10px; color: #fff; background: #d97738; font-size: 9px; font-weight: 700; line-height: 1; }
 .notification-button:hover { color: #197746; }

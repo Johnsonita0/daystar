@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
   fetchAdminEvangelismReports,
@@ -58,6 +59,7 @@ function downloadCsv(filename, rows) {
 }
 
 export default function AdminEvangelismReports({ accessToken }) {
+  const realtimeRefresh = useAppDataRefresh(['evangelism_reports', 'user_profiles'])
   const [weekStart, setWeekStart] = useState(currentLagosWeekStart)
   const [reportSet, setReportSet] = useState(null)
   const [drafts, setDrafts] = useState({})
@@ -94,7 +96,7 @@ export default function AdminEvangelismReports({ accessToken }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, weekStart, reloadToken])
+  }, [accessToken, realtimeRefresh, weekStart, reloadToken])
 
   async function saveReview(event, report) {
     event.preventDefault()

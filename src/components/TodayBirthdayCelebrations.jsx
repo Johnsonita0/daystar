@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from './Icon.jsx'
 import IllustratedEmptyState from './IllustratedEmptyState.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import { fetchTodayBirthdayCelebrants } from '../services/api.js'
 import '../styles/birthday-celebrations.css'
 
@@ -28,6 +29,7 @@ function getTagline(celebrant) {
 }
 
 export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant }) {
+  const realtimeRefresh = useAppDataRefresh(['user_profiles'])
   const [celebrants, setCelebrants] = useState([])
   const [activeIndex, setActiveIndex] = useState(0)
   const [error, setError] = useState('')
@@ -52,7 +54,7 @@ export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   useEffect(() => {
     if (celebrants.length < 2) return undefined

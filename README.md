@@ -48,6 +48,12 @@ in a downloadable CSV; share these credentials privately.
 Application success and error messages use dismissible toasts. The notification
 bell keeps recent notices in a modal; selecting a notice opens the related
 workspace page. Browser online/offline changes are also announced.
+The signed-in workspace refresh control reloads the current view, while the
+live-update indicator shows whether connected clients can receive database
+change notifications.
+**Community** includes Birthday Discussion and private chats for each department
+and assigned Men, Women, and Teenagers & Youth groups. Department membership
+controls department-room access; administrators manage interest-group access.
 
 The guest PWA caches Bible catalogs and chapters as they are read, plus
 published devotionals, Sunday School lessons, and their images. Signed-in Bible

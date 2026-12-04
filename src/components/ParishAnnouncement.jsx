@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import Icon from './Icon.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchPublishedContent } from '../services/api.js'
 
 export default function ParishAnnouncement({ onNavigate }) {
+  const realtimeRefresh = useAppDataRefresh(['parish_content'])
   const [announcement, setAnnouncement] = useState(null)
   const [announcementError, setAnnouncementError] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
@@ -18,7 +20,7 @@ export default function ParishAnnouncement({ onNavigate }) {
         if (error.name !== 'AbortError') setAnnouncementError(error.message)
       })
     return () => controller.abort()
-  }, [reloadToken])
+  }, [realtimeRefresh, reloadToken])
 
   const announcementSummary = announcement?.body
     ? `${announcement.body.slice(0, 180)}${announcement.body.length > 180 ? '…' : ''}`

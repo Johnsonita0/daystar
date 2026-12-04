@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import FileDropzone from '../components/FileDropzone.jsx'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
   createServicePhotoUploadUrl,
@@ -19,6 +20,11 @@ function formatServiceDate(value) {
 }
 
 export default function ServicePhotoGallery({ accessToken }) {
+  const realtimeRefresh = useAppDataRefresh([
+    'service_photos',
+    'member_saved_service_photos',
+    'department_memberships',
+  ])
   const [photos, setPhotos] = useState([])
   const [canPost, setCanPost] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -51,7 +57,7 @@ export default function ServicePhotoGallery({ accessToken }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   async function postServicePhoto(event) {
     event.preventDefault()

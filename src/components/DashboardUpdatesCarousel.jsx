@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import {
   fetchAdminContent,
   fetchAdminDashboard,
@@ -148,6 +149,7 @@ export default function DashboardUpdatesCarousel({
   initialDashboard,
   adminDashboard,
 }) {
+  const realtimeRefresh = useAppDataRefresh()
   const [feeds, setFeeds] = useState({
     ...(initialDashboard ? { dashboard: initialDashboard } : {}),
     ...(adminDashboard ? { adminDashboard } : {}),
@@ -202,7 +204,7 @@ export default function DashboardUpdatesCarousel({
       setLoading(false)
     })
     return () => controller.abort()
-  }, [accessToken, adminDashboard, initialDashboard, retryToken, role])
+  }, [accessToken, adminDashboard, initialDashboard, realtimeRefresh, retryToken, role])
 
   if (!menuItems.length) return null
 

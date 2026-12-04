@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import { fetchMyDepartmentWorkspaces } from '../services/api.js'
 import '../styles/admin-management.css'
 import '../styles/evangelism-reports.css'
 
 export default function DepartmentWorkspacePage({ accessToken, onNavigate }) {
+  const realtimeRefresh = useAppDataRefresh(['departments', 'department_memberships'])
   const [departments, setDepartments] = useState([])
   const [selectedFeature, setSelectedFeature] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -24,7 +26,7 @@ export default function DepartmentWorkspacePage({ accessToken, onNavigate }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   return (
     <section className="admin-feature department-workspace-page">

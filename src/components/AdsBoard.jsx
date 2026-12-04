@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from './Icon.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchAdvertisements } from '../services/api.js'
 import '../styles/ads-board.css'
@@ -35,6 +36,7 @@ const systemAdvertisements = [
 ]
 
 export default function AdsBoard({ onNavigate, isAdmin = false }) {
+  const realtimeRefresh = useAppDataRefresh(['parish_ads'])
   const [advertisements, setAdvertisements] = useState([])
   const [loadError, setLoadError] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
@@ -53,7 +55,7 @@ export default function AdsBoard({ onNavigate, isAdmin = false }) {
         if (error.name !== 'AbortError') setLoadError(error.message)
       })
     return () => controller.abort()
-  }, [reloadToken])
+  }, [realtimeRefresh, reloadToken])
 
   const slides = advertisements.length ? advertisements : systemAdvertisements
   const showingSystemAds = advertisements.length === 0

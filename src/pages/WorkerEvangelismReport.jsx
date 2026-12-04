@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchCurrentEvangelismReport, saveCurrentEvangelismReport } from '../services/api.js'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import '../styles/evangelism-reports.css'
 
@@ -16,6 +17,7 @@ function emptyForm(weekStart) {
 }
 
 export default function WorkerEvangelismReport({ accessToken }) {
+  const realtimeRefresh = useAppDataRefresh(['evangelism_reports'])
   const [period, setPeriod] = useState(null)
   const [form, setForm] = useState(emptyForm(''))
   const [loading, setLoading] = useState(true)
@@ -53,7 +55,7 @@ export default function WorkerEvangelismReport({ accessToken }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   function updateField(event) {
     const { name, value, checked, type } = event.target

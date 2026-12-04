@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
   assignDepartmentMember,
@@ -14,6 +15,7 @@ import '../styles/admin-management.css'
 import '../styles/evangelism-reports.css'
 
 export default function AdminDepartments({ accessToken }) {
+  const realtimeRefresh = useAppDataRefresh(['departments', 'department_memberships', 'user_profiles'])
   const [departments, setDepartments] = useState([])
   const [members, setMembers] = useState([])
   const [memberSearch, setMemberSearch] = useState('')
@@ -55,7 +57,7 @@ export default function AdminDepartments({ accessToken }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   async function createDepartment(event) {
     event.preventDefault()
@@ -65,13 +67,21 @@ export default function AdminDepartments({ accessToken }) {
     setActionError('')
     setNotice('')
     try {
-      await createAdminDepartment({
+      const created = await createAdminDepartment({
         name: form.get('name'),
         description: form.get('description'),
       }, accessToken)
       formElement.reset()
+      const department = {
+        id: created.id,
+        name: created.name,
+        description: created.description || '',
+        menuItems: created.menuItems || created.menu_items || [],
+        members: [],
+      }
+      setDepartments((current) => [...current, department].sort((first, second) => first.name.localeCompare(second.name)))
+      setMenuDrafts((drafts) => ({ ...drafts, [department.id]: department.menuItems.join('\n') }))
       setNotice('Department created.')
-      setReloadToken((value) => value + 1)
     } catch (error) {
       setActionError(error.message)
     } finally {
@@ -88,11 +98,52 @@ export default function AdminDepartments({ accessToken }) {
     setBusy(true)
     setActionError('')
     setNotice('')
+    const previousDepartments = departments
+    const selected = members.find((member) => member.id === selectedMember)
+    if (!selected) {
+      setBusy(false)
+      setActionError('That member is no longer available. Search the directory and choose an active member.')
+      return
+    }
+    const optimisticMembership = {
+      id: `optimistic-${departmentId}-${selected.id}`,
+      position,
+      profile: {
+        id: selected.id,
+        display_name: selected.displayName,
+        email: selected.email,
+        phone: selected.phone,
+        role: selected.role,
+      },
+    }
+    setDepartments((current) => current.map((department) => {
+      if (department.id !== departmentId) return department
+      const memberships = department.members
+        .filter((membership) => membership.profile?.id !== selected.id)
+        .map((membership) => (
+          position === 'head' && membership.position === 'head'
+            ? { ...membership, position: 'member' }
+            : membership
+        ))
+      return { ...department, members: [...memberships, optimisticMembership] }
+    }))
     try {
-      await assignDepartmentMember(departmentId, selectedMember, position, accessToken)
-      setNotice('Department position saved.')
-      setReloadToken((value) => value + 1)
+      const saved = await assignDepartmentMember(departmentId, selectedMember, position, accessToken)
+      setDepartments((current) => current.map((department) => (
+        department.id !== departmentId
+          ? department
+          : {
+            ...department,
+            members: department.members.map((membership) => (
+              membership.id === optimisticMembership.id
+                ? { ...membership, id: saved.id, position: saved.position }
+                : membership
+            )),
+          }
+      )))
+      setNotice(position === 'head' ? 'Head of department appointed.' : 'Department position saved.')
     } catch (error) {
+      setDepartments(previousDepartments)
       setActionError(error.message)
     } finally {
       setBusy(false)
@@ -106,6 +157,16 @@ export default function AdminDepartments({ accessToken }) {
       .split(/\r?\n/)
       .map((item) => item.trim())
       .filter(Boolean)
+    const previousDepartments = departments
+    const updatedDepartment = {
+      ...department,
+      name: String(form.get('name')).trim(),
+      description: String(form.get('description') || '').trim(),
+      menuItems,
+    }
+    setDepartments((current) => current.map((item) => (
+      item.id === department.id ? updatedDepartment : item
+    )).sort((first, second) => first.name.localeCompare(second.name)))
     setBusy(true)
     setActionError('')
     setNotice('')
@@ -116,8 +177,8 @@ export default function AdminDepartments({ accessToken }) {
         menuItems,
       }, accessToken)
       setNotice(`${department.name} settings saved.`)
-      setReloadToken((value) => value + 1)
     } catch (error) {
+      setDepartments(previousDepartments)
       setActionError(error.message)
     } finally {
       setBusy(false)
@@ -125,14 +186,23 @@ export default function AdminDepartments({ accessToken }) {
   }
 
   async function removeMember(departmentId, profileId) {
+    const previousDepartments = departments
+    setDepartments((current) => current.map((department) => (
+      department.id === departmentId
+        ? {
+          ...department,
+          members: department.members.filter((membership) => membership.profile.id !== profileId),
+        }
+        : department
+    )))
     setBusy(true)
     setActionError('')
     setNotice('')
     try {
       await removeDepartmentMember(departmentId, profileId, accessToken)
       setNotice('Member removed from the department.')
-      setReloadToken((value) => value + 1)
     } catch (error) {
+      setDepartments(previousDepartments)
       setActionError(error.message)
     } finally {
       setBusy(false)

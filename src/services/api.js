@@ -161,6 +161,10 @@ export function fetchTodayBirthdayCelebrants(accessToken, { signal } = {}) {
   return request('/birthdays/today', { accessToken, signal })
 }
 
+export function fetchRealtimeConfig({ signal } = {}) {
+  return request('/realtime/config', { signal })
+}
+
 export function fetchBirthdayCommunity(celebrantId, accessToken, { signal } = {}) {
   return request(`/birthdays/${encodeURIComponent(celebrantId)}/community`, { accessToken, signal })
 }
@@ -511,6 +515,36 @@ export function requestDepartmentAffiliation(departmentId, profileId, accessToke
 
 export function fetchManagedDepartments(accessToken, { signal } = {}) {
   return request('/departments/managed', { accessToken, signal })
+}
+
+export function fetchCommunityRooms(accessToken, { signal } = {}) {
+  return request('/community/rooms', { accessToken, signal })
+}
+
+export function fetchCommunityMessages(roomId, accessToken, { signal } = {}) {
+  return request(`/community/rooms/${encodeURIComponent(roomId)}/messages`, { accessToken, signal })
+}
+
+export function sendCommunityMessage(roomId, message, accessToken) {
+  return request(`/community/rooms/${encodeURIComponent(roomId)}/messages`, {
+    method: 'POST',
+    body: { message },
+    accessToken,
+  })
+}
+
+export function deleteCommunityMessage(roomId, messageId, accessToken) {
+  return request(
+    `/community/rooms/${encodeURIComponent(roomId)}/messages/${encodeURIComponent(messageId)}`,
+    { method: 'DELETE', accessToken },
+  )
+}
+
+export function updateCommunityRoomMember(roomId, profileId, shouldAdd, accessToken) {
+  return request(
+    `/admin/community/rooms/${encodeURIComponent(roomId)}/members/${encodeURIComponent(profileId)}`,
+    { method: shouldAdd ? 'POST' : 'DELETE', accessToken },
+  )
 }
 
 export function reviewDepartmentAffiliation(departmentId, requestId, decision, accessToken) {

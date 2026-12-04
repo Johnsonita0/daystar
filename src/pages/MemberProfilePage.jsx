@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import FileDropzone from '../components/FileDropzone.jsx'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
   createMemberGalleryPhoto,
@@ -33,6 +34,7 @@ export default function MemberProfilePage({
   onBirthdayUpdated,
   onBirthdayPhotoUpdated,
 }) {
+  const realtimeRefresh = useAppDataRefresh(['member_gallery_photos', 'user_profiles'])
   const [photos, setPhotos] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -69,7 +71,7 @@ export default function MemberProfilePage({
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   useEffect(() => {
     if (user.role === 'admin') return undefined
@@ -85,7 +87,7 @@ export default function MemberProfilePage({
         if (error.name !== 'AbortError') setSmsPreferenceError(error.message)
       })
     return () => controller.abort()
-  }, [accessToken, user.role, smsPreferenceReloadToken])
+  }, [accessToken, realtimeRefresh, smsPreferenceReloadToken, user.role])
 
   async function changeProfilePhoto(event) {
     event.preventDefault()

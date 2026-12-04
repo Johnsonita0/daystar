@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import { fetchBibleNotes } from '../services/api.js'
 import {
@@ -22,6 +23,7 @@ function isNetworkUnavailable(error) {
 }
 
 export default function BibleNotesPage({ accessToken, profileId }) {
+  const realtimeRefresh = useAppDataRefresh(['bible_notes'])
   const [notes, setNotes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -84,7 +86,7 @@ export default function BibleNotesPage({ accessToken, profileId }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, profileId, reloadToken])
+  }, [accessToken, profileId, realtimeRefresh, reloadToken])
 
   return (
     <section className="bible-notes-page">

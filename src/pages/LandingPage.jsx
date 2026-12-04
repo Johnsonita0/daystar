@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { defaultLandingContent } from '../data/landingDefaults.js'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import { fetchLandingContent, submitVisitorPlan } from '../services/api.js'
 import '../styles/landing-page.css'
 
@@ -21,6 +22,7 @@ function Brand() {
 }
 
 export default function LandingPage() {
+  const realtimeRefresh = useAppDataRefresh(['landing_page_content'])
   const [activeReflection, setActiveReflection] = useState(0)
   const [selectedPhoto, setSelectedPhoto] = useState(null)
   const [isPaused, setIsPaused] = useState(false)
@@ -50,7 +52,7 @@ export default function LandingPage() {
         if (error.name !== 'AbortError') setContentError(error.message)
       })
     return () => controller.abort()
-  }, [contentReloadToken])
+  }, [contentReloadToken, realtimeRefresh])
 
   function scrollToVisit() {
     document.getElementById('visit')?.scrollIntoView({ behavior: 'smooth' })

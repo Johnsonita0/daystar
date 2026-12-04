@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import { fetchPublishedContent } from '../services/api.js'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import '../styles/admin-management.css'
 
@@ -10,6 +11,7 @@ function formatDate(value) {
 }
 
 export default function PublishedContentPage({ contentType, title }) {
+  const realtimeRefresh = useAppDataRefresh(['parish_content'])
   const [posts, setPosts] = useState([])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -29,7 +31,7 @@ export default function PublishedContentPage({ contentType, title }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [contentType, reloadToken])
+  }, [contentType, realtimeRefresh, reloadToken])
 
   return (
     <section className="published-content-page">

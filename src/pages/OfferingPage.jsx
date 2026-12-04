@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import { fetchOfferingAccounts, fetchOfferingStatus } from '../services/api.js'
 import '../styles/offering.css'
 
 export default function OfferingPage() {
+  const realtimeRefresh = useAppDataRefresh(['offering_accounts'])
   const [accounts, setAccounts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -33,7 +35,7 @@ export default function OfferingPage() {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [reloadToken])
+  }, [realtimeRefresh, reloadToken])
 
   async function copyAccount(accountNumber) {
     try {

@@ -2,6 +2,7 @@ import { createElement, useCallback, useEffect, useMemo, useRef, useState } from
 import Icon from '../components/Icon.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import { notifyToast } from '../components/Toast.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import {
   deleteBibleNote,
   fetchBiblePreference,
@@ -178,6 +179,7 @@ function toNotesByVerse(items) {
 }
 
 export default function BibleReader({ accessToken, profileId, onNavigate }) {
+  const realtimeRefresh = useAppDataRefresh(['bible_notes', 'bible_preferences'])
   const [translations, setTranslations] = useState([])
   const [translationId, setTranslationId] = useState('kjv')
   const [preferenceError, setPreferenceError] = useState('')
@@ -247,7 +249,7 @@ export default function BibleReader({ accessToken, profileId, onNavigate }) {
         if (requestError.name !== 'AbortError') setPreferenceError(requestError.message)
       })
     return () => controller.abort()
-  }, [accessToken])
+  }, [accessToken, realtimeRefresh])
 
   useEffect(() => {
     if (!translationId) return undefined
@@ -373,7 +375,7 @@ export default function BibleReader({ accessToken, profileId, onNavigate }) {
         if (!controller.signal.aborted) setNotesLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, profileId, translationId, bookId, chapterId])
+  }, [accessToken, profileId, realtimeRefresh, translationId, bookId, chapterId])
 
   useEffect(() => {
     if (!noteDialogOpen || noteVerse === null || notesLoading) return

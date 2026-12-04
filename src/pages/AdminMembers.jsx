@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import FileDropzone from '../components/FileDropzone.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
   createAdminMember,
@@ -45,6 +46,12 @@ function getCallLink(phone) {
 }
 
 export default function AdminMembers({ accessToken, user }) {
+  const realtimeRefresh = useAppDataRefresh([
+    'user_profiles',
+    'member_applications',
+    'departments',
+    'department_memberships',
+  ])
   const [members, setMembers] = useState([])
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
@@ -98,7 +105,7 @@ export default function AdminMembers({ accessToken, user }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken, query, reloadToken])
+  }, [accessToken, query, realtimeRefresh, reloadToken])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -109,7 +116,7 @@ export default function AdminMembers({ accessToken, user }) {
         if (error.name !== 'AbortError') setDepartmentLoadError(error.message)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -120,7 +127,7 @@ export default function AdminMembers({ accessToken, user }) {
         if (error.name !== 'AbortError') setApplicationError(error.message)
       })
     return () => controller.abort()
-  }, [accessToken, reloadToken])
+  }, [accessToken, realtimeRefresh, reloadToken])
 
   async function addMember(event) {
     event.preventDefault()

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
+import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import {
   fetchBiblePreference,
   fetchBibleTranslations,
@@ -9,6 +10,7 @@ import {
 import '../styles/settings-page.css'
 
 export default function SettingsPage({ accessToken }) {
+  const realtimeRefresh = useAppDataRefresh(['bible_preferences'])
   const [translations, setTranslations] = useState([])
   const [defaultTranslationId, setDefaultTranslationId] = useState('kjv')
   const [savedTranslationId, setSavedTranslationId] = useState('kjv')
@@ -43,7 +45,7 @@ export default function SettingsPage({ accessToken }) {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [accessToken])
+  }, [accessToken, realtimeRefresh])
 
   async function saveSettings(event) {
     event.preventDefault()
