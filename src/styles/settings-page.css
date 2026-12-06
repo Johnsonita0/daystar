@@ -3,6 +3,7 @@
 .settings-page-heading h1 { margin: 8px 0 6px; color: var(--navy); font-size: 26px; letter-spacing: -.04em; }
 .settings-page-heading p { margin: 0; color: #788496; font-size: 12px; }
 .settings-card { max-width: 620px; padding: 18px; border: 1px solid #e6ece8; border-radius: 10px; background: #fff; }
+.settings-security-card { display: grid; gap: 13px; margin-top: 14px; }
 .settings-card-heading { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 19px; }
 .settings-card-icon { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 9px; color: #197746; background: #eef7f0; }
 .settings-card-heading h2 { margin: 2px 0 5px; color: #35445a; font-size: 14px; }
@@ -12,6 +13,8 @@
 .settings-translation-select .searchable-select-trigger:focus-visible { outline: 3px solid #75b887; outline-offset: 2px; }
 .settings-hint { margin: 8px 0 16px; color: #879287; font-size: 9px; }
 .settings-save { min-width: 112px; }
+.settings-security-input { width: 100%; min-height: 40px; padding: 0 11px; border: 1px solid #dfe7e0; border-radius: 7px; color: #304337; background: #fff; font: inherit; }
+.settings-security-input:focus { border-color: #75b887; outline: 3px solid rgba(117,184,135,.2); }
 .settings-error,.settings-notice { margin: 0 0 13px; padding: 10px 12px; border-radius: 7px; font-size: 10px; line-height: 1.5; }
 .settings-error { border: 1px solid #efcccc; color: #923c42; background: #fff7f6; }
 .settings-notice { color: #276b40; background: #eff7f0; }

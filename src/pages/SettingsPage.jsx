@@ -5,11 +5,14 @@ import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import {
   fetchBiblePreference,
   fetchBibleTranslations,
+  fetchLockPinStatus,
   saveBiblePreference,
+  saveLockPin,
+  updateAccountPassword,
 } from '../services/api.js'
 import '../styles/settings-page.css'
 
-export default function SettingsPage({ accessToken }) {
+export default function SettingsPage({ accessToken, onLockPinUpdated }) {
   const realtimeRefresh = useAppDataRefresh(['bible_preferences'])
   const [translations, setTranslations] = useState([])
   const [defaultTranslationId, setDefaultTranslationId] = useState('kjv')
@@ -18,6 +21,13 @@ export default function SettingsPage({ accessToken }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [pinStatus, setPinStatus] = useState(null)
+  const [pinError, setPinError] = useState('')
+  const [pinNotice, setPinNotice] = useState('')
+  const [pinSaving, setPinSaving] = useState(false)
+  const [passwordError, setPasswordError] = useState('')
+  const [passwordNotice, setPasswordNotice] = useState('')
+  const [passwordSaving, setPasswordSaving] = useState(false)
 
   useEffect(() => {
     if (!accessToken) {
@@ -29,6 +39,8 @@ export default function SettingsPage({ accessToken }) {
     const controller = new AbortController()
     setLoading(true)
     setError('')
+    setPinError('')
+    setPinStatus(null)
     Promise.all([
       fetchBibleTranslations({ signal: controller.signal }),
       fetchBiblePreference(accessToken, { signal: controller.signal }),
@@ -43,6 +55,11 @@ export default function SettingsPage({ accessToken }) {
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false)
+      })
+    fetchLockPinStatus(accessToken, { signal: controller.signal })
+      .then(setPinStatus)
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setPinError(requestError.message)
       })
     return () => controller.abort()
   }, [accessToken, realtimeRefresh])
@@ -64,6 +81,57 @@ export default function SettingsPage({ accessToken }) {
     }
   }
 
+  async function savePin(event) {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    const pin = form.get('pin')
+    const confirmPin = form.get('confirmPin')
+    if (!/^\d{4}$/.test(pin) || pin !== confirmPin) {
+      setPinError(pin === confirmPin ? 'Enter a four-digit PIN.' : 'The PINs do not match.')
+      return
+    }
+    setPinSaving(true)
+    setPinError('')
+    setPinNotice('')
+    try {
+      const saved = await saveLockPin(pin, form.get('currentPin'), accessToken)
+      setPinStatus(saved)
+      onLockPinUpdated?.(saved.hasPin)
+      setPinNotice(pinStatus?.hasPin ? 'Your lock PIN has been changed.' : 'Your lock PIN has been created.')
+      formElement.reset()
+    } catch (requestError) {
+      setPinError(requestError.message)
+    } finally {
+      setPinSaving(false)
+    }
+  }
+
+  async function changePassword(event) {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    const newPassword = form.get('newPassword')
+    if (newPassword !== form.get('confirmPassword')) {
+      setPasswordError('The passwords do not match.')
+      return
+    }
+    setPasswordSaving(true)
+    setPasswordError('')
+    setPasswordNotice('')
+    try {
+      const result = await updateAccountPassword(form.get('currentPassword'), newPassword, accessToken)
+      setPasswordNotice(result.emailNotification?.sent === false
+        ? 'Your password changed, but the notification email could not be sent.'
+        : 'Your password has been changed.')
+      formElement.reset()
+    } catch (requestError) {
+      setPasswordError(requestError.message)
+    } finally {
+      setPasswordSaving(false)
+    }
+  }
+
   const translationOptions = translations.map((translation) => ({
     value: translation.id,
     label: `${translation.language} · ${translation.abbreviation}`,
@@ -74,7 +142,7 @@ export default function SettingsPage({ accessToken }) {
       <header className="settings-page-heading">
         <span className="eyebrow">YOUR ACCOUNT</span>
         <h1>Settings</h1>
-        <p>Choose how your Bible reader opens.</p>
+        <p>Manage your Bible, workspace lock, and account password.</p>
       </header>
 
       <form className="settings-card" onSubmit={saveSettings}>
@@ -106,6 +174,62 @@ export default function SettingsPage({ accessToken }) {
           type="submit"
         >
           {loading ? 'Loading settings…' : saving ? 'Saving…' : 'Save settings'}
+        </button>
+      </form>
+
+      <form className="settings-card settings-security-card" onSubmit={savePin}>
+        <div className="settings-card-heading">
+          <span className="settings-card-icon"><Icon name="settings" size={19} /></span>
+          <div>
+            <h2>{pinStatus?.hasPin ? 'Change lock PIN' : 'Create lock PIN'}</h2>
+            <p>A four-digit PIN locks your workspace after ten minutes without activity.</p>
+          </div>
+        </div>
+        {pinError && <p className="settings-error" role="alert">{pinError}</p>}
+        {pinNotice && <p className="settings-notice" role="status">{pinNotice}</p>}
+        {pinStatus?.hasPin && (
+          <label className="settings-field">
+            Current PIN
+            <input className="settings-security-input" name="currentPin" type="password" inputMode="numeric" autoComplete="current-password" pattern="[0-9]{4}" maxLength={4} required />
+          </label>
+        )}
+        <label className="settings-field">
+          {pinStatus?.hasPin ? 'New PIN' : 'Four-digit PIN'}
+          <input className="settings-security-input" name="pin" type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{4}" maxLength={4} required />
+        </label>
+        <label className="settings-field">
+          Confirm PIN
+          <input className="settings-security-input" name="confirmPin" type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{4}" maxLength={4} required />
+        </label>
+        <button className="button button-primary settings-save" type="submit" disabled={pinSaving || pinStatus === null}>
+          {pinStatus === null ? 'Checking PIN settings…' : pinSaving ? 'Saving PIN…' : pinStatus.hasPin ? 'Change PIN' : 'Create PIN'}
+        </button>
+      </form>
+
+      <form className="settings-card settings-security-card" onSubmit={changePassword}>
+        <div className="settings-card-heading">
+          <span className="settings-card-icon"><Icon name="settings" size={19} /></span>
+          <div>
+            <h2>Change password</h2>
+            <p>Confirm your current password before choosing a new one.</p>
+          </div>
+        </div>
+        {passwordError && <p className="settings-error" role="alert">{passwordError}</p>}
+        {passwordNotice && <p className="settings-notice" role="status">{passwordNotice}</p>}
+        <label className="settings-field">
+          Current password
+          <input className="settings-security-input" name="currentPassword" type="password" autoComplete="current-password" required maxLength={256} />
+        </label>
+        <label className="settings-field">
+          New password
+          <input className="settings-security-input" name="newPassword" type="password" autoComplete="new-password" required minLength={12} maxLength={256} />
+        </label>
+        <label className="settings-field">
+          Confirm new password
+          <input className="settings-security-input" name="confirmPassword" type="password" autoComplete="new-password" required minLength={12} maxLength={256} />
+        </label>
+        <button className="button button-primary settings-save" type="submit" disabled={passwordSaving}>
+          {passwordSaving ? 'Updating password…' : 'Change password'}
         </button>
       </form>
     </section>
