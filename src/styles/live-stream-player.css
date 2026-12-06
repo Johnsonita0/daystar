@@ -1,5 +1,6 @@
 .live-stream-mini-player { position: fixed; z-index: 1100; right: 20px; bottom: 20px; width: min(360px,calc(100vw - 32px)); overflow: hidden; border: 1px solid #dce8df; border-radius: 8px; color: #fff; background: #193c2a; box-shadow: 0 14px 44px rgba(13,36,23,.32); }
-.live-stream-mini-header { display: flex; min-height: 43px; align-items: center; gap: 7px; padding: 5px 8px 5px 12px; }
+.live-stream-mini-header { display: flex; min-height: 43px; align-items: center; gap: 7px; padding: 5px 8px 5px 12px; cursor: grab; touch-action: none; user-select: none; }
+.live-stream-mini-player.is-dragging .live-stream-mini-header { cursor: grabbing; }
 .live-stream-mini-title { display: flex; min-width: 0; flex: 1; align-items: center; gap: 9px; }
 .live-stream-mini-title > span { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px; color: #f0d384; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
 .live-stream-mini-title > span i { width: 6px; height: 6px; border-radius: 50%; background: #e45b52; }
