@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PinCodeInput from '../components/PinCodeInput.jsx'
 import { verifyLockPin } from '../services/api.js'
 import '../styles/lock-screen.css'
 
@@ -37,20 +38,7 @@ export default function LockScreenPage({ user, accessToken, onUnlock, onSignOut 
         <h1>Workspace locked</h1>
         <p className="account-lock-name">{user.displayName}</p>
         <form className="account-lock-form" onSubmit={submitPin}>
-          <label htmlFor="account-lock-pin">Enter your four-digit PIN</label>
-          <input
-            id="account-lock-pin"
-            className="account-lock-pin"
-            type="password"
-            inputMode="numeric"
-            autoComplete="off"
-            pattern="[0-9]{4}"
-            maxLength={4}
-            value={pin}
-            onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 4))}
-            autoFocus
-            required
-          />
+          <PinCodeInput id="account-lock-pin" label="Enter your four-digit PIN" value={pin} onChange={setPin} autoFocus autoComplete="one-time-code" />
           {error && <p className="account-lock-error" role="alert">{error}</p>}
           <button className="button button-primary account-lock-submit" type="submit" disabled={busy || pin.length !== 4}>
             {busy ? 'Checking…' : 'Unlock workspace'}

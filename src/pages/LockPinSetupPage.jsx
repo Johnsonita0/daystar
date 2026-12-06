@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PinCodeInput from '../components/PinCodeInput.jsx'
 import '../styles/lock-screen.css'
 
 export default function LockPinSetupPage({ user, onSavePin, onSignOut }) {
@@ -35,33 +36,8 @@ export default function LockPinSetupPage({ user, onSavePin, onSignOut }) {
         <h1>Create your lock PIN</h1>
         <p className="account-lock-name">{user.displayName}, create a four-digit PIN for your Daystar workspace.</p>
         <form className="account-lock-form" onSubmit={submitPin}>
-          <label htmlFor="new-lock-pin">Four-digit PIN</label>
-          <input
-            id="new-lock-pin"
-            className="account-lock-pin"
-            type="password"
-            inputMode="numeric"
-            autoComplete="new-password"
-            pattern="[0-9]{4}"
-            maxLength={4}
-            value={pin}
-            onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 4))}
-            autoFocus
-            required
-          />
-          <label htmlFor="confirm-lock-pin">Confirm PIN</label>
-          <input
-            id="confirm-lock-pin"
-            className="account-lock-pin"
-            type="password"
-            inputMode="numeric"
-            autoComplete="new-password"
-            pattern="[0-9]{4}"
-            maxLength={4}
-            value={confirmPin}
-            onChange={(event) => setConfirmPin(event.target.value.replace(/\D/g, '').slice(0, 4))}
-            required
-          />
+          <PinCodeInput id="new-lock-pin" label="Four-digit PIN" value={pin} onChange={setPin} autoFocus />
+          <PinCodeInput id="confirm-lock-pin" label="Confirm PIN" value={confirmPin} onChange={setConfirmPin} />
           {error && <p className="account-lock-error" role="alert">{error}</p>}
           <button className="button button-primary account-lock-submit" type="submit" disabled={busy || pin.length !== 4 || confirmPin.length !== 4}>
             {busy ? 'Saving PIN…' : 'Create lock PIN'}

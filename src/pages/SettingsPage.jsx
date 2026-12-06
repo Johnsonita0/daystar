@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import PinCodeInput from '../components/PinCodeInput.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import {
@@ -22,6 +23,9 @@ export default function SettingsPage({ accessToken, onLockPinUpdated }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [pinStatus, setPinStatus] = useState(null)
+  const [currentPin, setCurrentPin] = useState('')
+  const [newPin, setNewPin] = useState('')
+  const [confirmPin, setConfirmPin] = useState('')
   const [pinError, setPinError] = useState('')
   const [pinNotice, setPinNotice] = useState('')
   const [pinSaving, setPinSaving] = useState(false)
@@ -83,23 +87,21 @@ export default function SettingsPage({ accessToken, onLockPinUpdated }) {
 
   async function savePin(event) {
     event.preventDefault()
-    const formElement = event.currentTarget
-    const form = new FormData(formElement)
-    const pin = form.get('pin')
-    const confirmPin = form.get('confirmPin')
-    if (!/^\d{4}$/.test(pin) || pin !== confirmPin) {
-      setPinError(pin === confirmPin ? 'Enter a four-digit PIN.' : 'The PINs do not match.')
+    if (!/^\d{4}$/.test(newPin) || newPin !== confirmPin) {
+      setPinError(newPin === confirmPin ? 'Enter a four-digit PIN.' : 'The PINs do not match.')
       return
     }
     setPinSaving(true)
     setPinError('')
     setPinNotice('')
     try {
-      const saved = await saveLockPin(pin, form.get('currentPin'), accessToken)
+      const saved = await saveLockPin(newPin, currentPin, accessToken)
       setPinStatus(saved)
       onLockPinUpdated?.(saved.hasPin)
       setPinNotice(pinStatus?.hasPin ? 'Your lock PIN has been changed.' : 'Your lock PIN has been created.')
-      formElement.reset()
+      setCurrentPin('')
+      setNewPin('')
+      setConfirmPin('')
     } catch (requestError) {
       setPinError(requestError.message)
     } finally {
@@ -188,19 +190,10 @@ export default function SettingsPage({ accessToken, onLockPinUpdated }) {
         {pinError && <p className="settings-error" role="alert">{pinError}</p>}
         {pinNotice && <p className="settings-notice" role="status">{pinNotice}</p>}
         {pinStatus?.hasPin && (
-          <label className="settings-field">
-            Current PIN
-            <input className="settings-security-input" name="currentPin" type="password" inputMode="numeric" autoComplete="current-password" pattern="[0-9]{4}" maxLength={4} required />
-          </label>
+          <PinCodeInput id="settings-current-pin" label="Current PIN" value={currentPin} onChange={setCurrentPin} />
         )}
-        <label className="settings-field">
-          {pinStatus?.hasPin ? 'New PIN' : 'Four-digit PIN'}
-          <input className="settings-security-input" name="pin" type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{4}" maxLength={4} required />
-        </label>
-        <label className="settings-field">
-          Confirm PIN
-          <input className="settings-security-input" name="confirmPin" type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{4}" maxLength={4} required />
-        </label>
+        <PinCodeInput id="settings-new-pin" label={pinStatus?.hasPin ? 'New PIN' : 'Four-digit PIN'} value={newPin} onChange={setNewPin} />
+        <PinCodeInput id="settings-confirm-pin" label="Confirm PIN" value={confirmPin} onChange={setConfirmPin} />
         <button className="button button-primary settings-save" type="submit" disabled={pinSaving || pinStatus === null}>
           {pinStatus === null ? 'Checking PIN settings…' : pinSaving ? 'Saving PIN…' : pinStatus.hasPin ? 'Change PIN' : 'Create PIN'}
         </button>
