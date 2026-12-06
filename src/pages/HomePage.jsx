@@ -71,7 +71,7 @@ export default function HomePage({
   return (
     <div className="dashboard">
       <AdsBoard onNavigate={onNavigate} />
-      <ParishAnnouncement onNavigate={onNavigate} />
+      <ParishAnnouncement onNavigate={onNavigate} returnPage="Home" />
       <section className="welcome-row">
         <div>
           <span className="eyebrow"><span className="eyebrow-dot" /> YOUR PARISH</span>

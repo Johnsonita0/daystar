@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { defaultLandingContent } from '../data/landingDefaults.js'
+import LiveStreamEmbed from '../components/LiveStreamEmbed.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import { fetchLandingContent, submitVisitorPlan } from '../services/api.js'
 import '../styles/landing-page.css'
@@ -224,6 +225,7 @@ export default function LandingPage() {
         </div>
         <a className="landing-hero-scroll" href="#about">SCROLL TO EXPLORE</a>
       </section>
+      <LiveStreamEmbed variant="landing" />
       {contentError && (
         <div className="landing-content-warning" role="status">
           <span>Showing saved parish content because the latest update could not be loaded.</span>

@@ -129,7 +129,7 @@ function AdminOverview({
       {section === 'Overview' && (
         <>
           <AdsBoard onNavigate={onNavigate} isAdmin />
-          <ParishAnnouncement onNavigate={onNavigate} />
+          <ParishAnnouncement onNavigate={onNavigate} returnPage="Overview" />
         </>
       )}
 

@@ -43,6 +43,7 @@ import {
 import { clearSession, loadSession, saveSession } from './services/session.js'
 import { syncPendingBibleNotes } from './services/offlineBibleNotes.js'
 import PwaInstallPrompt from './components/PwaInstallPrompt.jsx'
+import LiveStreamPlayerProvider from './components/LiveStreamPlayer.jsx'
 import { applyPwaProfile } from './pwa/appConfig.js'
 
 const MINIMUM_SPLASH_DURATION_MS = 6500
@@ -633,15 +634,17 @@ function AppContent() {
   }
 
   return (
-    <AppShell
-      activePage={activePage}
-      onNavigate={onNavigate}
-      onSignOut={handleSignOut}
-      onRefresh={notifyAppDataChanged}
-      realtimeStatus={realtimeStatus}
-      user={user}
-    >
-      {page}
-    </AppShell>
+    <LiveStreamPlayerProvider onNavigate={onNavigate} accessToken={accessToken} user={user}>
+      <AppShell
+        activePage={activePage}
+        onNavigate={onNavigate}
+        onSignOut={handleSignOut}
+        onRefresh={notifyAppDataChanged}
+        realtimeStatus={realtimeStatus}
+        user={user}
+      >
+        {page}
+      </AppShell>
+    </LiveStreamPlayerProvider>
   )
 }

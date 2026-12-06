@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
+import Icon from '../components/Icon.jsx'
+import { useLiveStreamPlayer } from '../components/LiveStreamPlayer.jsx'
 import { fetchAdminLiveStream, updateAdminLiveStream } from '../services/api.js'
 import '../styles/admin-management.css'
 
 const emptyStream = { title: 'Sunday Service', platform: 'youtube', streamUrl: '', isLive: false }
 
 export default function AdminLiveStream({ accessToken }) {
+  const { minimizeStream, isStreamMinimized, restoreStream, stopStream } = useLiveStreamPlayer()
   const realtimeRefresh = useAppDataRefresh(['live_stream_settings'])
   const [stream, setStream] = useState(emptyStream)
   const [loading, setLoading] = useState(true)
@@ -61,6 +64,22 @@ export default function AdminLiveStream({ accessToken }) {
     }
   }
 
+  async function stopLiveService() {
+    if (!window.confirm('Stop this live service for everyone?')) return
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      const stopped = await stopStream()
+      if (stopped) setStream({ ...emptyStream, ...stopped })
+      setNotice('The live service has been stopped for everyone.')
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <section className="admin-feature">
       <header className="admin-feature-header">
@@ -70,6 +89,7 @@ export default function AdminLiveStream({ accessToken }) {
           <p>Set the current service link for members. YouTube and public Facebook streams can embed; Instagram opens as a link.</p>
         </div>
         <span className={`admin-status-pill ${stream.isLive ? 'admin-status-active' : 'admin-status-draft'}`}>{stream.isLive ? 'Live' : 'Offline'}</span>
+        {stream.isLive && <button className="button button-outline" type="button" disabled={busy} onClick={stopLiveService}>Stop stream</button>}
       </header>
 
       {loadError && <button className="text-link" onClick={() => setReloadToken((token) => token + 1)} type="button">Retry loading stream settings</button>}
@@ -106,7 +126,14 @@ export default function AdminLiveStream({ accessToken }) {
       {stream.isLive && stream.embedUrl && (
         <div className="admin-form-card">
           <h2>Embed preview</h2>
-          <div className="admin-stream-frame"><iframe title={`${stream.title} preview`} src={stream.embedUrl} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
+          {isStreamMinimized(stream) ? (
+            <p>Stream continues in the floating player. <button className="text-link" type="button" onClick={restoreStream}>Restore stream</button></p>
+          ) : (
+            <>
+              <div className="admin-stream-frame"><iframe title={`${stream.title} preview`} src={stream.embedUrl} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
+              <button className="button button-outline" type="button" onClick={() => minimizeStream(stream, 'Live Stream')}><Icon name="minimize" size={16} /> Minimize player</button>
+            </>
+          )}
         </div>
       )}
     </section>

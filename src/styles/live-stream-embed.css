@@ -1,0 +1,17 @@
+.live-stream-embed { display: grid; width: 100%; grid-template-columns: minmax(190px,.65fr) minmax(0,1.35fr); align-items: center; gap: 26px 52px; color: #fff; background: #294737; }
+.live-stream-embed.is-landing { padding: 48px max(36px,calc((100vw - 1190px)/2)); }
+.live-stream-embed-heading { grid-column: 1; grid-row: 1; }
+.live-stream-embed-status { display: inline-flex; align-items: center; gap: 8px; color: #e3c77e; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.live-stream-embed-status i { width: 7px; height: 7px; border-radius: 50%; background: #e35e55; }
+.live-stream-embed-heading h2 { margin: 15px 0 8px; color: #fff; font: 500 32px/1.15 Georgia,'Times New Roman',serif; }
+.live-stream-embed-heading p,.live-stream-embed-fallback { margin: 0; color: rgba(255,255,255,.72); font-size: 11px; line-height: 1.7; }
+.live-stream-embed-frame { position: relative; grid-column: 2; grid-row: 1 / span 2; overflow: hidden; aspect-ratio: 16 / 9; background: #14251a; }
+.live-stream-embed-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.live-stream-embed > a { justify-self: start; color: #e3c77e; font-size: 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.live-stream-embed-fallback { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+@media (max-width: 640px) {
+  .live-stream-embed { grid-template-columns: 1fr; gap: 20px; }
+  .live-stream-embed.is-landing { padding: 38px 21px; }
+  .live-stream-embed-heading,.live-stream-embed-frame,.live-stream-embed-fallback,.live-stream-embed > a { grid-column: 1; grid-row: auto; }
+  .live-stream-embed-heading h2 { font-size: 28px; }
+}

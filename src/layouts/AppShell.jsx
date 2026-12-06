@@ -144,6 +144,7 @@ export default function AppShell({
 }) {
   const navigation = getNavigationForRole(user.role)
   const displayName = getDisplayName(user)
+  const [isRefreshing, setIsRefreshing] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const profileMenuRef = useRef(null)
@@ -153,6 +154,33 @@ export default function AppShell({
     markNotificationRead,
     markAllNotificationsRead,
   } = useNotifications()
+
+  async function handleRefresh() {
+    if (isRefreshing) return
+    setIsRefreshing(true)
+    onRefresh?.()
+    const startedAt = Date.now()
+    let updateTimeout
+
+    try {
+      if ('serviceWorker' in navigator) {
+        await Promise.race([
+          navigator.serviceWorker.getRegistration().then((registration) => registration?.update()),
+          new Promise((resolve) => {
+            updateTimeout = window.setTimeout(resolve, 1500)
+          }),
+        ])
+      }
+    } catch (error) {
+      console.warn('The app could not check for a new deployment before refreshing:', error)
+    } finally {
+      window.clearTimeout(updateTimeout)
+    }
+
+    const visibleDuration = Math.max(0, 450 - (Date.now() - startedAt))
+    if (visibleDuration) await new Promise((resolve) => window.setTimeout(resolve, visibleDuration))
+    window.location.reload()
+  }
 
   useEffect(() => {
     if (!notificationsOpen) return undefined
@@ -260,10 +288,12 @@ export default function AppShell({
                   : 'Connecting live updates'}
             ><span /></span>
             <button
-              className="icon-button refresh-button"
-              aria-label="Refresh current page data"
-              title="Refresh current page data"
-              onClick={onRefresh}
+              className={`icon-button refresh-button${isRefreshing ? ' is-refreshing' : ''}`}
+              aria-label={isRefreshing ? 'Refreshing app and latest data' : 'Refresh app and latest data'}
+              aria-busy={isRefreshing}
+              title="Refresh app and latest data"
+              onClick={handleRefresh}
+              disabled={isRefreshing}
               type="button"
             >
               <Icon name="refresh" size={19} />

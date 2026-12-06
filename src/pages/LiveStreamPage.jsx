@@ -3,6 +3,8 @@ import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import { fetchLiveStream } from '../services/api.js'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
+import Icon from '../components/Icon.jsx'
+import { useLiveStreamPlayer } from '../components/LiveStreamPlayer.jsx'
 import '../styles/admin-management.css'
 
 export default function LiveStreamPage() {
@@ -11,6 +13,7 @@ export default function LiveStreamPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [reloadToken, setReloadToken] = useState(0)
+  const { minimizeStream, isStreamMinimized, restoreStream } = useLiveStreamPlayer()
   useToastMessages([{ key: 'load-error', message: error }])
 
   useEffect(() => {
@@ -47,7 +50,14 @@ export default function LiveStreamPage() {
         <article className="published-content-card">
           <h2>{stream.title}</h2>
           {stream.embedUrl ? (
-            <div className="admin-stream-frame"><iframe title={stream.title} src={stream.embedUrl} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
+            isStreamMinimized(stream) ? (
+              <p>Stream continues in the floating player. <button className="text-link" type="button" onClick={restoreStream}>Restore stream</button></p>
+            ) : (
+              <>
+                <div className="admin-stream-frame"><iframe title={stream.title} src={stream.embedUrl} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
+                <button className="button button-outline" type="button" onClick={() => minimizeStream(stream, 'Live Stream')}><Icon name="minimize" size={16} /> Minimize player</button>
+              </>
+            )
           ) : (
             <p>This service is hosted on {stream.platform}. Open the stream to watch live.</p>
           )}

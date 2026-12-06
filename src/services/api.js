@@ -617,6 +617,10 @@ export function updateAdminLiveStream(stream, accessToken) {
   return request('/admin/live-stream', { method: 'PATCH', body: stream, accessToken })
 }
 
+export function stopLiveStream(accessToken) {
+  return request('/live-stream/stop', { method: 'POST', accessToken })
+}
+
 export function fetchPublishedContent(contentType, { signal } = {}) {
   return request(`/content?type=${encodeURIComponent(contentType)}`, { signal })
 }

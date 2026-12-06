@@ -11,7 +11,7 @@ export default function WorkerDashboard({ user, accessToken, menuItems, onNaviga
   return (
     <div className="worker-dashboard">
       <AdsBoard onNavigate={onNavigate} />
-      <ParishAnnouncement onNavigate={onNavigate} />
+      <ParishAnnouncement onNavigate={onNavigate} returnPage="Workspace" />
       <section className="worker-welcome">
         <span className="eyebrow"><span className="eyebrow-dot" /> WORKER WORKSPACE</span>
         <h1>{getTimeGreeting()}, {getDisplayName(user)}.</h1>

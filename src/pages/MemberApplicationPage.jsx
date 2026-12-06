@@ -74,7 +74,7 @@ export default function MemberApplicationPage() {
                   <input name="email" type="email" autoComplete="email" maxLength={254} />
                 </label>
                 <label>
-                  Phone number <span className="auth-field-hint">Use the international format, e.g. +234…</span>
+                  Phone number <span className="auth-field-hint">Country code is optional.</span>
                   <input name="phone" type="tel" autoComplete="tel" maxLength={24} />
                 </label>
                 <label>
