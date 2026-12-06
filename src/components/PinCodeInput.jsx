@@ -73,9 +73,6 @@ export default function PinCodeInput({ id, label, value, onChange, autoFocus = f
             onChange={(event) => handleChange(index, event)}
             onKeyDown={(event) => handleKeyDown(index, event)}
             onPaste={handlePaste}
-            onFocus={() => {
-              if (value.length < 4 && index > value.length) focusInput(value.length)
-            }}
             autoFocus={autoFocus && index === 0}
             disabled={disabled}
             required
