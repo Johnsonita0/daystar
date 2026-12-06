@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
+import StopStreamDialog from './StopStreamDialog.jsx'
 import { fetchManagedDepartments, stopLiveStream as stopLiveStreamRequest } from '../services/api.js'
 import { notifyAppDataChanged } from '../hooks/useAppDataRefresh.js'
 import '../styles/live-stream-player.css'
@@ -28,6 +29,8 @@ export default function LiveStreamPlayerProvider({ children, onNavigate, accessT
   const [isDragging, setIsDragging] = useState(false)
   const [canStopStream, setCanStopStream] = useState(user?.role === 'admin')
   const [stopError, setStopError] = useState('')
+  const [stopConfirmationOpen, setStopConfirmationOpen] = useState(false)
+  const [stoppingStream, setStoppingStream] = useState(false)
   const miniPlayerRef = useRef(null)
   const dragStart = useRef(null)
 
@@ -141,6 +144,19 @@ export default function LiveStreamPlayerProvider({ children, onNavigate, accessT
     return stopped
   }
 
+  async function confirmStopStream() {
+    setStoppingStream(true)
+    setStopError('')
+    try {
+      await stopStream()
+      setStopConfirmationOpen(false)
+    } catch (error) {
+      setStopError(error.message)
+    } finally {
+      setStoppingStream(false)
+    }
+  }
+
   const context = { minimizeStream, isStreamMinimized, restoreStream, stopStream }
 
   return (
@@ -178,14 +194,7 @@ export default function LiveStreamPlayerProvider({ children, onNavigate, accessT
                 <button
                   className="live-stream-mini-stop"
                   type="button"
-                  onClick={async () => {
-                    if (!window.confirm('Stop this live service for everyone?')) return
-                    try {
-                      await stopStream()
-                    } catch (error) {
-                      setStopError(error.message)
-                    }
-                  }}
+                  onClick={() => { setStopError(''); setStopConfirmationOpen(true) }}
                   aria-label="Stop live stream for everyone"
                   title="Stop live stream for everyone"
                 >Stop</button>
@@ -197,7 +206,6 @@ export default function LiveStreamPlayerProvider({ children, onNavigate, accessT
               <Icon name="close" size={17} />
             </button>
           </div>
-          {stopError && <p className="live-stream-mini-error" role="alert">{stopError}</p>}
           <div className="live-stream-mini-frame">
             <iframe
               title={miniPlayer.stream.title}
@@ -209,6 +217,13 @@ export default function LiveStreamPlayerProvider({ children, onNavigate, accessT
           </div>
         </aside>
       )}
+      <StopStreamDialog
+        open={stopConfirmationOpen}
+        busy={stoppingStream}
+        error={stopError}
+        onCancel={() => { setStopConfirmationOpen(false); setStopError('') }}
+        onConfirm={confirmStopStream}
+      />
     </LiveStreamPlayerContext.Provider>
   )
 }

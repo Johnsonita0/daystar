@@ -3,6 +3,7 @@ import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import Icon from '../components/Icon.jsx'
+import StopStreamDialog from '../components/StopStreamDialog.jsx'
 import { useLiveStreamPlayer } from '../components/LiveStreamPlayer.jsx'
 import { fetchAdminLiveStream, updateAdminLiveStream } from '../services/api.js'
 import '../styles/admin-management.css'
@@ -18,6 +19,7 @@ export default function AdminLiveStream({ accessToken }) {
   const [actionError, setActionError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [stopConfirmationOpen, setStopConfirmationOpen] = useState(false)
   const [reloadToken, setReloadToken] = useState(0)
   useToastMessages([
     { key: 'load-error', message: loadError },
@@ -65,7 +67,6 @@ export default function AdminLiveStream({ accessToken }) {
   }
 
   async function stopLiveService() {
-    if (!window.confirm('Stop this live service for everyone?')) return
     setBusy(true)
     setActionError('')
     setNotice('')
@@ -73,6 +74,7 @@ export default function AdminLiveStream({ accessToken }) {
       const stopped = await stopStream()
       if (stopped) setStream({ ...emptyStream, ...stopped })
       setNotice('The live service has been stopped for everyone.')
+      setStopConfirmationOpen(false)
     } catch (error) {
       setActionError(error.message)
     } finally {
@@ -89,7 +91,7 @@ export default function AdminLiveStream({ accessToken }) {
           <p>Set the current service link for members. YouTube and public Facebook streams can embed; Instagram opens as a link.</p>
         </div>
         <span className={`admin-status-pill ${stream.isLive ? 'admin-status-active' : 'admin-status-draft'}`}>{stream.isLive ? 'Live' : 'Offline'}</span>
-        {stream.isLive && <button className="button button-outline" type="button" disabled={busy} onClick={stopLiveService}>Stop stream</button>}
+        {stream.isLive && <button className="button button-outline" type="button" disabled={busy} onClick={() => { setActionError(''); setStopConfirmationOpen(true) }}>Stop stream</button>}
       </header>
 
       {loadError && <button className="text-link" onClick={() => setReloadToken((token) => token + 1)} type="button">Retry loading stream settings</button>}
@@ -136,6 +138,13 @@ export default function AdminLiveStream({ accessToken }) {
           )}
         </div>
       )}
+      <StopStreamDialog
+        open={stopConfirmationOpen}
+        busy={busy}
+        error={actionError}
+        onCancel={() => { setStopConfirmationOpen(false); setActionError('') }}
+        onConfirm={stopLiveService}
+      />
     </section>
   )
 }

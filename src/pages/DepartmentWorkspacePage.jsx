@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import { useLiveStreamPlayer } from '../components/LiveStreamPlayer.jsx'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
+import StopStreamDialog from '../components/StopStreamDialog.jsx'
 import { fetchLiveStream, fetchMyDepartmentWorkspaces } from '../services/api.js'
 import '../styles/admin-management.css'
 import '../styles/evangelism-reports.css'
@@ -16,6 +17,7 @@ export default function DepartmentWorkspacePage({ accessToken, onNavigate }) {
   const [stream, setStream] = useState(null)
   const [streamError, setStreamError] = useState('')
   const [stoppingStream, setStoppingStream] = useState(false)
+  const [stopConfirmationOpen, setStopConfirmationOpen] = useState(false)
   const { stopStream } = useLiveStreamPlayer()
 
   useEffect(() => {
@@ -48,12 +50,12 @@ export default function DepartmentWorkspacePage({ accessToken, onNavigate }) {
   )
 
   async function stopDepartmentStream() {
-    if (!window.confirm('Stop this live service for everyone?')) return
     setStoppingStream(true)
     setStreamError('')
     try {
       await stopStream()
       setStream(null)
+      setStopConfirmationOpen(false)
     } catch (requestError) {
       setStreamError(requestError.message)
     } finally {
@@ -85,7 +87,7 @@ export default function DepartmentWorkspacePage({ accessToken, onNavigate }) {
             <span className={`admin-status-pill ${stream ? 'admin-status-active' : 'admin-status-draft'}`}>{stream ? 'Live' : 'Offline'}</span>
           </header>
           {streamError && <p className="admin-message admin-message-error" role="alert">{streamError}</p>}
-          {stream && <button className="button button-outline" type="button" disabled={stoppingStream} onClick={stopDepartmentStream}>{stoppingStream ? 'Stopping…' : 'Stop stream'}</button>}
+          {stream && <button className="button button-outline" type="button" disabled={stoppingStream} onClick={() => { setStreamError(''); setStopConfirmationOpen(true) }}>Stop stream</button>}
         </section>
       )}
       {!loading && !error && departments.length === 0 && (
@@ -130,6 +132,13 @@ export default function DepartmentWorkspacePage({ accessToken, onNavigate }) {
           <p className="admin-muted">This team menu is configured. Its dedicated workflow can be added as the department defines its process.</p>
         </section>
       )}
+      <StopStreamDialog
+        open={stopConfirmationOpen}
+        busy={stoppingStream}
+        error={streamError}
+        onCancel={() => { setStopConfirmationOpen(false); setStreamError('') }}
+        onConfirm={stopDepartmentStream}
+      />
     </section>
   )
 }
