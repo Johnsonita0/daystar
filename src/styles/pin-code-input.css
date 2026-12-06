@@ -1,6 +1,6 @@
 .pin-code-field { display: grid; gap: 7px; }
 .pin-code-label { color: #526357; font-size: 10px; font-weight: 700; }
-.pin-code-inputs { display: grid; width: min(100%,276px); grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.pin-code-inputs { display: grid; width: min(100%,276px); grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin-inline: auto; }
 .pin-code-digit { width: 100%; aspect-ratio: 1; max-height: 60px; padding: 0; border: 1px solid #d6e2d8; border-radius: 7px; outline: 0; color: #1d3928; background: #fff; font-size: 22px; text-align: center; }
 .pin-code-digit:focus { border-color: #34734a; box-shadow: 0 0 0 3px rgba(52,115,74,.12); }
 .pin-code-digit:disabled { cursor: wait; opacity: .7; }
