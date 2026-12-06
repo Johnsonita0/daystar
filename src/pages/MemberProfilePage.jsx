@@ -52,6 +52,13 @@ export default function MemberProfilePage({
   const [smsPreferenceLoaded, setSmsPreferenceLoaded] = useState(false)
   const [smsPreferenceError, setSmsPreferenceError] = useState('')
   const [smsPreferenceReloadToken, setSmsPreferenceReloadToken] = useState(0)
+  const profileItems = [
+    { label: 'Full name', complete: Boolean(user.displayName) },
+    { label: 'Email or phone', complete: Boolean(user.email || user.phone) },
+    { label: 'Profile photo', complete: Boolean(user.avatarUrl), target: 'profile-photo' },
+    { label: 'Birthday', complete: Boolean(user.birthDate), target: 'profile-birthday' },
+  ]
+  const completedProfileItems = profileItems.filter((item) => item.complete).length
   useToastMessages([
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
@@ -219,7 +226,31 @@ export default function MemberProfilePage({
       </section>
 
       {user.role !== 'admin' && (
-        <form className="admin-form-card photo-upload-card" onSubmit={changeProfilePhoto}>
+        <section className="profile-completion" aria-labelledby="profile-completion-title">
+          <div className="profile-completion-heading">
+            <div>
+              <span className="eyebrow">PROFILE DETAILS</span>
+              <h2 id="profile-completion-title">Complete your profile</h2>
+              <p>{completedProfileItems} of {profileItems.length} details added</p>
+            </div>
+            <span className="profile-completion-count" aria-hidden="true">{Math.round((completedProfileItems / profileItems.length) * 100)}%</span>
+          </div>
+          <progress className="profile-completion-progress" max={profileItems.length} value={completedProfileItems} aria-label={`${completedProfileItems} of ${profileItems.length} profile details completed`} />
+          <ul className="profile-completion-list">
+            {profileItems.map((item) => (
+              <li className={item.complete ? 'is-complete' : ''} key={item.label}>
+                <span aria-hidden="true">{item.complete ? '✓' : '○'}</span>
+                <span>{item.label}</span>
+                {!item.complete && item.target && <a href={`#${item.target}`}>Add</a>}
+              </li>
+            ))}
+          </ul>
+          <p className="profile-completion-note">Your birthday is private. Only the day and month are used for parish celebrations.</p>
+        </section>
+      )}
+
+      {user.role !== 'admin' && (
+        <form className="admin-form-card photo-upload-card" id="profile-photo" onSubmit={changeProfilePhoto}>
           <h2>Profile photo</h2>
           <p className="admin-muted">Choose a JPEG, PNG, or WebP image up to 10 MB. Your photo appears on your member profile.</p>
           <div className="admin-field">
@@ -240,7 +271,7 @@ export default function MemberProfilePage({
         <p className="admin-muted profile-admin-note">Administrator profiles use the official Daystar logo.</p>
       )}
 
-      <form className="admin-form-card" onSubmit={saveBirthday}>
+      <form className="admin-form-card" id="profile-birthday" onSubmit={saveBirthday}>
         <h2>Birthday reminders</h2>
         <p className="admin-muted">Your full date of birth and age stay private from other members. If you save your birthday, only the day and month and your name appear on signed-in parish dashboards for celebrations. Administrators can view the full date.</p>
         <label className="admin-field">

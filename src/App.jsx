@@ -503,6 +503,7 @@ function AppContent() {
     setHasLockPin(saved.hasPin)
     setIsLocked(false)
     sessionStorage.setItem(`daystar-connect-last-activity:${session.user.id}`, String(Date.now()))
+    if (session.user.role !== 'admin') setActivePage('My Profile')
     notifyToast('Your lock PIN has been created.', 'success')
   }
 
