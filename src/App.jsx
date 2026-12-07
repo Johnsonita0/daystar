@@ -8,8 +8,6 @@ import BibleNotesPage from './pages/BibleNotesPage.jsx'
 import MemberIdCardPage from './pages/MemberIdCardPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx'
-import LockScreenPage from './pages/LockScreenPage.jsx'
-import LockPinSetupPage from './pages/LockPinSetupPage.jsx'
 import GuestHomePage from './pages/GuestHomePage.jsx'
 import LiveStreamPage from './pages/LiveStreamPage.jsx'
 import MemberApplicationPage from './pages/MemberApplicationPage.jsx'
@@ -36,12 +34,10 @@ import {
   changeFirstPassword,
   fetchRealtimeConfig,
   fetchSignedInUser,
-  fetchLockPinStatus,
   requestSignInCode,
   refreshSession,
   signIn,
   signOut,
-  saveLockPin,
   verifySignInCode,
 } from './services/api.js'
 import { clearSession, loadSession, saveSession } from './services/session.js'
@@ -51,7 +47,6 @@ import LiveStreamPlayerProvider from './components/LiveStreamPlayer.jsx'
 import { applyPwaProfile } from './pwa/appConfig.js'
 
 const MINIMUM_SPLASH_DURATION_MS = 6500
-const IDLE_LOCK_TIMEOUT_MS = 10 * 60 * 1000
 
 const pageTitles = {
   Bible: 'Bible',
@@ -162,9 +157,6 @@ export default function App() {
 
 function AppContent() {
   const [session, setSession] = useState(null)
-  const [hasLockPin, setHasLockPin] = useState(false)
-  const [isLocked, setIsLocked] = useState(false)
-  const [lockPinStatusLoading, setLockPinStatusLoading] = useState(false)
   const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [realtimeStatus, setRealtimeStatus] = useState('connecting')
   const [authNotice, setAuthNotice] = useState('')
@@ -210,89 +202,6 @@ function AppContent() {
       if (channel && realtimeClient) realtimeClient.removeChannel(channel)
     }
   }, [])
-
-  useEffect(() => {
-    const userId = session?.user?.id
-    const accessToken = session?.accessToken
-    if (!userId || !accessToken || session.user.mustChangePassword) {
-      setHasLockPin(false)
-      setLockPinStatusLoading(false)
-      return undefined
-    }
-
-    const controller = new AbortController()
-    setLockPinStatusLoading(true)
-    fetchLockPinStatus(accessToken, { signal: controller.signal })
-      .then(({ hasPin }) => {
-        if (!controller.signal.aborted) {
-          setHasLockPin(hasPin)
-          if (session?.user?.hasLockPin !== hasPin && session?.user?.id === userId) {
-            const updatedSession = { ...session, user: { ...session.user, hasLockPin: hasPin } }
-            saveSession(updatedSession)
-            setSession(updatedSession)
-          }
-        }
-      })
-      .catch((error) => {
-        if (error.name !== 'AbortError') setHasLockPin(session?.user?.hasLockPin === true)
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLockPinStatusLoading(false)
-      })
-    return () => controller.abort()
-  }, [session?.user?.id, session?.user?.mustChangePassword, session?.accessToken])
-
-  useEffect(() => {
-    const userId = session?.user?.id
-    if (!userId || !hasLockPin || isLocked || session.user.lockPinRequired || session.user.mustChangePassword) {
-      return undefined
-    }
-
-    const activityKey = `daystar-connect-last-activity:${userId}`
-    let timer
-    let lastRecordedActivity = 0
-
-    function checkIdleTime() {
-      window.clearTimeout(timer)
-      const lastActivity = Number(sessionStorage.getItem(activityKey)) || Date.now()
-      const remaining = IDLE_LOCK_TIMEOUT_MS - (Date.now() - lastActivity)
-      if (remaining <= 0) {
-        setIsLocked(true)
-        return
-      }
-      timer = window.setTimeout(checkIdleTime, remaining)
-    }
-
-    function recordActivity() {
-      const now = Date.now()
-      if (now - lastRecordedActivity < 250) return
-      lastRecordedActivity = now
-      sessionStorage.setItem(activityKey, String(now))
-      checkIdleTime()
-    }
-
-    function checkWhenVisible() {
-      if (document.visibilityState === 'visible') checkIdleTime()
-    }
-
-    if (!sessionStorage.getItem(activityKey)) {
-      sessionStorage.setItem(activityKey, String(Date.now()))
-    }
-    checkIdleTime()
-    window.addEventListener('pointerdown', recordActivity, { passive: true })
-    window.addEventListener('keydown', recordActivity)
-    window.addEventListener('touchstart', recordActivity, { passive: true })
-    window.addEventListener('mousemove', recordActivity, { passive: true })
-    document.addEventListener('visibilitychange', checkWhenVisible)
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('pointerdown', recordActivity)
-      window.removeEventListener('keydown', recordActivity)
-      window.removeEventListener('touchstart', recordActivity)
-      window.removeEventListener('mousemove', recordActivity)
-      document.removeEventListener('visibilitychange', checkWhenVisible)
-    }
-  }, [hasLockPin, isLocked, session?.user?.id, session?.user?.lockPinRequired, session?.user?.mustChangePassword])
 
   useEffect(() => {
     function refreshWhenAvailable() {
@@ -483,46 +392,12 @@ function AppContent() {
     }
     saveSession(updatedSession)
     setSession(updatedSession)
-    setIsLocked(false)
     notifyToast(
       updatedUser.emailNotification?.sent === false
         ? 'Your password was updated, but the email notification could not be sent.'
         : 'Your password has been updated.',
       updatedUser.emailNotification?.sent === false ? 'info' : 'success',
     )
-  }
-
-  async function handleCreateLockPin(pin) {
-    const saved = await saveLockPin(pin, '', session.accessToken)
-    const updatedSession = {
-      ...session,
-      user: { ...session.user, lockPinRequired: false, hasLockPin: saved.hasPin },
-    }
-    saveSession(updatedSession)
-    setSession(updatedSession)
-    setHasLockPin(saved.hasPin)
-    setIsLocked(false)
-    sessionStorage.setItem(`daystar-connect-last-activity:${session.user.id}`, String(Date.now()))
-    if (session.user.role !== 'admin') setActivePage('My Profile')
-    notifyToast('Your lock PIN has been created.', 'success')
-  }
-
-  function handleLockPinUpdated(hasPin) {
-    setHasLockPin(hasPin)
-    if (!session) return
-    const updatedSession = {
-      ...session,
-      user: { ...session.user, lockPinRequired: false, hasLockPin: hasPin },
-    }
-    saveSession(updatedSession)
-    setSession(updatedSession)
-  }
-
-  function handleUnlock() {
-    if (session?.user?.id) {
-      sessionStorage.setItem(`daystar-connect-last-activity:${session.user.id}`, String(Date.now()))
-    }
-    setIsLocked(false)
   }
 
   function handleProfileUpdate(avatarUrl) {
@@ -554,11 +429,8 @@ function AppContent() {
 
   async function handleSignOut() {
     const accessToken = session?.accessToken
-    if (session?.user?.id) sessionStorage.removeItem(`daystar-connect-last-activity:${session.user.id}`)
     clearSession()
     setSession(null)
-    setHasLockPin(false)
-    setIsLocked(false)
     setIsGuest(false)
     setActivePage('Home')
     setAuthNotice('')
@@ -587,10 +459,6 @@ function AppContent() {
   if (!isKnownRoute(currentPath)) return <NotFoundPage />
 
   if (isCheckingSession && currentPath !== '/' && !isGuest) {
-    return <SplashPage isLoading />
-  }
-
-  if (session && lockPinStatusLoading && !session.user.mustChangePassword) {
     return <SplashPage isLoading />
   }
 
@@ -634,12 +502,6 @@ function AppContent() {
 
   if (user.mustChangePassword) {
     return <ChangePasswordPage onChangePassword={handlePasswordChange} onSignOut={handleSignOut} />
-  }
-  if (user.lockPinRequired) {
-    return <LockPinSetupPage user={user} onSavePin={handleCreateLockPin} onSignOut={handleSignOut} />
-  }
-  if (isLocked && hasLockPin) {
-    return <LockScreenPage user={user} accessToken={accessToken} onUnlock={handleUnlock} onSignOut={handleSignOut} />
   }
   const navigation = getNavigationForRole(user.role)
   const menuItems = [...navigation.primary, ...navigation.more]
@@ -690,7 +552,7 @@ function AppContent() {
       />
     )
   } else if (activePage === 'Settings' && user.role !== 'guest') {
-    page = <SettingsPage accessToken={accessToken} onLockPinUpdated={handleLockPinUpdated} />
+    page = <SettingsPage accessToken={accessToken} />
   } else if (activePage === 'Notes' && user.role !== 'guest') {
     page = <BibleNotesPage accessToken={accessToken} profileId={user.id} />
   } else if (activePage === 'ID Card' && user.role !== 'guest') {
@@ -772,7 +634,7 @@ function AppContent() {
   }
 
   return (
-    <LiveStreamPlayerProvider onNavigate={onNavigate} accessToken={accessToken} user={user}>
+    <LiveStreamPlayerProvider onNavigate={onNavigate}>
       <AppShell
         activePage={activePage}
         onNavigate={onNavigate}

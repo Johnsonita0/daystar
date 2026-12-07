@@ -82,34 +82,6 @@ export function changeFirstPassword(newPassword, accessToken) {
   })
 }
 
-export function fetchLockPinStatus(accessToken, { signal } = {}) {
-  return request('/auth/lock-pin', { accessToken, signal })
-}
-
-export function saveLockPin(pin, currentPin, accessToken) {
-  return request('/auth/lock-pin', {
-    method: 'POST',
-    body: { pin, ...(currentPin ? { currentPin } : {}) },
-    accessToken,
-  })
-}
-
-export function verifyLockPin(pin, accessToken) {
-  return request('/auth/lock-pin/verify', {
-    method: 'POST',
-    body: { pin },
-    accessToken,
-  })
-}
-
-export function updateAccountPassword(currentPassword, newPassword, accessToken) {
-  return request('/auth/update-password', {
-    method: 'POST',
-    body: { currentPassword, newPassword },
-    accessToken,
-  })
-}
-
 function imageFileDetails(file) {
   return { fileName: file.name, mimeType: file.type, size: file.size }
 }
@@ -643,10 +615,6 @@ export function fetchAdminLiveStream(accessToken, { signal } = {}) {
 
 export function updateAdminLiveStream(stream, accessToken) {
   return request('/admin/live-stream', { method: 'PATCH', body: stream, accessToken })
-}
-
-export function stopLiveStream(accessToken) {
-  return request('/live-stream/stop', { method: 'POST', accessToken })
 }
 
 export function fetchPublishedContent(contentType, { signal } = {}) {

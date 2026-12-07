@@ -1,20 +1,5 @@
 .photo-gallery-page { max-width: 1160px; margin: 0 auto; }
 .profile-summary-card { display: flex; align-items: center; gap: 16px; margin-bottom: 15px; padding: 18px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
-.profile-completion { max-width: 720px; margin: 14px 0; padding: 16px 18px; border: 1px solid #dfe9e1; border-radius: 8px; background: #f8fbf8; }
-.profile-completion-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.profile-completion-heading h2 { margin: 5px 0 3px; color: #35445a; font-size: 14px; }
-.profile-completion-heading p { margin: 0; color: #788496; font-size: 10px; }
-.profile-completion-count { color: #34734a; font-size: 18px; font-weight: 700; }
-.profile-completion-progress { display: block; width: 100%; height: 6px; margin: 13px 0 10px; overflow: hidden; border: 0; border-radius: 99px; appearance: none; background: #e4ece5; }
-.profile-completion-progress::-webkit-progress-bar { border-radius: 99px; background: #e4ece5; }
-.profile-completion-progress::-webkit-progress-value { border-radius: 99px; background: #34734a; }
-.profile-completion-progress::-moz-progress-bar { border-radius: 99px; background: #34734a; }
-.profile-completion-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 18px; margin: 0; padding: 0; list-style: none; }
-.profile-completion-list li { display: flex; min-width: 0; align-items: center; gap: 7px; color: #69786d; font-size: 10px; }
-.profile-completion-list li > span:first-child { color: #9aa79d; font-size: 14px; }
-.profile-completion-list li.is-complete > span:first-child { color: #34734a; }
-.profile-completion-list a { margin-left: auto; color: #277347; font-size: 10px; font-weight: 700; }
-.profile-completion-note { margin: 10px 0 0; color: #879287; font-size: 9px; line-height: 1.5; }
 .profile-photo-preview { display: grid; flex: 0 0 74px; width: 74px; height: 74px; place-items: center; overflow: hidden; border: 1px solid #e8eee8; border-radius: 50%; background: #f0f7f1; }
 .profile-photo-preview img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .profile-photo-preview > span { color: #287447; font-size: 25px; font-weight: 700; }
