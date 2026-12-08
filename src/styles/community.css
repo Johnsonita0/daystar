@@ -11,7 +11,7 @@
 .community-room-button { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px; border: 0; border-radius: 9px; color: #445268; background: transparent; text-align: left; cursor: pointer; }
 .community-room-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .community-room-button:hover, .community-room-button.is-active { color: #176b43; background: #eaf5ee; }
-.community-chat-panel { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid #edf0ed; border-radius: 14px; background: #fff; }
+.community-chat-panel { display: flex; flex-direction: column; min-width: 0; overflow: visible; border: 1px solid #edf0ed; border-radius: 14px; background: #fff; }
 .community-chat-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 17px 19px; border-bottom: 1px solid #edf0ed; }
 .community-chat-heading h3 { margin: 4px 0 0; color: #172d3a; font-size: 19px; }
 .community-room-access { padding: 5px 9px; border-radius: 20px; color: #176b43; background: #eaf5ee; font-size: 11px; white-space: nowrap; }
@@ -36,7 +36,9 @@
 .community-message-remove { align-self: center; padding: 4px 7px; border: 0; color: #a4403b; background: transparent; font-size: 11px; cursor: pointer; }
 .community-message-remove:disabled { opacity: .5; cursor: default; }
 .community-message-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding: 14px; border-top: 1px solid #edf0ed; background: #fbfcfb; }
+.community-message-compose { display: flex; min-width: 0; align-items: flex-end; gap: 5px; }
 .community-message-form textarea { width: 100%; min-height: 46px; resize: vertical; padding: 11px 12px; border: 1px solid #dfe6e1; border-radius: 10px; color: #26394d; background: #fff; font: inherit; }
+.community-message-compose textarea { min-width: 0; flex: 1; }
 .community-message-form textarea:focus { outline: 2px solid #8cc9a5; outline-offset: 1px; }
 .community-error { padding: 10px 12px; border-radius: 9px; color: #8d302c; background: #fbefed; }
 .community-error .text-link { margin-left: 8px; }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import useToastMessages from '../hooks/useToastMessages.js'
+import { NEW_PASSWORD_PATTERN, NEW_PASSWORD_REQUIREMENTS } from '../utils/passwordPolicy.js'
 import '../styles/auth.css'
 
 export default function ChangePasswordPage({ onChangePassword, onSignOut }) {
@@ -39,15 +40,15 @@ export default function ChangePasswordPage({ onChangePassword, onSignOut }) {
         <div className="auth-form-wrap">
           <span className="eyebrow"><span className="eyebrow-dot" /> FIRST SIGN-IN SETUP</span>
           <h2>Set a new password</h2>
-          <p className="auth-intro">Choose at least 12 characters. Your temporary password will stop working after this change.</p>
+          <p className="auth-intro">{NEW_PASSWORD_REQUIREMENTS} Your temporary password will stop working after this change.</p>
           <form className="auth-form" onSubmit={handleSubmit}>
             <label>
               New password
-              <input name="newPassword" type="password" autoComplete="new-password" required minLength={12} maxLength={256} />
+              <input name="newPassword" type="password" autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
             </label>
             <label>
               Confirm new password
-              <input name="confirmPassword" type="password" autoComplete="new-password" required minLength={12} maxLength={256} />
+              <input name="confirmPassword" type="password" autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
             </label>
             <button className="button button-primary auth-submit" type="submit" disabled={busy}>
               {busy ? 'Updating password…' : 'Save new password'}

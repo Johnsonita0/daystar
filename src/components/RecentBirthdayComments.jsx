@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import MessageContent from './MessageContent.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import { fetchRecentBirthdayComments } from '../services/api.js'
 import { formatBirthdayTimestamp } from '../utils/birthdayCommunity.js'
@@ -97,7 +98,7 @@ export default function RecentBirthdayComments({ accessToken, onOpenCelebrant, m
                   <strong>{comment.author?.displayName || 'Daystar member'}</strong>
                   <time dateTime={comment.createdAt}>{formatBirthdayTimestamp(comment.createdAt, now)}</time>
                 </span>
-                <span className="birthday-recent-message">{comment.content}</span>
+                <span className="birthday-recent-message"><MessageContent content={comment.content} /></span>
                 <span className="birthday-recent-celebrant">
                   Birthday wishes for <strong>{comment.celebrant?.displayName || 'a church family member'}</strong>
                   {comment.reactions.total > 0 && ` · ${comment.reactions.total} reaction${comment.reactions.total === 1 ? '' : 's'}`}

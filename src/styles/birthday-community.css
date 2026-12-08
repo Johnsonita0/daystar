@@ -13,7 +13,7 @@
 .birthday-recent-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .birthday-recent-meta strong { color: #293d32; font-size: 13px; }
 .birthday-recent-meta time { flex: 0 0 auto; color: #849086; font-size: 11px; }
-.birthday-recent-message { overflow: hidden; color: #526074; font-size: 13px; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+.birthday-recent-message { display: block; overflow: hidden; color: #526074; font-size: 13px; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
 .birthday-recent-celebrant { color: #738078; font-size: 11px; }
 .birthday-recent-celebrant strong { color: #39744c; }
 
@@ -34,7 +34,9 @@
 .birthday-comment-composer-spacer { min-height: 110px; }
 .birthday-typing-indicator { margin: 0 0 8px 51px; color: #89938e; font-size: 12px; font-style: italic; }
 .birthday-comment-compose { min-width: 0; flex: 1; }
+.birthday-comment-input-row { display: flex; min-width: 0; align-items: flex-end; gap: 5px; }
 .birthday-comment-compose textarea { display: block; width: 100%; min-height: 44px; max-height: 128px; overflow-y: hidden; resize: none; padding: 11px 15px; border: 1px solid #e4e6eb; border-radius: 22px; color: #293849; background: #f0f2f5; font: inherit; font-size: 13px; line-height: 1.5; }
+.birthday-comment-input-row textarea { width: auto; min-width: 0; flex: 1; }
 .birthday-comment-compose textarea:focus { border-color: #70a980; outline: 3px solid rgba(112,169,128,.15); }
 .birthday-comment-form-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; color: #89938e; font-size: 11px; }
 .birthday-comment-form-footer .button { min-height: 36px; padding: 8px 15px; font-size: 12px; }

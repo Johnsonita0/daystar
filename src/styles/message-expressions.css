@@ -1,0 +1,19 @@
+.message-expression-picker { position: relative; flex: 0 0 auto; }
+.message-expression-toggle { display: grid; width: 38px; height: 38px; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #536272; background: transparent; font-size: 21px; cursor: pointer; }
+.message-expression-toggle:hover,.message-expression-toggle[aria-expanded="true"] { background: #edf4ef; }
+.message-expression-toggle:focus-visible,.message-expression-panel button:focus-visible { outline: 3px solid #78b98b; outline-offset: 2px; }
+.message-expression-panel { position: absolute; z-index: 20; bottom: calc(100% + 8px); left: 0; width: min(310px,calc(100vw - 38px)); padding: 10px; border: 1px solid #e1e9e3; border-radius: 13px; background: #fff; box-shadow: 0 10px 32px rgba(27,53,37,.18); }
+.message-expression-tabs { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; }
+.message-expression-tabs button { min-height: 31px; padding: 5px 10px; border: 0; border-radius: 16px; color: #64736a; background: transparent; font: inherit; font-size: 11px; cursor: pointer; }
+.message-expression-tabs button[aria-selected="true"] { color: #216a3d; background: #edf6ef; font-weight: 700; }
+.message-expression-tabs .message-expression-close { width: 30px; margin-left: auto; padding: 0; font-size: 20px; }
+.message-expression-grid { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 4px; }
+.message-expression-grid button { display: grid; min-width: 0; aspect-ratio: 1; place-items: center; padding: 2px; border: 0; border-radius: 8px; background: transparent; font-size: 23px; cursor: pointer; }
+.message-expression-grid button:hover { background: #f0f5f1; }
+.message-sticker-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+.message-sticker-grid button { display: grid; min-width: 0; min-height: 76px; place-items: center; gap: 3px; padding: 6px 3px; border: 1px solid #edf1ed; border-radius: 10px; color: #4b5c50; background: #fbfdfb; cursor: pointer; }
+.message-sticker-grid button:hover { border-color: #bedac4; background: #f3f9f4; }
+.message-sticker-grid button > span { font-size: 31px; line-height: 1; }
+.message-sticker-grid small { font-size: 9px; text-align: center; }
+.message-content-sticker { display: inline-flex; width: 68px; height: 68px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin: 3px 4px; border: 1px solid #e2eee4; border-radius: 17px; color: #356847; background: radial-gradient(circle at 35% 25%, #fff 0, #f3faf4 65%, #e8f4ea 100%); font-size: 32px; line-height: 1; vertical-align: middle; }
+.message-content-sticker small { max-width: 62px; overflow: hidden; color: #5c7d64; font-size: 8px; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }

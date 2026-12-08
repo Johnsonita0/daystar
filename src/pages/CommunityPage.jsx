@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import EmojiStickerPicker from '../components/EmojiStickerPicker.jsx'
+import MessageContent from '../components/MessageContent.jsx'
 import RecentBirthdayComments from '../components/RecentBirthdayComments.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import TodayBirthdayCelebrations from '../components/TodayBirthdayCelebrations.jsx'
@@ -55,6 +57,8 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [reloadToken, setReloadToken] = useState(0)
+  const messageInputRef = useRef(null)
+  const pendingDraftCaretRef = useRef(null)
   const messagesEndRef = useRef(null)
   const busyRef = useRef(false)
   const memberSearchController = useRef(null)
@@ -162,6 +166,14 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
+  useLayoutEffect(() => {
+    if (pendingDraftCaretRef.current === null || !messageInputRef.current) return
+    const caret = pendingDraftCaretRef.current
+    pendingDraftCaretRef.current = null
+    messageInputRef.current.focus()
+    messageInputRef.current.setSelectionRange(caret, caret)
+  }, [draft])
+
   async function searchRoomMembers(event) {
     event.preventDefault()
     memberSearchController.current?.abort()
@@ -198,6 +210,16 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
   function endAction() {
     busyRef.current = false
     setBusy(false)
+  }
+
+  function insertDraftText(text) {
+    const input = messageInputRef.current
+    const start = input?.selectionStart ?? draft.length
+    const end = input?.selectionEnd ?? draft.length
+    const updatedDraft = `${draft.slice(0, start)}${text}${draft.slice(end)}`
+    if (updatedDraft.length > 2000) return
+    pendingDraftCaretRef.current = start + text.length
+    setDraft(updatedDraft)
   }
 
   async function submitMessage(event) {
@@ -469,7 +491,7 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
                             {new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(new Date(message.createdAt))}
                           </time>
                         </header>
-                        <p>{message.body}</p>
+                        <p><MessageContent content={message.body} /></p>
                       </div>
                       {canModerate(activeRoom, user) && (
                         <button
@@ -486,16 +508,20 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
                 </div>
 
                 <form className="community-message-form" onSubmit={submitMessage}>
-                  <label className="sr-only" htmlFor="community-message">Write a message</label>
-                  <textarea
-                    id="community-message"
-                    value={draft}
-                    onChange={(event) => setDraft(event.target.value)}
-                    maxLength={2000}
-                    placeholder={`Message ${activeRoom.name}`}
-                    rows={2}
-                    required
-                  />
+                  <div className="community-message-compose">
+                    <EmojiStickerPicker onSelect={insertDraftText} />
+                    <label className="sr-only" htmlFor="community-message">Write a message</label>
+                    <textarea
+                      ref={messageInputRef}
+                      id="community-message"
+                      value={draft}
+                      onChange={(event) => setDraft(event.target.value)}
+                      maxLength={2000}
+                      placeholder={`Message ${activeRoom.name}`}
+                      rows={2}
+                      required
+                    />
+                  </div>
                   <button type="submit" className="button button-primary" disabled={busy || !draft.trim()}>
                     {busy ? 'Sending…' : 'Send'}
                   </button>

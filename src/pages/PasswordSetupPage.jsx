@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { completePasswordSetup } from '../services/api.js'
+import { NEW_PASSWORD_PATTERN, NEW_PASSWORD_REQUIREMENTS } from '../utils/passwordPolicy.js'
 import '../styles/auth.css'
 
 export default function PasswordSetupPage() {
@@ -56,16 +57,16 @@ export default function PasswordSetupPage() {
           ) : (
             <>
               <h2>Choose your password</h2>
-              <p className="auth-intro">This one-time link expires after 3 days. Choose at least 12 characters.</p>
+              <p className="auth-intro">This one-time link expires after 3 days. {NEW_PASSWORD_REQUIREMENTS}</p>
               {token ? (
                 <form className="auth-form" onSubmit={handleSubmit}>
                   <label>
                     New password
-                    <input name="newPassword" type="password" autoComplete="new-password" required minLength={12} maxLength={256} />
+                    <input name="newPassword" type="password" autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
                   </label>
                   <label>
                     Confirm new password
-                    <input name="confirmPassword" type="password" autoComplete="new-password" required minLength={12} maxLength={256} />
+                    <input name="confirmPassword" type="password" autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
                   </label>
                   {error && <p className="auth-intro" role="alert">{error}</p>}
                   <button className="button button-primary auth-submit" type="submit" disabled={busy}>

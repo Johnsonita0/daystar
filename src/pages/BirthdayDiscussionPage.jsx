@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import EmojiStickerPicker from '../components/EmojiStickerPicker.jsx'
 import Icon from '../components/Icon.jsx'
+import MessageContent from '../components/MessageContent.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import {
   createBirthdayComment,
@@ -53,7 +55,7 @@ function Comment({ comment, now, onReply, onReact, disabled }) {
       <div className="birthday-comment-main">
         <div className="birthday-comment-bubble">
           <strong>{comment.author?.displayName || 'Daystar member'}</strong>
-          <p>{comment.content}</p>
+          <p><MessageContent content={comment.content} /></p>
         </div>
         <div className="birthday-comment-actions">
           <time dateTime={comment.createdAt}>{formatBirthdayTimestamp(comment.createdAt, now)}</time>
@@ -118,6 +120,7 @@ export default function BirthdayDiscussionPage({
   const commentSentRef = useRef(null)
   const commentDockRef = useRef(null)
   const commentInputRef = useRef(null)
+  const pendingDraftCaretRef = useRef(null)
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 15000)
@@ -142,6 +145,12 @@ export default function BirthdayDiscussionPage({
     const height = Math.min(textarea.scrollHeight, 128)
     textarea.style.height = `${height}px`
     textarea.style.overflowY = textarea.scrollHeight > height ? 'auto' : 'hidden'
+    if (pendingDraftCaretRef.current !== null) {
+      const caret = pendingDraftCaretRef.current
+      pendingDraftCaretRef.current = null
+      textarea.focus()
+      textarea.setSelectionRange(caret, caret)
+    }
   }, [draft])
 
   useEffect(() => {
@@ -287,6 +296,16 @@ export default function BirthdayDiscussionPage({
     }
   }
 
+  function insertDraftText(text) {
+    const input = commentInputRef.current
+    const start = input?.selectionStart ?? draft.length
+    const end = input?.selectionEnd ?? draft.length
+    const updatedDraft = `${draft.slice(0, start)}${text}${draft.slice(end)}`
+    if (updatedDraft.length > 2000) return
+    pendingDraftCaretRef.current = start + text.length
+    setDraft(updatedDraft)
+  }
+
   async function handlePostReaction(reaction) {
     if (reactionBusy) return
     setReactionBusy(true)
@@ -418,18 +437,21 @@ export default function BirthdayDiscussionPage({
                   <button type="button" aria-label="Cancel reply" onClick={() => setReplyingTo(null)}>×</button>
                 </div>
               )}
-              <textarea
-                ref={commentInputRef}
-                value={draft}
-                maxLength={2000}
-                onChange={(event) => {
-                  lastTypingActivityRef.current = Date.now()
-                  setDraft(event.target.value)
-                }}
-                placeholder={replyingTo ? 'Write a reply…' : `Wish ${community.celebrant.displayName} a happy birthday…`}
-                aria-label={replyingTo ? 'Write a reply' : 'Write a birthday comment'}
-                required
-              />
+              <div className="birthday-comment-input-row">
+                <textarea
+                  ref={commentInputRef}
+                  value={draft}
+                  maxLength={2000}
+                  onChange={(event) => {
+                    lastTypingActivityRef.current = Date.now()
+                    setDraft(event.target.value)
+                  }}
+                  placeholder={replyingTo ? 'Write a reply…' : `Wish ${community.celebrant.displayName} a happy birthday…`}
+                  aria-label={replyingTo ? 'Write a reply' : 'Write a birthday comment'}
+                  required
+                />
+                <EmojiStickerPicker onSelect={insertDraftText} />
+              </div>
               <div className="birthday-comment-form-footer">
                 <span>{draft.length}/2000</span>
                 <button className="button button-primary" type="submit" disabled={!draft.trim() || submitting}>
