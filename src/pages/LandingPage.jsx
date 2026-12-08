@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { defaultLandingContent } from '../data/landingDefaults.js'
+import { parishBrand, parishSocialLinks } from '../data/parishBrand.js'
 import LiveStreamEmbed from '../components/LiveStreamEmbed.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import { fetchLandingContent, submitVisitorPlan } from '../services/api.js'
@@ -16,8 +17,8 @@ function Brand() {
       event.preventDefault()
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }}>
-      <img src="/logo/logo%202.png" alt="" />
-      <span><strong>DAYSTAR</strong><small>RCCG DAYSTAR PARISH</small></span>
+      <img src={parishBrand.logoPath} alt="" />
+      <span><strong>{parishBrand.shortName}</strong><small>{parishBrand.name.toUpperCase()}</small></span>
     </a>
   )
 }
@@ -357,9 +358,21 @@ export default function LandingPage() {
       </section>
 
       <footer className="landing-footer">
-        <a className="landing-footer-brand" href="#home"><img src="/logo/logo%202.png" alt="" /> DAYSTAR</a>
-        <span>{content.footer.brandLabel} <i /> {content.footer.tagline}</span>
-        <small>© {new Date().getFullYear()} Daystar Parish</small>
+        <a className="landing-footer-brand" href="#home">
+          <img src={parishBrand.logoPath} alt="" />
+          <span><strong>{parishBrand.shortName}</strong><small>{content.footer.brandLabel}</small></span>
+        </a>
+        <span>{content.footer.tagline}</span>
+        {parishSocialLinks.length > 0 && (
+          <nav className="landing-footer-socials" aria-label="Social media">
+            {parishSocialLinks.map(({ label, url, color }) => (
+              <a key={label} href={url} target="_blank" rel="noreferrer" style={{ '--social-color': color }}>
+                {label}
+              </a>
+            ))}
+          </nav>
+        )}
+        <small>© {new Date().getFullYear()} {parishBrand.name}</small>
       </footer>
 
       {selectedPhoto && (
