@@ -158,28 +158,17 @@ export default function AppShell({
   async function handleRefresh() {
     if (isRefreshing) return
     setIsRefreshing(true)
-    onRefresh?.()
     const startedAt = Date.now()
-    let updateTimeout
 
     try {
-      if ('serviceWorker' in navigator) {
-        await Promise.race([
-          navigator.serviceWorker.getRegistration().then((registration) => registration?.update()),
-          new Promise((resolve) => {
-            updateTimeout = window.setTimeout(resolve, 1500)
-          }),
-        ])
+      await onRefresh?.()
+      const visibleDuration = Math.max(0, 450 - (Date.now() - startedAt))
+      if (visibleDuration) {
+        await new Promise((resolve) => window.setTimeout(resolve, visibleDuration))
       }
-    } catch (error) {
-      console.warn('The app could not check for a new deployment before refreshing:', error)
     } finally {
-      window.clearTimeout(updateTimeout)
+      setIsRefreshing(false)
     }
-
-    const visibleDuration = Math.max(0, 450 - (Date.now() - startedAt))
-    if (visibleDuration) await new Promise((resolve) => window.setTimeout(resolve, visibleDuration))
-    window.location.reload()
   }
 
   useEffect(() => {
@@ -289,9 +278,9 @@ export default function AppShell({
             ><span /></span>
             <button
               className={`icon-button refresh-button${isRefreshing ? ' is-refreshing' : ''}`}
-              aria-label={isRefreshing ? 'Refreshing app and latest data' : 'Refresh app and latest data'}
+              aria-label={isRefreshing ? 'Refreshing latest data' : 'Refresh latest data'}
               aria-busy={isRefreshing}
-              title="Refresh app and latest data"
+              title="Refresh latest data"
               onClick={handleRefresh}
               disabled={isRefreshing}
               type="button"
