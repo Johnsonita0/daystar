@@ -184,6 +184,14 @@ export default function LandingPage() {
       </header>
       <section ref={hero} className="landing-hero" aria-label="Faith reflections">
         <img
+          key={`backdrop-${currentReflection.image}`}
+          className="landing-hero-backdrop"
+          src={photoUrl(currentReflection.image, 2000)}
+          alt=""
+          aria-hidden="true"
+          style={{ objectPosition: currentReflection.position }}
+        />
+        <img
           key={currentReflection.image}
           className="landing-hero-image"
           src={photoUrl(currentReflection.image, 2000)}
