@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import {
@@ -111,10 +111,13 @@ export default function BirthdayDiscussionPage({
   const [reloadToken, setReloadToken] = useState(0)
   const [now, setNow] = useState(Date.now())
   const [typingCount, setTypingCount] = useState(0)
+  const [commentDockHeight, setCommentDockHeight] = useState(120)
   const draftRef = useRef(draft)
   const lastTypingActivityRef = useRef(Date.now())
   const typingSenderRef = useRef(null)
   const commentSentRef = useRef(null)
+  const commentDockRef = useRef(null)
+  const commentInputRef = useRef(null)
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 15000)
@@ -131,6 +134,28 @@ export default function BirthdayDiscussionPage({
     draftRef.current = draft
     typingSenderRef.current?.(Boolean(draft.trim()))
   }, [draft])
+
+  useLayoutEffect(() => {
+    const textarea = commentInputRef.current
+    if (!textarea) return
+    textarea.style.height = 'auto'
+    const height = Math.min(textarea.scrollHeight, 128)
+    textarea.style.height = `${height}px`
+    textarea.style.overflowY = textarea.scrollHeight > height ? 'auto' : 'hidden'
+  }, [draft])
+
+  useEffect(() => {
+    const dock = commentDockRef.current
+    if (!dock) return undefined
+
+    const updateHeight = () => setCommentDockHeight(Math.ceil(dock.getBoundingClientRect().height))
+    updateHeight()
+    if (typeof ResizeObserver === 'undefined') return undefined
+
+    const observer = new ResizeObserver(updateHeight)
+    observer.observe(dock)
+    return () => observer.disconnect()
+  }, [community?.celebrant?.id])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -378,40 +403,47 @@ export default function BirthdayDiscussionPage({
           <p className="birthday-first-comment">Be the first to share a birthday wish.</p>
         )}
 
-        {typingCount > 0 && (
-          <p className="birthday-typing-indicator" role="status" aria-live="polite">
-            {typingCount === 1 ? '1 person is commenting…' : `${typingCount} people are commenting…`}
-          </p>
-        )}
-
-        <form className="birthday-comment-form" onSubmit={handleSubmit}>
-          <Avatar person={user} />
-          <div className="birthday-comment-compose">
-            {replyingTo && (
-              <div className="birthday-replying-to">
-                Replying to <strong>{replyingTo.author?.displayName || 'Daystar member'}</strong>
-                <button type="button" aria-label="Cancel reply" onClick={() => setReplyingTo(null)}>×</button>
+        <div className="birthday-comment-dock" ref={commentDockRef}>
+          {typingCount > 0 && (
+            <p className="birthday-typing-indicator" role="status" aria-live="polite">
+              {typingCount === 1 ? '1 person is commenting…' : `${typingCount} people are commenting…`}
+            </p>
+          )}
+          <form className="birthday-comment-form" onSubmit={handleSubmit}>
+            <Avatar person={user} />
+            <div className="birthday-comment-compose">
+              {replyingTo && (
+                <div className="birthday-replying-to">
+                  Replying to <strong>{replyingTo.author?.displayName || 'Daystar member'}</strong>
+                  <button type="button" aria-label="Cancel reply" onClick={() => setReplyingTo(null)}>×</button>
+                </div>
+              )}
+              <textarea
+                ref={commentInputRef}
+                value={draft}
+                maxLength={2000}
+                onChange={(event) => {
+                  lastTypingActivityRef.current = Date.now()
+                  setDraft(event.target.value)
+                }}
+                placeholder={replyingTo ? 'Write a reply…' : `Wish ${community.celebrant.displayName} a happy birthday…`}
+                aria-label={replyingTo ? 'Write a reply' : 'Write a birthday comment'}
+                required
+              />
+              <div className="birthday-comment-form-footer">
+                <span>{draft.length}/2000</span>
+                <button className="button button-primary" type="submit" disabled={!draft.trim() || submitting}>
+                  {submitting ? 'Sending…' : replyingTo ? 'Send reply' : 'Send'}
+                </button>
               </div>
-            )}
-            <textarea
-              value={draft}
-              maxLength={2000}
-              onChange={(event) => {
-                lastTypingActivityRef.current = Date.now()
-                setDraft(event.target.value)
-              }}
-              placeholder={replyingTo ? 'Write a reply…' : `Wish ${community.celebrant.displayName} a happy birthday…`}
-              aria-label={replyingTo ? 'Write a reply' : 'Write a birthday comment'}
-              required
-            />
-            <div className="birthday-comment-form-footer">
-              <span>{draft.length}/2000</span>
-              <button className="button button-primary" type="submit" disabled={!draft.trim() || submitting}>
-                {submitting ? 'Sending…' : replyingTo ? 'Send reply' : 'Send'}
-              </button>
             </div>
-          </div>
-        </form>
+          </form>
+        </div>
+        <div
+          className="birthday-comment-composer-spacer"
+          aria-hidden="true"
+          style={{ height: `${commentDockHeight}px` }}
+        />
       </section>
     </div>
   )
