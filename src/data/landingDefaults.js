@@ -1,13 +1,13 @@
 const reflections = [
   {
-    title: 'Faith for the journey',
-    text: 'Faith is not measured by the size of the storm, but by the One who walks with us through it.',
-    description: 'A reminder to meet every season with confidence in God’s presence and care.',
-    reference: 'Psalm 46:1',
-    image: 'photo-1507692049790-de58290a4334',
-    imageAlt: 'A congregation gathered in worship',
-    position: 'center 45%',
-    category: 'Faith',
+    title: 'Cultural Carol',
+    text: 'A celebration of our culture, our faith and the birth of our Lord.',
+    description: 'Join RCCG Daystar Parish for an evening of music, dance, drama, culture and the Word.',
+    reference: 'Sunday, 20 December 2026 · 9:00 AM · RCCG Daystar Parish',
+    image: '/cultural-carol-2026.png',
+    imageAlt: 'Cultural Carol programme poster featuring the performers and programme details',
+    position: 'center 50%',
+    category: 'Upcoming programme',
   },
   {
     title: 'Rooted in the Word',

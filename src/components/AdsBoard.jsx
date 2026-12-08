@@ -6,13 +6,13 @@ import { fetchAdvertisements } from '../services/api.js'
 import '../styles/ads-board.css'
 
 const adBackgrounds = [
-  'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=80',
+  '/cultural-carol-2026.png',
   'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=80',
   'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=80',
 ]
 
 const systemAdBackgrounds = [
-  'https://images.unsplash.com/photo-1573164574511-73c773193279?auto=format&fit=crop&w=1400&q=80',
+  '/cultural-carol-2026.png',
   'https://images.unsplash.com/photo-1655720357872-ce227e4164ba?auto=format&fit=crop&w=1400&q=80',
   'https://images.unsplash.com/photo-1573167101669-476636b96cea?auto=format&fit=crop&w=1400&q=80',
 ]
