@@ -36,7 +36,7 @@
 .landing-header.is-scrolled .landing-header-cta:hover { border-color: #314d38; color: #fff; background: #314d38; }
 .landing-hero { position: relative; display: flex; min-height: min(760px,100svh); min-height: max(660px, min(760px,100svh)); align-items: center; overflow: hidden; color: #fff; background: #243b2c; }
 .landing-hero-image, .landing-hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
-.landing-hero-image { object-fit: cover; animation: landing-image-in .75s ease both; }
+.landing-hero-image { object-fit: contain; animation: landing-image-in .75s ease both; }
 .landing-hero-shade { background: linear-gradient(90deg,rgba(13,31,22,.86) 0%,rgba(17,35,25,.66) 46%,rgba(17,32,24,.12) 100%),linear-gradient(0deg,rgba(12,28,21,.36),transparent 36%); }
 .landing-hero-content { position: relative; z-index: 1; width: min(100% - 72px, 1240px); margin: 30px auto 0; padding-bottom: 30px; }
 .landing-hero-copy { animation: landing-copy-in .55s ease both; }
@@ -163,7 +163,7 @@
 .landing-modal-scripture strong { color: #4a694f; font: 500 16px Georgia,'Times New Roman',serif; }
 .landing-modal-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 23px; }
 .landing-modal-tags span { padding: 7px 9px; border: 1px solid #dfe3d8; color: #758174; font-size: 8px; }
-@keyframes landing-image-in { from { opacity: .65; transform: scale(1.025); } to { opacity: 1; transform: scale(1); } }
+@keyframes landing-image-in { from { opacity: .55; } to { opacity: 1; } }
 @keyframes landing-copy-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 900px) {
   .landing-header-inner { width: calc(100% - 48px); height: 79px; }
@@ -196,9 +196,9 @@
   .landing-header-actions { gap: 0; }
   .landing-signin-button { padding: 9px 13px; border: 1px solid rgba(255,255,255,.6); font-size: 9px; }
   .landing-hero { min-height: max(670px,100svh); align-items: flex-start; }
-  .landing-hero-image { object-position: 58% center !important; }
+  .landing-hero-image { object-position: center top !important; }
   .landing-hero-shade { background: linear-gradient(90deg,rgba(13,31,22,.78),rgba(17,35,25,.35)),linear-gradient(0deg,rgba(12,28,21,.55),transparent 75%); }
-  .landing-hero-content { width: calc(100% - 40px); margin-top: 175px; padding-bottom: 100px; }
+  .landing-hero-content { width: calc(100% - 40px); margin-top: 245px; padding-bottom: 100px; }
   .landing-hero-kicker { margin-top: 42px; font-size: 8px; }
   .landing-hero h1 { max-width: 440px; font-size: clamp(43px,12vw,65px); }
   .landing-hero blockquote { max-width: 430px; font-size: 13px; }

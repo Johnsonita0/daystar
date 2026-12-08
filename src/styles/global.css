@@ -138,14 +138,15 @@ h1, h2, h3, p { margin-top: 0; }
 .announcement-card {
   min-height: 128px; position: relative; display: flex; align-items: center; gap: 17px; overflow: hidden;
   padding: 22px 26px; border: 1px solid #dce8df; border-radius: 12px;
-  background-image: linear-gradient(90deg,rgba(15,43,27,.82) 0%,rgba(15,43,27,.58) 55%,rgba(244,250,244,.82) 100%),url('/cultural-carol-2026.png');
-  background-position: center,center 38%; background-size: cover;
+  background: linear-gradient(115deg,#173b27,#205236);
 }
 .announcement-card-live { display: grid; min-height: 250px; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 24px; background-image: linear-gradient(90deg,rgba(15,43,27,.94),rgba(15,43,27,.82)); }
+.announcement-card-with-image { min-height: 240px; background: #173b27; }
 .announcement-notice { position: relative; z-index: 2; display: flex; min-width: 0; align-items: center; gap: 17px; }
 .announcement-icon { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; color: #237b48; border: 1px solid rgba(255,255,255,.7); border-radius: 11px; background: rgba(255,255,255,.94); }
-.announcement-background-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: announcement-image-in .7s ease both; }
+.announcement-background-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: right center; animation: announcement-image-in .7s ease both; }
 .announcement-card-with-image::before { position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg,rgba(15,43,27,.86) 0%,rgba(15,43,27,.66) 58%,rgba(15,43,27,.3) 100%); content: ''; }
+.announcement-card-with-image:not(.announcement-card-live) .announcement-notice { max-width: 52%; }
 .announcement-card-with-image .announcement-icon,.announcement-card-with-image .announcement-copy,.announcement-card-with-image .announcement-link { position: relative; z-index: 2; }
 .announcement-copy { z-index: 1; animation: announcement-content-in .55s ease both; }
 .announcement-copy .eyebrow { color: #e0efe2; font-size: 8px; }
@@ -159,7 +160,7 @@ h1, h2, h3, p { margin-top: 0; }
 .announcement-controls button { display: grid; width: 22px; height: 22px; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.75); border-radius: 50%; color: #245537; background: rgba(255,255,255,.82); cursor: pointer; font-size: 16px; line-height: 1; }
 .announcement-controls button:hover { background: #fff; }
 @keyframes announcement-content-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes announcement-image-in { from { opacity: .45; transform: scale(1.025); } to { opacity: 1; transform: scale(1); } }
+@keyframes announcement-image-in { from { opacity: .45; } to { opacity: 1; } }
 .announcement-decoration { position: absolute; right: 73px; top: -61px; color: rgba(44,119,63,.06); font-size: 205px; line-height: 1; }
 .announcement-card-with-image .announcement-decoration { z-index: 1; }
 .announcement-stream { position: relative; z-index: 2; display: grid; min-width: 0; align-content: center; gap: 9px; }
@@ -304,8 +305,14 @@ h1, h2, h3, p { margin-top: 0; }
   .breadcrumb span { max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .page-content { padding: 25px 16px 88px; }
   .topbar { height: 64px; }
-  .announcement-card { min-height: 112px; gap: 11px; padding: 16px 13px; background-position: center,right center; }
+  .announcement-card { min-height: 112px; gap: 11px; padding: 16px 13px; }
   .announcement-card-live { grid-template-columns: 1fr; gap: 18px; padding: 17px; }
+  .announcement-card-with-image { display: grid; grid-template-columns: 1fr; gap: 0; padding: 16px 13px; }
+  .announcement-card-with-image .announcement-background-image { position: relative; inset: auto; width: calc(100% + 26px); height: auto; max-height: 210px; margin: -16px -13px 10px; object-position: center; }
+  .announcement-card-with-image.announcement-card-live { gap: 18px; padding: 17px; }
+  .announcement-card-with-image.announcement-card-live .announcement-background-image { width: calc(100% + 34px); margin: -17px -17px 0; }
+  .announcement-card-with-image::before { background: linear-gradient(0deg,rgba(15,43,27,.65),transparent 28%); }
+  .announcement-card-with-image:not(.announcement-card-live) .announcement-notice { max-width: none; }
   .announcement-notice { flex-wrap: wrap; gap: 11px; }
   .announcement-card-live .announcement-notice { flex-wrap: nowrap; }
   .announcement-card-live .announcement-copy { flex: 1; }
