@@ -6,7 +6,7 @@
   "start_url": "/app/",
   "scope": "/app/",
   "display_override": ["fullscreen", "standalone"],
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#f7f8fa",
   "theme_color": "#197746",
   "icons": [

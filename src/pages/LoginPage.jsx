@@ -3,7 +3,7 @@ import Icon from '../components/Icon.jsx'
 import Toast from '../components/Toast.jsx'
 import '../styles/auth.css'
 
-export default function LoginPage({ onSignIn, onRequestCode, onVerifyCode, notice, onBack, onEnterGuest }) {
+export default function LoginPage({ onSignIn, onRequestCode, onVerifyCode, notice, onBack, onEnterGuest, showBack = true }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [toastMessage, setToastMessage] = useState('')
@@ -83,9 +83,11 @@ export default function LoginPage({ onSignIn, onRequestCode, onVerifyCode, notic
 
       <section className="auth-form-panel">
         <div className="auth-form-wrap">
-          <button type="button" className="auth-back" onClick={onBack}>
-            Back to welcome
-          </button>
+          {showBack && (
+            <button type="button" className="auth-back" onClick={onBack}>
+              Back to welcome
+            </button>
+          )}
           <span className="eyebrow"><span className="eyebrow-dot" /> RCCG DAYSTAR PARISH</span>
           <h2>Welcome back</h2>
           <p className="auth-intro">Sign in to continue to Daystar Connect.</p>

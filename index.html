@@ -10,6 +10,7 @@
     />
     <link rel="stylesheet" href="/status-pages.css" />
     <link rel="icon" type="image/png" href="/logo/app-icon-192.png" />
+    <link rel="apple-touch-icon" href="/logo/app-icon-192.png" />
     <title>RCCG Daystar Parish | Faith. Family. Fellowship.</title>
     <script>
       const path = window.location.pathname
@@ -26,6 +27,16 @@
         manifest.href = app.manifest
         document.head.appendChild(manifest)
         document.title = `${app.name} | RCCG Daystar Parish`
+        const appleMeta = (name, content) => {
+          const meta = document.createElement('meta')
+          meta.name = name
+          meta.content = content
+          document.head.appendChild(meta)
+        }
+        appleMeta('apple-mobile-web-app-capable', 'yes')
+        appleMeta('apple-mobile-web-app-status-bar-style', 'default')
+        appleMeta('apple-mobile-web-app-title', app.name)
+        appleMeta('mobile-web-app-capable', 'yes')
       }
     </script>
   </head>

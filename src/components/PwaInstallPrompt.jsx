@@ -3,7 +3,9 @@ import { getPwaProfile } from '../pwa/appConfig.js'
 import '../styles/pwa-install.css'
 
 function isStandalone() {
-  return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+  const displayModes = ['standalone', 'fullscreen', 'minimal-ui']
+  return displayModes.some((mode) => window.matchMedia(`(display-mode: ${mode})`).matches)
+    || navigator.standalone === true
 }
 
 function isIosDevice() {
@@ -86,7 +88,7 @@ export default function PwaInstallPrompt() {
         <img className="pwa-install-icon" src="/logo/app-icon-192.png" alt="" />
         <div className="pwa-install-copy">
           <strong>Install {profile.name}</strong>
-          <span>Keep your Daystar workspace one tap away.</span>
+          <span>Launch from your Home Screen for a full-screen workspace.</span>
           {installError && <span className="pwa-install-error" role="status">{installError}</span>}
         </div>
         <button
@@ -120,7 +122,7 @@ export default function PwaInstallPrompt() {
             </button>
             <h2 id="pwa-install-help-title">Install {profile.name}</h2>
             <p>
-              Tap the Share button, choose Add to Home Screen, then tap Add.
+              Open this page in Safari, tap Share, choose Add to Home Screen, then tap Add.
             </p>
           </section>
         </div>

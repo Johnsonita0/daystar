@@ -107,6 +107,12 @@ function normalizePathname(pathname) {
   return pathname.replace(/\/+$/, '') || '/'
 }
 
+function isStandalonePwa() {
+  const displayModes = ['standalone', 'fullscreen', 'minimal-ui']
+  return displayModes.some((mode) => window.matchMedia(`(display-mode: ${mode})`).matches)
+    || navigator.standalone === true
+}
+
 function getBirthdayCelebrantId(pathname) {
   const match = normalizePathname(pathname).match(
     /^\/(?:app|admin)\/birthdays\/([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i,
@@ -366,8 +372,11 @@ function AppContent() {
     const loadingStartedAt = Date.now()
     const guestPath = isGuestPath(window.location.pathname)
     const knownRoute = isKnownRoute(window.location.pathname)
+    const standalonePwa = isStandalonePwa()
     const savedSession = guestPath || !knownRoute ? null : loadSession()
-    const showLoadingSplash = window.location.pathname !== '/' && !guestPath && Boolean(savedSession)
+    const showLoadingSplash = (window.location.pathname !== '/' || standalonePwa)
+      && !guestPath
+      && Boolean(savedSession)
 
     async function restoreSession() {
       try {
@@ -585,11 +594,12 @@ function AppContent() {
   }
 
   const currentPath = window.location.pathname
+  const standalonePwa = isStandalonePwa()
   if (normalizePathname(currentPath) === '/setup-password') return <PasswordSetupPage />
 
   if (!isKnownRoute(currentPath)) return <NotFoundPage />
 
-  if (isCheckingSession && currentPath !== '/' && !isGuest) {
+  if (isCheckingSession && (currentPath !== '/' || standalonePwa) && !isGuest) {
     return <SplashPage isLoading />
   }
 
@@ -597,13 +607,14 @@ function AppContent() {
     if (currentPath === '/register') return <MemberApplicationPage />
     const isAdminPath = currentPath === '/admin' || currentPath.startsWith('/admin/')
     const isAppPath = currentPath === '/app' || currentPath.startsWith('/app/')
-    if (isAdminPath || isAppPath) {
+    if (isAdminPath || isAppPath || (standalonePwa && currentPath === '/')) {
       return (
         <LoginPage
           onSignIn={handleSignIn}
           onRequestCode={handleSignInCodeRequest}
           onVerifyCode={handleSignInCodeVerification}
           onEnterGuest={handleEnterGuest}
+          showBack={!standalonePwa}
           onBack={() => {
             window.history.replaceState(null, '', '/')
             applyPwaProfile('/')

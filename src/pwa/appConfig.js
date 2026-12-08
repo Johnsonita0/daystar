@@ -53,6 +53,7 @@ export function applyPwaProfile(pathname) {
 
   document.title = profile?.title ?? 'RCCG Daystar Parish | Faith. Family. Fellowship.'
   updateMeta('apple-mobile-web-app-capable', 'yes', Boolean(profile))
+  updateMeta('apple-mobile-web-app-status-bar-style', 'default', Boolean(profile))
   updateMeta('apple-mobile-web-app-title', profile?.name ?? '', Boolean(profile))
   updateMeta('mobile-web-app-capable', 'yes', Boolean(profile))
   window.dispatchEvent(new CustomEvent('daystar:pwa-routechange', { detail: profile }))

@@ -79,8 +79,9 @@
   .admin-welcome { align-items: center; gap: 13px; }
   .admin-welcome h1 { font-size: 21px; }
   .admin-workspace-mark { padding: 7px 10px; }
-  .admin-metrics { grid-template-columns: 1fr; gap: 8px; }
+  .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .admin-metric-card { grid-template-columns: 38px 1fr; padding: 12px; }
+  .admin-metric-card:nth-child(3) { grid-column: 1 / -1; }
   .admin-metric-icon { width: 36px; height: 36px; }
   .admin-metric-value { font-size: 18px; }
   .admin-queue-section,.admin-quick-actions { padding: 13px; }
