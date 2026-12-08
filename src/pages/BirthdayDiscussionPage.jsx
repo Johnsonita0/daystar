@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import {
   createBirthdayComment,
   fetchBirthdayCommunity,
+  fetchRealtimeConfig,
   updateBirthdayCommentReaction,
   updateBirthdayPostReaction,
 } from '../services/api.js'
@@ -109,6 +110,11 @@ export default function BirthdayDiscussionPage({
   const [reactionBusy, setReactionBusy] = useState(false)
   const [reloadToken, setReloadToken] = useState(0)
   const [now, setNow] = useState(Date.now())
+  const [typingCount, setTypingCount] = useState(0)
+  const draftRef = useRef(draft)
+  const lastTypingActivityRef = useRef(Date.now())
+  const typingSenderRef = useRef(null)
+  const commentSentRef = useRef(null)
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 15000)
@@ -119,6 +125,102 @@ export default function BirthdayDiscussionPage({
     setReplyingTo(null)
     setDraft('')
     setActionError('')
+  }, [celebrantId])
+
+  useEffect(() => {
+    draftRef.current = draft
+    typingSenderRef.current?.(Boolean(draft.trim()))
+  }, [draft])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const clientId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`
+    const typingUsers = new Map()
+    let active = true
+    let subscribed = false
+    let realtimeClient
+    let channel
+    let localTyping = false
+    let lastTypingSentAt = 0
+
+    const sendBroadcast = (event, payload) => {
+      if (!channel || !subscribed) return
+      channel.send({ type: 'broadcast', event, payload }).then((status) => {
+        if (status !== 'ok') console.warn(`Birthday discussion ${event} update was not sent:`, status)
+      }).catch((error) => {
+        console.warn(`Birthday discussion ${event} update failed:`, error)
+      })
+    }
+
+    const sendTyping = (isTyping) => {
+      if (!active || !subscribed) return
+      const currentTime = Date.now()
+      if (localTyping === isTyping && (!isTyping || currentTime - lastTypingSentAt < 2500)) return
+      localTyping = isTyping
+      lastTypingSentAt = currentTime
+      sendBroadcast('typing', { clientId, isTyping })
+    }
+
+    typingSenderRef.current = sendTyping
+    commentSentRef.current = () => sendBroadcast('comment_sent', { clientId })
+
+    const refreshTypingState = window.setInterval(() => {
+      const expiredBefore = Date.now() - 6500
+      let changed = false
+      for (const [typingClientId, lastActivity] of typingUsers) {
+        if (lastActivity < expiredBefore) {
+          typingUsers.delete(typingClientId)
+          changed = true
+        }
+      }
+      if (changed) setTypingCount(typingUsers.size)
+
+      const stillActive = draftRef.current.trim()
+        && Date.now() - lastTypingActivityRef.current <= 5000
+      sendTyping(Boolean(stillActive))
+    }, 2500)
+
+    fetchRealtimeConfig({ signal: controller.signal })
+      .then(async ({ url, anonKey }) => {
+        if (!active) return
+        const { createClient } = await import('@supabase/supabase-js')
+        if (!active) return
+        realtimeClient = createClient(url, anonKey)
+        channel = realtimeClient
+          .channel(`birthday-discussion-${celebrantId}`, {
+            config: { private: false, broadcast: { self: false } },
+          })
+          .on('broadcast', { event: 'typing' }, ({ payload }) => {
+            if (!active || payload?.clientId === clientId || typeof payload?.clientId !== 'string') return
+            if (payload.isTyping === true) typingUsers.set(payload.clientId, Date.now())
+            else typingUsers.delete(payload.clientId)
+            setTypingCount(typingUsers.size)
+          })
+          .on('broadcast', { event: 'comment_sent' }, ({ payload }) => {
+            if (active && payload?.clientId !== clientId) {
+              setReloadToken((token) => token + 1)
+            }
+          })
+          .subscribe((status) => {
+            subscribed = status === 'SUBSCRIBED'
+            if (subscribed) sendTyping(Boolean(draftRef.current.trim()))
+          })
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          console.error('Birthday discussion live updates could not be configured:', error)
+        }
+      })
+
+    return () => {
+      sendTyping(false)
+      active = false
+      window.clearInterval(refreshTypingState)
+      controller.abort()
+      typingSenderRef.current = null
+      commentSentRef.current = null
+      if (channel && realtimeClient) realtimeClient.removeChannel(channel)
+    }
   }, [celebrantId])
 
   useEffect(() => {
@@ -150,6 +252,8 @@ export default function BirthdayDiscussionPage({
       )
       setDraft('')
       setReplyingTo(null)
+      typingSenderRef.current?.(false)
+      commentSentRef.current?.()
       setReloadToken((token) => token + 1)
     } catch (error) {
       setActionError(error.message)
@@ -250,32 +354,6 @@ export default function BirthdayDiscussionPage({
           {community.celebrant.displayName} and signed-in parish members, workers, and admins can see this conversation.
         </p>
 
-        <form className="birthday-comment-form" onSubmit={handleSubmit}>
-          <Avatar person={user} />
-          <div className="birthday-comment-compose">
-            {replyingTo && (
-              <div className="birthday-replying-to">
-                Replying to <strong>{replyingTo.author?.displayName || 'Daystar member'}</strong>
-                <button type="button" aria-label="Cancel reply" onClick={() => setReplyingTo(null)}>×</button>
-              </div>
-            )}
-            <textarea
-              value={draft}
-              maxLength={2000}
-              onChange={(event) => setDraft(event.target.value)}
-              placeholder={replyingTo ? 'Write a reply…' : `Wish ${community.celebrant.displayName} a happy birthday…`}
-              aria-label={replyingTo ? 'Write a reply' : 'Write a birthday comment'}
-              required
-            />
-            <div className="birthday-comment-form-footer">
-              <span>{draft.length}/2000</span>
-              <button className="button button-primary" type="submit" disabled={!draft.trim() || submitting}>
-                {submitting ? 'Posting…' : replyingTo ? 'Reply' : 'Comment'}
-              </button>
-            </div>
-          </div>
-        </form>
-
         {actionError && <p className="birthday-action-error" role="alert">{actionError}</p>}
         {loadError && community && <p className="birthday-action-error" role="alert">{loadError}</p>}
 
@@ -299,6 +377,41 @@ export default function BirthdayDiscussionPage({
         ) : (
           <p className="birthday-first-comment">Be the first to share a birthday wish.</p>
         )}
+
+        {typingCount > 0 && (
+          <p className="birthday-typing-indicator" role="status" aria-live="polite">
+            {typingCount === 1 ? '1 person is commenting…' : `${typingCount} people are commenting…`}
+          </p>
+        )}
+
+        <form className="birthday-comment-form" onSubmit={handleSubmit}>
+          <Avatar person={user} />
+          <div className="birthday-comment-compose">
+            {replyingTo && (
+              <div className="birthday-replying-to">
+                Replying to <strong>{replyingTo.author?.displayName || 'Daystar member'}</strong>
+                <button type="button" aria-label="Cancel reply" onClick={() => setReplyingTo(null)}>×</button>
+              </div>
+            )}
+            <textarea
+              value={draft}
+              maxLength={2000}
+              onChange={(event) => {
+                lastTypingActivityRef.current = Date.now()
+                setDraft(event.target.value)
+              }}
+              placeholder={replyingTo ? 'Write a reply…' : `Wish ${community.celebrant.displayName} a happy birthday…`}
+              aria-label={replyingTo ? 'Write a reply' : 'Write a birthday comment'}
+              required
+            />
+            <div className="birthday-comment-form-footer">
+              <span>{draft.length}/2000</span>
+              <button className="button button-primary" type="submit" disabled={!draft.trim() || submitting}>
+                {submitting ? 'Sending…' : replyingTo ? 'Send reply' : 'Send'}
+              </button>
+            </div>
+          </div>
+        </form>
       </section>
     </div>
   )

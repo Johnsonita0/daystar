@@ -164,8 +164,8 @@ export function saveSmsPreference(smsOptIn, accessToken) {
   })
 }
 
-export function fetchTodayBirthdayCelebrants(accessToken, { signal } = {}) {
-  return request('/birthdays/today', { accessToken, signal })
+export function fetchRecentBirthdayCelebrants(accessToken, { signal } = {}) {
+  return request('/birthdays/recent', { accessToken, signal })
 }
 
 export function fetchRealtimeConfig({ signal } = {}) {
