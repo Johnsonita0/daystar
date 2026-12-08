@@ -8,6 +8,7 @@ import {
   deleteCommunityMessage,
   fetchAdminMembers,
   fetchCommunityMessages,
+  fetchCommunityRoomMembers,
   fetchCommunityRooms,
   sendCommunityMessage,
   updateCommunityRoomMember,
@@ -35,6 +36,9 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
   ])
   const [rooms, setRooms] = useState([])
   const [members, setMembers] = useState([])
+  const [roomMembers, setRoomMembers] = useState([])
+  const [roomMemberPage, setRoomMemberPage] = useState(0)
+  const [roomMemberTotal, setRoomMemberTotal] = useState(0)
   const [selectedRoomId, setSelectedRoomId] = useState('')
   const [messages, setMessages] = useState([])
   const [draft, setDraft] = useState('')
@@ -42,14 +46,20 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
   const [memberSearch, setMemberSearch] = useState('')
   const [loadingRooms, setLoadingRooms] = useState(true)
   const [loadingMessages, setLoadingMessages] = useState(false)
+  const [loadingRoomMembers, setLoadingRoomMembers] = useState(false)
   const [searchingMembers, setSearchingMembers] = useState(false)
   const [roomsError, setRoomsError] = useState('')
   const [messagesError, setMessagesError] = useState('')
+  const [roomMembersError, setRoomMembersError] = useState('')
   const [actionError, setActionError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [reloadToken, setReloadToken] = useState(0)
   const messagesEndRef = useRef(null)
+  const busyRef = useRef(false)
+  const memberSearchController = useRef(null)
+  const memberSearchVersion = useRef(0)
+  const selectedRoomIdRef = useRef(selectedRoomId)
   const activeRoom = useMemo(
     () => rooms.find((room) => room.id === selectedRoomId) || null,
     [rooms, selectedRoomId],
@@ -59,14 +69,9 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
     const controller = new AbortController()
     setLoadingRooms(true)
     setRoomsError('')
-    const requests = [fetchCommunityRooms(accessToken, { signal: controller.signal })]
-    if (user.role === 'admin') {
-      requests.push(fetchAdminMembers({ limit: 100, accessToken, signal: controller.signal }))
-    }
-    Promise.all(requests)
-      .then(([availableRooms, directory]) => {
+    fetchCommunityRooms(accessToken, { signal: controller.signal })
+      .then((availableRooms) => {
         setRooms(availableRooms)
-        if (directory) setMembers(directory.filter((member) => member.status === 'active'))
       })
       .catch((error) => {
         if (error.name !== 'AbortError') setRoomsError(error.message)
@@ -78,8 +83,29 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
   }, [accessToken, realtimeRefresh, reloadToken, user.role])
 
   useEffect(() => {
+    if (user.role !== 'admin') {
+      setMembers([])
+      return undefined
+    }
+    const controller = new AbortController()
+    const version = memberSearchVersion.current
+    fetchAdminMembers({ limit: 100, accessToken, signal: controller.signal })
+      .then((directory) => {
+        if (version === memberSearchVersion.current) {
+          setMembers(directory.filter((member) => member.status === 'active'))
+        }
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') setActionError(error.message)
+      })
+    return () => controller.abort()
+  }, [accessToken, user.role])
+
+  useEffect(() => {
     if (!selectedRoomId || !rooms.some((room) => room.id === selectedRoomId)) {
-      setSelectedRoomId(rooms[0]?.id || '')
+      const nextRoomId = rooms[0]?.id || ''
+      selectedRoomIdRef.current = nextRoomId
+      setSelectedRoomId(nextRoomId)
     }
   }, [rooms, selectedRoomId])
 
@@ -103,11 +129,46 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
   }, [accessToken, activeRoom?.id, realtimeRefresh])
 
   useEffect(() => {
+    if (user.role !== 'admin' || !activeRoom || activeRoom.kind === 'department') {
+      setRoomMembers([])
+      setRoomMemberTotal(0)
+      setRoomMembersError('')
+      setLoadingRoomMembers(false)
+      return undefined
+    }
+    const controller = new AbortController()
+    setLoadingRoomMembers(true)
+    setRoomMembersError('')
+    fetchCommunityRoomMembers(activeRoom.id, {
+      accessToken,
+      limit: 50,
+      offset: roomMemberPage * 50,
+      signal: controller.signal,
+    })
+      .then((result) => {
+        setRoomMembers(result.members)
+        setRoomMemberTotal(result.total)
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') setRoomMembersError(error.message)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingRoomMembers(false)
+      })
+    return () => controller.abort()
+  }, [accessToken, activeRoom?.id, activeRoom?.kind, realtimeRefresh, reloadToken, roomMemberPage, user.role])
+
+  useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
   async function searchRoomMembers(event) {
     event.preventDefault()
+    memberSearchController.current?.abort()
+    const controller = new AbortController()
+    memberSearchController.current = controller
+    memberSearchVersion.current += 1
+    const version = memberSearchVersion.current
     setSearchingMembers(true)
     setActionError('')
     try {
@@ -115,20 +176,36 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
         search: memberSearch,
         limit: 100,
         accessToken,
+        signal: controller.signal,
       })
-      setMembers(result.filter((member) => member.status === 'active'))
+      if (version === memberSearchVersion.current) {
+        setMembers(result.filter((member) => member.status === 'active'))
+      }
     } catch (error) {
-      setActionError(error.message)
+      if (error.name !== 'AbortError') setActionError(error.message)
     } finally {
-      setSearchingMembers(false)
+      if (memberSearchController.current === controller) setSearchingMembers(false)
     }
+  }
+
+  function beginAction() {
+    if (busyRef.current) return false
+    busyRef.current = true
+    setBusy(true)
+    return true
+  }
+
+  function endAction() {
+    busyRef.current = false
+    setBusy(false)
   }
 
   async function submitMessage(event) {
     event.preventDefault()
     const message = draft.trim()
-    if (!activeRoom || !message || busy) return
+    if (!activeRoom || !message || !beginAction()) return
 
+    const roomId = activeRoom.id
     const optimisticId = `pending-${Date.now()}`
     const optimisticMessage = {
       id: optimisticId,
@@ -145,75 +222,69 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
     setDraft('')
     setActionError('')
     setNotice('')
-    setBusy(true)
     try {
-      const saved = await sendCommunityMessage(activeRoom.id, message, accessToken)
-      setMessages((current) => current.map((item) => item.id === optimisticId ? saved : item))
+      const saved = await sendCommunityMessage(roomId, message, accessToken)
+      if (selectedRoomIdRef.current === roomId) {
+        setMessages((current) => current.map((item) => item.id === optimisticId ? saved : item))
+      }
     } catch (error) {
-      setMessages((current) => current.filter((item) => item.id !== optimisticId))
-      setDraft(message)
-      setActionError(error.message)
+      if (selectedRoomIdRef.current === roomId) {
+        setMessages((current) => current.filter((item) => item.id !== optimisticId))
+        setDraft(message)
+        setActionError(error.message)
+      }
     } finally {
-      setBusy(false)
+      endAction()
     }
   }
 
   async function moderateMessage(message) {
-    if (!activeRoom || !canModerate(activeRoom, user) || busy) return
+    if (!activeRoom || !canModerate(activeRoom, user) || !beginAction()) return
+    const roomId = activeRoom.id
     const previousMessages = messages
     setMessages((current) => current.filter((item) => item.id !== message.id))
     setActionError('')
     setNotice('')
-    setBusy(true)
     try {
-      await deleteCommunityMessage(activeRoom.id, message.id, accessToken)
-      setNotice('Message removed.')
+      await deleteCommunityMessage(roomId, message.id, accessToken)
+      if (selectedRoomIdRef.current === roomId) setNotice('Message removed.')
     } catch (error) {
-      setMessages(previousMessages)
-      setActionError(error.message)
+      if (selectedRoomIdRef.current === roomId) {
+        setMessages(previousMessages)
+        setActionError(error.message)
+      }
     } finally {
-      setBusy(false)
+      endAction()
     }
   }
 
   async function changeRoomMember(profileId, shouldAdd) {
-    if (!activeRoom || user.role !== 'admin' || busy) return
-    const previousRooms = rooms
+    if (!activeRoom || user.role !== 'admin' || !beginAction()) return
+    const roomId = activeRoom.id
     const member = members.find((item) => item.id === profileId)
-    if (!member) return
-    setRooms((current) => current.map((room) => (
-      room.id !== activeRoom.id
-        ? room
-        : {
-          ...room,
-          members: shouldAdd
-            ? [...room.members, {
-              id: member.id,
-              display_name: member.displayName,
-              email: member.email,
-              role: member.role,
-            }]
-            : room.members.filter((item) => item.id !== member.id),
-        }
-    )))
+    if (!member) {
+      endAction()
+      return
+    }
     setActionError('')
     setNotice('')
-    setBusy(true)
     try {
-      await updateCommunityRoomMember(activeRoom.id, profileId, shouldAdd, accessToken)
+      await updateCommunityRoomMember(roomId, profileId, shouldAdd, accessToken)
       setSelectedMemberId('')
+      if (!shouldAdd && roomMembers.length === 1 && roomMemberPage > 0) {
+        setRoomMemberPage((page) => page - 1)
+      }
+      setReloadToken((token) => token + 1)
       setNotice(shouldAdd
         ? `${member.displayName} added to ${activeRoom.name}.`
         : `${member.displayName} removed from ${activeRoom.name}.`)
     } catch (error) {
-      setRooms(previousRooms)
       setActionError(error.message)
     } finally {
-      setBusy(false)
+      endAction()
     }
   }
 
-  const roomMembers = activeRoom?.members || []
   const availableMembers = members.filter((member) => !roomMembers.some((roomMember) => roomMember.id === member.id))
 
   return (
@@ -275,7 +346,9 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
                         key={room.id}
                         className={`community-room-button${selectedRoomId === room.id ? ' is-active' : ''}`}
                         onClick={() => {
+                          selectedRoomIdRef.current = room.id
                           setSelectedRoomId(room.id)
+                          setRoomMemberPage(0)
                           setSelectedMemberId('')
                           setActionError('')
                           setNotice('')
@@ -339,7 +412,9 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
                       onClick={() => changeRoomMember(selectedMemberId, true)}
                     >Add to room</button>
                     <div className="community-room-members">
-                      {roomMembers.map((member) => (
+                      {loadingRoomMembers && <small role="status">Loading members…</small>}
+                      {roomMembersError && <p className="community-error" role="alert">{roomMembersError}</p>}
+                      {!loadingRoomMembers && !roomMembersError && roomMembers.map((member) => (
                         <span key={member.id}>
                           {member.display_name || 'Member'}
                           <button
@@ -350,8 +425,27 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
                           >Remove</button>
                         </span>
                       ))}
-                      {!roomMembers.length && <small>No members assigned yet.</small>}
+                      {!loadingRoomMembers && !roomMembersError && !roomMemberTotal && <small>No members assigned yet.</small>}
                     </div>
+                    {!!roomMemberTotal && (
+                      <div className="community-member-pagination">
+                        <small>
+                          Showing {roomMemberPage * 50 + 1}–{Math.min((roomMemberPage + 1) * 50, roomMemberTotal)} of {roomMemberTotal}
+                        </small>
+                        <button
+                          type="button"
+                          className="button button-outline"
+                          disabled={loadingRoomMembers || roomMemberPage === 0}
+                          onClick={() => setRoomMemberPage((page) => page - 1)}
+                        >Previous</button>
+                        <button
+                          type="button"
+                          className="button button-outline"
+                          disabled={loadingRoomMembers || (roomMemberPage + 1) * 50 >= roomMemberTotal}
+                          onClick={() => setRoomMemberPage((page) => page + 1)}
+                        >Next</button>
+                      </div>
+                    )}
                   </section>
                 )}
 

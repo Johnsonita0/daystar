@@ -521,6 +521,14 @@ export function fetchCommunityRooms(accessToken, { signal } = {}) {
   return request('/community/rooms', { accessToken, signal })
 }
 
+export function fetchCommunityRoomMembers(roomId, { accessToken, limit = 50, offset = 0, signal } = {}) {
+  const query = new URLSearchParams({ limit: String(limit), offset: String(offset) })
+  return request(
+    `/admin/community/rooms/${encodeURIComponent(roomId)}/members?${query}`,
+    { accessToken, signal },
+  )
+}
+
 export function fetchCommunityMessages(roomId, accessToken, { signal } = {}) {
   return request(`/community/rooms/${encodeURIComponent(roomId)}/messages`, { accessToken, signal })
 }
