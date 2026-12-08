@@ -53,6 +53,7 @@ export default function AdminMembers({ accessToken, user }) {
     'department_memberships',
   ])
   const [members, setMembers] = useState([])
+  const [accountType, setAccountType] = useState('members')
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
@@ -82,6 +83,9 @@ export default function AdminMembers({ accessToken, user }) {
       `Hello ${credentials.name}, welcome to RCCG Daystar Parish.\n\nYour Daystar Connect sign-in details:\nLogin: ${credentials.identifier}${credentials.workerId ? `\nWorker ID: ${credentials.workerId}` : ''}\nTemporary password: ${credentials.password}\n\nSign in at ${window.location.origin}/app/signin and change your password after your first sign-in.`,
     )
     : ''
+  const memberAccounts = members.filter((member) => member.role !== 'worker')
+  const workerAccounts = members.filter((member) => member.role === 'worker')
+  const visibleMembers = accountType === 'workers' ? workerAccounts : memberAccounts
   useToastMessages([
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
@@ -350,7 +354,7 @@ export default function AdminMembers({ accessToken, user }) {
           <h1>Members</h1>
           <p>Find a member, review their contact details, and update their profile or worker access.</p>
         </div>
-        <span className="admin-feature-count">{members.length} shown</span>
+        <span className="admin-feature-count">{visibleMembers.length} shown</span>
       </header>
 
       <section className="admin-form-card">
@@ -535,7 +539,7 @@ export default function AdminMembers({ accessToken, user }) {
         setQuery(search.trim())
       }}>
         <label className="admin-field admin-search-field">
-          <span>Search members</span>
+          <span>Search members and workers</span>
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -546,20 +550,41 @@ export default function AdminMembers({ accessToken, user }) {
         <button className="button button-primary" type="submit">Search</button>
       </form>
 
+      <div className="admin-member-tabs" role="group" aria-label="Filter directory by account type">
+        <button
+          className={`admin-member-tab${accountType === 'members' ? ' is-active' : ''}`}
+          type="button"
+          aria-pressed={accountType === 'members'}
+          onClick={() => setAccountType('members')}
+        >
+          Members <span className="admin-member-tab-count">{memberAccounts.length}</span>
+        </button>
+        <button
+          className={`admin-member-tab${accountType === 'workers' ? ' is-active' : ''}`}
+          type="button"
+          aria-pressed={accountType === 'workers'}
+          onClick={() => setAccountType('workers')}
+        >
+          Workers <span className="admin-member-tab-count">{workerAccounts.length}</span>
+        </button>
+      </div>
+
       {loadError && <div className="admin-retry-row">
         <button className="text-link" onClick={() => setReloadToken((value) => value + 1)}>Retry loading members</button>
       </div>}
       {loading ? <p className="dashboard-loading" role="status">Loading member directory…</p> : null}
-      {!loading && !loadError && members.length === 0 && (
+      {!loading && !loadError && visibleMembers.length === 0 && (
         <IllustratedEmptyState
           icon="community"
-          title="No members found"
-          description="Try a different name, email, or phone number."
+          title={accountType === 'workers' ? 'No workers found' : 'No members found'}
+          description={accountType === 'workers'
+            ? 'Try a different name, email, phone number, or worker ID.'
+            : 'Try a different member name, email, or phone number.'}
         />
       )}
 
       <div className="admin-member-list">
-        {members.map((member) => {
+        {visibleMembers.map((member) => {
           const protectedAccount = member.role === 'admin' || member.id === user.id
           const selectedRole = roleSelections[member.id] ?? member.role
           const whatsappLink = getWhatsAppLink(

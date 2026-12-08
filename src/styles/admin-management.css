@@ -18,6 +18,10 @@
 .admin-search-form { display: flex; align-items: flex-end; gap: 9px; margin: 0 0 15px; padding: 14px; border: 1px solid var(--border); border-radius: 9px; background: #fff; }
 .admin-search-field { flex: 1; }
 .admin-search-form .button { min-height: 37px; }
+.admin-member-tabs { display: flex; width: max-content; max-width: 100%; gap: 5px; margin: 0 0 15px; padding: 4px; border: 1px solid var(--border); border-radius: 9px; background: #f5f8f5; }
+.admin-member-tab { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 13px; border: 0; border-radius: 6px; color: #68778a; background: transparent; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.admin-member-tab.is-active { color: #287447; background: #fff; box-shadow: 0 1px 4px #172d3a14; }
+.admin-member-tab-count { min-width: 19px; padding: 2px 5px; border-radius: 10px; color: inherit; background: #eaf3ec; font-size: 9px; text-align: center; }
 .admin-message { margin: 0 0 13px; padding: 10px 12px; border-radius: 6px; font-size: 11px; line-height: 1.5; }
 .admin-message-error { border: 1px solid #efcccc; color: #9f2d35; background: #fff5f5; }
 .admin-message-success { border: 1px solid #cfe4d3; color: #28643a; background: #f0f8f1; }
@@ -214,6 +218,8 @@
   .admin-feature-header h1 { font-size: 21px; }
   .admin-form-card { padding: 13px; }
   .admin-form-grid { grid-template-columns: 1fr; }
+  .admin-member-tabs { width: 100%; }
+  .admin-member-tab { flex: 1; }
   .admin-field-wide { grid-column: auto; }
   .admin-search-form { align-items: stretch; flex-direction: column; }
   .admin-search-form .button { width: 100%; }
