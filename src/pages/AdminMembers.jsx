@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import BirthdaySmsConfirmDialog from '../components/BirthdaySmsConfirmDialog.jsx'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import FileDropzone from '../components/FileDropzone.jsx'
@@ -65,6 +66,7 @@ export default function AdminMembers({ accessToken, user }) {
   const [actionError, setActionError] = useState('')
   const [busyId, setBusyId] = useState('')
   const [birthdaySmsBusyId, setBirthdaySmsBusyId] = useState('')
+  const [birthdaySmsConfirmMember, setBirthdaySmsConfirmMember] = useState(null)
   const [applications, setApplications] = useState([])
   const [departments, setDepartments] = useState([])
   const [departmentLoadError, setDepartmentLoadError] = useState('')
@@ -292,7 +294,7 @@ export default function AdminMembers({ accessToken, user }) {
   }
 
   async function sendBirthdaySms(member) {
-    if (!window.confirm(`Send a birthday SMS to ${member.displayName}? They must have opted in to parish SMS.`)) return
+    if (!member || birthdaySmsBusyId) return
     setBirthdaySmsBusyId(member.id)
     setActionError('')
     setNotice('')
@@ -303,6 +305,7 @@ export default function AdminMembers({ accessToken, user }) {
       setActionError(error.message)
     } finally {
       setBirthdaySmsBusyId('')
+      setBirthdaySmsConfirmMember(null)
     }
   }
 
@@ -723,7 +726,11 @@ export default function AdminMembers({ accessToken, user }) {
                   <button
                     className="button button-outline"
                     disabled={birthdaySmsBusyId === member.id}
-                    onClick={() => sendBirthdaySms(member)}
+                    onClick={() => {
+                      setActionError('')
+                      setNotice('')
+                      setBirthdaySmsConfirmMember(member)
+                    }}
                     type="button"
                   >
                     {birthdaySmsBusyId === member.id ? 'Sending SMS…' : 'Send birthday SMS'}
@@ -817,6 +824,14 @@ export default function AdminMembers({ accessToken, user }) {
           )
         })}
       </div>
+      {birthdaySmsConfirmMember && (
+        <BirthdaySmsConfirmDialog
+          member={birthdaySmsConfirmMember}
+          busy={birthdaySmsBusyId === birthdaySmsConfirmMember.id}
+          onCancel={() => setBirthdaySmsConfirmMember(null)}
+          onConfirm={() => sendBirthdaySms(birthdaySmsConfirmMember)}
+        />
+      )}
     </section>
   )
 }
