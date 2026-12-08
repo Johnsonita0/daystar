@@ -82,6 +82,13 @@ export function changeFirstPassword(newPassword, accessToken) {
   })
 }
 
+export function completePasswordSetup(token, newPassword) {
+  return request('/auth/password-setup', {
+    method: 'POST',
+    body: { token, newPassword },
+  })
+}
+
 function imageFileDetails(file) {
   return { fileName: file.name, mimeType: file.type, size: file.size }
 }

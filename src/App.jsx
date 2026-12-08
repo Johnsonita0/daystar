@@ -8,6 +8,7 @@ import BibleNotesPage from './pages/BibleNotesPage.jsx'
 import MemberIdCardPage from './pages/MemberIdCardPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx'
+import PasswordSetupPage from './pages/PasswordSetupPage.jsx'
 import GuestHomePage from './pages/GuestHomePage.jsx'
 import LiveStreamPage from './pages/LiveStreamPage.jsx'
 import MemberApplicationPage from './pages/MemberApplicationPage.jsx'
@@ -93,6 +94,7 @@ const knownRoutes = new Set([
   '/app',
   '/app/signin',
   '/app/guest',
+  '/setup-password',
   '/app/workers',
 ])
 
@@ -455,6 +457,7 @@ function AppContent() {
   }
 
   const currentPath = window.location.pathname
+  if (normalizePathname(currentPath) === '/setup-password') return <PasswordSetupPage />
 
   if (!isKnownRoute(currentPath)) return <NotFoundPage />
 

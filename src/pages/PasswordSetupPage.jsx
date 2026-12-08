@@ -1,0 +1,85 @@
+import { useEffect, useState } from 'react'
+import { completePasswordSetup } from '../services/api.js'
+import '../styles/auth.css'
+
+export default function PasswordSetupPage() {
+  const [token] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('token') || '')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [completed, setCompleted] = useState(false)
+
+  useEffect(() => {
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname)
+    }
+  }, [])
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const newPassword = String(form.get('newPassword') || '')
+    if (newPassword !== form.get('confirmPassword')) {
+      setError('The passwords do not match.')
+      return
+    }
+
+    setBusy(true)
+    setError('')
+    try {
+      await completePasswordSetup(token, newPassword)
+      setCompleted(true)
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main className="auth-page">
+      <section className="auth-brand-panel">
+        <img src="/logo/logo%201.png" alt="RCCG Daystar Parish" />
+        <span className="auth-brand-kicker">DAYSTAR CONNECT</span>
+        <h1>Your account.<br />Your password.</h1>
+        <p>Choose a personal password to finish setting up your parish account.</p>
+        <div className="auth-brand-decoration" aria-hidden="true">✦</div>
+      </section>
+      <section className="auth-form-panel">
+        <div className="auth-form-wrap">
+          <span className="eyebrow"><span className="eyebrow-dot" /> SECURE PASSWORD SETUP</span>
+          {completed ? (
+            <>
+              <h2>Password set</h2>
+              <p className="auth-intro">Your password is ready. Sign in to continue to Daystar Connect.</p>
+              <a className="button button-primary auth-submit" href="/app/signin">Go to sign in</a>
+            </>
+          ) : (
+            <>
+              <h2>Choose your password</h2>
+              <p className="auth-intro">This one-time link expires after 3 days. Choose at least 12 characters.</p>
+              {token ? (
+                <form className="auth-form" onSubmit={handleSubmit}>
+                  <label>
+                    New password
+                    <input name="newPassword" type="password" autoComplete="new-password" required minLength={12} maxLength={256} />
+                  </label>
+                  <label>
+                    Confirm new password
+                    <input name="confirmPassword" type="password" autoComplete="new-password" required minLength={12} maxLength={256} />
+                  </label>
+                  {error && <p className="auth-intro" role="alert">{error}</p>}
+                  <button className="button button-primary auth-submit" type="submit" disabled={busy}>
+                    {busy ? 'Setting password…' : 'Set password'}
+                  </button>
+                </form>
+              ) : (
+                <p className="auth-intro" role="alert">This password setup link is invalid or has already been used. Ask your parish administrator for a new link.</p>
+              )}
+              {token && <p className="auth-account-note">The link can only be used once. If it has expired, contact your parish administrator for a new one.</p>}
+            </>
+          )}
+        </div>
+      </section>
+    </main>
+  )
+}
