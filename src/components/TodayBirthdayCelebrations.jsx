@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import Icon from './Icon.jsx'
 import IllustratedEmptyState from './IllustratedEmptyState.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
-import { fetchRecentBirthdayCelebrants } from '../services/api.js'
+import { fetchTodayBirthdayCelebrants } from '../services/api.js'
 import '../styles/birthday-celebrations.css'
 
 const celebrationMessages = [
-  (name) => `We celebrate ${name}. May your year ahead be filled with joy, purpose, and abundant blessings!`,
+  (name) => `Today we celebrate ${name}. May your year ahead be filled with joy, purpose, and abundant blessings!`,
   (name) => `Happy birthday, ${name}! May this new chapter bring you peace, laughter, and wonderful opportunities.`,
-  (name) => `The Daystar family celebrates ${name}. May you continue to shine and grow in grace.`,
+  (name) => `The Daystar family celebrates ${name} today. May you continue to shine and grow in grace.`,
   (name) => `Here’s to ${name}! May the year ahead overflow with love, hope, and beautiful moments.`,
 ]
 
@@ -20,12 +20,6 @@ function getDayMonthLabel(dayMonth) {
     month: 'long',
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(2000, month - 1, day, 12)))
-}
-
-function getDaysAgoLabel(daysSinceBirthday) {
-  if (daysSinceBirthday === 0) return 'Today'
-  if (daysSinceBirthday === 1) return 'Yesterday'
-  return `${daysSinceBirthday} days ago`
 }
 
 function getTagline(celebrant) {
@@ -46,7 +40,7 @@ export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant
     const controller = new AbortController()
     setLoading(true)
     setError('')
-    fetchRecentBirthdayCelebrants(accessToken, { signal: controller.signal })
+    fetchTodayBirthdayCelebrants(accessToken, { signal: controller.signal })
       .then((today) => {
         setCelebrants(today)
         setActiveIndex(0)
@@ -79,7 +73,7 @@ export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant
       <header className="birthday-celebrations-heading">
         <div>
           <span className="eyebrow">CELEBRATING OUR CHURCH FAMILY</span>
-          <h2 id="birthday-celebrations-title">Recent birthdays</h2>
+          <h2 id="birthday-celebrations-title">Birthdays today</h2>
         </div>
         {celebrants.length > 1 && <span className="birthday-celebrations-count">{celebrants.length} celebrants</span>}
       </header>
@@ -94,11 +88,11 @@ export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant
       ) : celebrants.length === 0 ? (
         <IllustratedEmptyState
           icon="events"
-          title="No recent birthdays"
+          title="No birthdays to celebrate today"
           description="We’ll celebrate with our church family when their special day arrives."
         />
       ) : (
-        <div className="birthday-celebration-carousel" aria-roledescription="carousel" aria-label="Recent birthday celebrations">
+        <div className="birthday-celebration-carousel" aria-roledescription="carousel" aria-label="Today’s birthday celebrations">
           {celebrants.length > 1 && (
             <button
               className="birthday-carousel-arrow birthday-carousel-previous"
@@ -121,9 +115,7 @@ export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant
                   : <span aria-hidden="true">{celebrant.displayName?.[0]?.toUpperCase() || 'D'}</span>}
               </div>
               <div className="birthday-celebrant-copy">
-                <span className="birthday-celebrant-date">
-                  {getDayMonthLabel(celebrant.dayMonth)} · {getDaysAgoLabel(celebrant.daysSinceBirthday)}
-                </span>
+                <span className="birthday-celebrant-date">{getDayMonthLabel(celebrant.dayMonth)}</span>
                 <h3>{celebrant.displayName}</h3>
                 <p>{getTagline(celebrant)}</p>
                 {onOpenCelebrant && (

@@ -15,7 +15,7 @@ function Avatar({ person }) {
   )
 }
 
-export default function RecentBirthdayComments({ accessToken, onOpenCelebrant }) {
+export default function RecentBirthdayComments({ accessToken, onOpenCelebrant, maxAgeDays }) {
   const realtimeRefresh = useAppDataRefresh([
     'birthday_comments',
     'birthday_post_reactions',
@@ -48,6 +48,16 @@ export default function RecentBirthdayComments({ accessToken, onOpenCelebrant })
     return () => controller.abort()
   }, [accessToken, realtimeRefresh, reloadToken])
 
+  const visibleComments = maxAgeDays
+    ? comments.filter((comment) => {
+      const createdAt = Date.parse(comment.createdAt)
+      const age = now - createdAt
+      return Number.isFinite(createdAt) && age >= 0 && age < maxAgeDays * 86400000
+    })
+    : comments
+
+  if (maxAgeDays && !loading && !error && visibleComments.length === 0) return null
+
   return (
     <section className="birthday-recent" aria-labelledby="birthday-recent-title">
       <header className="birthday-recent-heading">
@@ -70,11 +80,11 @@ export default function RecentBirthdayComments({ accessToken, onOpenCelebrant })
         <p className="birthday-recent-status" role="status">Loading recent birthday comments…</p>
       ) : error ? (
         <p className="birthday-recent-status" role="alert">Comments are temporarily unavailable.</p>
-      ) : comments.length === 0 ? (
+      ) : visibleComments.length === 0 ? (
         <p className="birthday-recent-status">Birthday wishes will appear here when someone starts a conversation.</p>
       ) : (
         <div className="birthday-recent-list">
-          {comments.map((comment) => (
+          {visibleComments.map((comment) => (
             <button
               className="birthday-recent-item"
               type="button"
