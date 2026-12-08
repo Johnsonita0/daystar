@@ -18,6 +18,8 @@ import {
 import { MAX_MEMBER_IMPORT_BYTES, parseMemberCsv } from '../utils/memberCsv.js'
 import '../styles/admin-management.css'
 
+const registrationMethods = ['create', 'application', 'csv']
+
 function downloadCsv(filename, rows) {
   const contents = rows
     .map((row) => row.map((value) => `"${String(value ?? '').replace(/"/g, '""')}"`).join(','))
@@ -54,6 +56,7 @@ export default function AdminMembers({ accessToken, user }) {
   ])
   const [members, setMembers] = useState([])
   const [accountType, setAccountType] = useState('members')
+  const [registrationMethod, setRegistrationMethod] = useState('create')
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
@@ -221,6 +224,21 @@ export default function AdminMembers({ accessToken, user }) {
     }
   }
 
+  function handleRegistrationTabKeyDown(event) {
+    const currentIndex = registrationMethods.indexOf(registrationMethod)
+    let nextIndex = currentIndex
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % registrationMethods.length
+    else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + registrationMethods.length) % registrationMethods.length
+    else if (event.key === 'Home') nextIndex = 0
+    else if (event.key === 'End') nextIndex = registrationMethods.length - 1
+    else return
+
+    event.preventDefault()
+    const nextMethod = registrationMethods[nextIndex]
+    setRegistrationMethod(nextMethod)
+    event.currentTarget.querySelector(`[data-registration-tab="${nextMethod}"]`)?.focus()
+  }
+
   async function importMembers(event) {
     event.preventDefault()
     const formElement = event.currentTarget
@@ -357,104 +375,177 @@ export default function AdminMembers({ accessToken, user }) {
         <span className="admin-feature-count">{visibleMembers.length} shown</span>
       </header>
 
-      <section className="admin-form-card">
-        <h2>Create a member account</h2>
-        <p className="admin-muted">New accounts receive a temporary password and must change it at first sign-in. Worker accounts also receive a stable Daystar ID for sign-in.</p>
-        <form className="admin-form-grid admin-member-create-form" onSubmit={addMember}>
-          <label className="admin-field">
-            <span>Full name</span>
-            <input name="displayName" required minLength={2} maxLength={80} />
-          </label>
-          <label className="admin-field">
-            <span>Email address</span>
-            <input name="email" type="email" maxLength={254} />
-          </label>
-          <label className="admin-field">
-            <span>Phone number (international)</span>
-            <input name="phone" type="tel" placeholder="+234…" maxLength={24} />
-          </label>
-          <label className="admin-field">
-            <span>Account role</span>
-            <SearchableSelect
-              ariaLabel="Account role"
-              name="role"
-              defaultValue="member"
-              options={[
-                { value: 'member', label: 'Member' },
-                { value: 'worker', label: 'Worker' },
-              ]}
-            />
-          </label>
-          <button className="button button-primary" disabled={createBusy} type="submit">
-            {createBusy ? 'Creating account…' : 'Create account'}
+      <section className="admin-registration-section" aria-label="Member registration methods">
+        <div
+          className="admin-registration-tabs"
+          role="tablist"
+          aria-label="Choose a member registration method"
+          onKeyDown={handleRegistrationTabKeyDown}
+        >
+          <button
+            className={`admin-registration-tab${registrationMethod === 'create' ? ' is-active' : ''}`}
+            type="button"
+            id="registration-tab-create"
+            role="tab"
+            aria-selected={registrationMethod === 'create'}
+            aria-controls="registration-panel-create"
+            tabIndex={registrationMethod === 'create' ? 0 : -1}
+            data-registration-tab="create"
+            onClick={() => setRegistrationMethod('create')}
+          >
+            Create account
           </button>
-        </form>
-      </section>
-
-      <section className="admin-application-link-card">
-        <div>
-          <h2>Share the membership application</h2>
-          <p>Send this link to people who want to join. Their details go to the admin review queue; no account is created until approved.</p>
-          <a href={applicationUrl} target="_blank" rel="noopener noreferrer">{applicationUrl}</a>
+          <button
+            className={`admin-registration-tab${registrationMethod === 'application' ? ' is-active' : ''}`}
+            type="button"
+            id="registration-tab-application"
+            role="tab"
+            aria-selected={registrationMethod === 'application'}
+            aria-controls="registration-panel-application"
+            tabIndex={registrationMethod === 'application' ? 0 : -1}
+            data-registration-tab="application"
+            onClick={() => setRegistrationMethod('application')}
+          >
+            Application link
+          </button>
+          <button
+            className={`admin-registration-tab${registrationMethod === 'csv' ? ' is-active' : ''}`}
+            type="button"
+            id="registration-tab-csv"
+            role="tab"
+            aria-selected={registrationMethod === 'csv'}
+            aria-controls="registration-panel-csv"
+            tabIndex={registrationMethod === 'csv' ? 0 : -1}
+            data-registration-tab="csv"
+            onClick={() => setRegistrationMethod('csv')}
+          >
+            CSV import
+          </button>
         </div>
-        <button className="button button-outline" onClick={copyApplicationLink} type="button">Copy application link</button>
-      </section>
 
-      <section className="admin-form-card">
-        <h2>Import members from CSV</h2>
-        <p className="admin-muted">Use columns <code>displayName,email,phone,role</code>. Each row needs a full name and an email or international phone. Role is optional and defaults to member; import up to 50 accounts (64 KB) at a time.</p>
-        <form className="admin-csv-import-form" onSubmit={importMembers}>
-          <div className="admin-field">
-            <span>Member CSV file</span>
-            <FileDropzone
-              file={csvFile}
-              onChange={(file) => {
-                setCsvFile(file)
-                setImportResults(null)
-              }}
-              accept=".csv,text/csv"
-              label="member CSV file"
-              invalidMessage="Choose a .csv file."
-              disabled={importBusy}
-            />
-          </div>
-          <div className="admin-csv-import-actions">
-            <button className="button button-primary" disabled={importBusy} type="submit">
-              {importBusy ? 'Importing members…' : 'Import CSV'}
-            </button>
-            <button
-              className="button button-outline"
-              onClick={() => downloadCsv('daystar-member-import-template.csv', [['displayName', 'email', 'phone', 'role']])}
-              type="button"
-            >
-              Download CSV template
-            </button>
-          </div>
-        </form>
-        {importResults && (
-          <section className="admin-import-results" aria-label="Member CSV import report">
-            <header>
-              <h3>Import report</h3>
-              <span>{importResults.createdCount} created · {importResults.failedCount} failed or skipped</span>
-            </header>
-            {importResults.createdCount > 0 && (
-              <div className="admin-import-credentials">
-                <p>Temporary passwords are available only in the downloaded sign-in CSV. Share each one privately with its member.</p>
-                <button className="button button-outline" onClick={downloadImportCredentials} type="button">Download temporary sign-in details</button>
+        <section
+          className="admin-form-card admin-registration-panel"
+          id="registration-panel-create"
+          role="tabpanel"
+          aria-labelledby="registration-tab-create"
+          tabIndex={0}
+          aria-label="Create a member account"
+          hidden={registrationMethod !== 'create'}
+        >
+            <h2>Create a member account</h2>
+            <p className="admin-muted">New accounts receive a temporary password and must change it at first sign-in. Worker accounts also receive a stable Daystar ID for sign-in.</p>
+            <form className="admin-form-grid admin-member-create-form" onSubmit={addMember}>
+              <label className="admin-field">
+                <span>Full name</span>
+                <input name="displayName" required minLength={2} maxLength={80} />
+              </label>
+              <label className="admin-field">
+                <span>Email address</span>
+                <input name="email" type="email" maxLength={254} />
+              </label>
+              <label className="admin-field">
+                <span>Phone number (international)</span>
+                <input name="phone" type="tel" placeholder="+234…" maxLength={24} />
+              </label>
+              <label className="admin-field">
+                <span>Account role</span>
+                <SearchableSelect
+                  ariaLabel="Account role"
+                  name="role"
+                  defaultValue="member"
+                  options={[
+                    { value: 'member', label: 'Member' },
+                    { value: 'worker', label: 'Worker' },
+                  ]}
+                />
+              </label>
+              <button className="button button-primary" disabled={createBusy} type="submit">
+                {createBusy ? 'Creating account…' : 'Create account'}
+              </button>
+            </form>
+        </section>
+
+        <section
+          className="admin-application-link-card admin-registration-panel"
+          id="registration-panel-application"
+          role="tabpanel"
+          aria-labelledby="registration-tab-application"
+          tabIndex={0}
+          aria-label="Share the membership application"
+          hidden={registrationMethod !== 'application'}
+        >
+            <div>
+              <h2>Share the membership application</h2>
+              <p>Send this link to people who want to join. Their details go to the admin review queue; no account is created until approved.</p>
+              <a href={applicationUrl} target="_blank" rel="noopener noreferrer">{applicationUrl}</a>
+            </div>
+            <button className="button button-outline" onClick={copyApplicationLink} type="button">Copy application link</button>
+        </section>
+
+        <section
+          className="admin-form-card admin-registration-panel"
+          id="registration-panel-csv"
+          role="tabpanel"
+          aria-labelledby="registration-tab-csv"
+          tabIndex={0}
+          aria-label="Import members from CSV"
+          hidden={registrationMethod !== 'csv'}
+        >
+            <h2>Import members from CSV</h2>
+            <p className="admin-muted">Use columns <code>displayName,email,phone,role</code>. Each row needs a full name and an email or international phone. Role is optional and defaults to member; import up to 50 accounts (64 KB) at a time.</p>
+            <form className="admin-csv-import-form" onSubmit={importMembers}>
+              <div className="admin-field">
+                <span>Member CSV file</span>
+                <FileDropzone
+                  file={csvFile}
+                  onChange={(file) => {
+                    setCsvFile(file)
+                    setImportResults(null)
+                  }}
+                  accept=".csv,text/csv"
+                  label="member CSV file"
+                  invalidMessage="Choose a .csv file."
+                  disabled={importBusy}
+                />
               </div>
-            )}
-            <ul>
-              {importResults.results.map((row, index) => (
-                <li className={row.status === 'created' ? 'is-created' : 'is-failed'} key={`${row.rowNumber}-${row.status}-${index}`}>
-                  <strong>CSV row {row.rowNumber}{row.member ? ` · ${row.member.displayName}` : ''}</strong>
-                  <span>{row.status === 'created'
-                    ? `Account created for ${row.member.email || row.member.phone}.${row.emailNotification?.sent === false ? ' Welcome email was not sent; share the account details privately.' : ''}`
-                    : row.error}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+              <div className="admin-csv-import-actions">
+                <button className="button button-primary" disabled={importBusy} type="submit">
+                  {importBusy ? 'Importing members…' : 'Import CSV'}
+                </button>
+                <button
+                  className="button button-outline"
+                  onClick={() => downloadCsv('daystar-member-import-template.csv', [['displayName', 'email', 'phone', 'role']])}
+                  type="button"
+                >
+                  Download CSV template
+                </button>
+              </div>
+            </form>
+            {importResults && (
+              <section className="admin-import-results" aria-label="Member CSV import report">
+                <header>
+                  <h3>Import report</h3>
+                  <span>{importResults.createdCount} created · {importResults.failedCount} failed or skipped</span>
+                </header>
+                {importResults.createdCount > 0 && (
+                  <div className="admin-import-credentials">
+                    <p>Temporary passwords are available only in the downloaded sign-in CSV. Share each one privately with its member.</p>
+                    <button className="button button-outline" onClick={downloadImportCredentials} type="button">Download temporary sign-in details</button>
+                  </div>
+                )}
+                <ul>
+                  {importResults.results.map((row, index) => (
+                    <li className={row.status === 'created' ? 'is-created' : 'is-failed'} key={`${row.rowNumber}-${row.status}-${index}`}>
+                      <strong>CSV row {row.rowNumber}{row.member ? ` · ${row.member.displayName}` : ''}</strong>
+                      <span>{row.status === 'created'
+                        ? `Account created for ${row.member.email || row.member.phone}.${row.emailNotification?.sent === false ? ' Welcome email was not sent; share the account details privately.' : ''}`
+                        : row.error}</span>
+                    </li>
+                  ))}
+                </ul>
+            </section>
+          )}
+        </section>
       </section>
 
       {credentials && (
