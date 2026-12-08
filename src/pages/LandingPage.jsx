@@ -83,7 +83,7 @@ export default function LandingPage() {
     if (isPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
     const timer = window.setInterval(() => {
       setActiveReflection((current) => (current + 1) % reflections.length)
-    }, 6000)
+    }, 6700)
     return () => window.clearInterval(timer)
   }, [isPaused])
 
@@ -192,11 +192,13 @@ export default function LandingPage() {
         />
         <div className="landing-hero-shade" />
         <div className="landing-hero-content">
-          <span className="landing-eyebrow"><i /> RCCG DAYSTAR PARISH <i /></span>
-          <p className="landing-hero-kicker">A MOMENT TO REFLECT</p>
-          <h1>{currentReflection.title}</h1>
-          <blockquote>“{currentReflection.text}”</blockquote>
-          <p className="landing-hero-reference">{currentReflection.reference}</p>
+          <div className="landing-hero-copy" key={currentReflection.title}>
+            <span className="landing-eyebrow"><i /> RCCG DAYSTAR PARISH <i /></span>
+            <p className="landing-hero-kicker">A MOMENT TO REFLECT</p>
+            <h1>{currentReflection.title}</h1>
+            <blockquote>“{currentReflection.text}”</blockquote>
+            <p className="landing-hero-reference">{currentReflection.reference}</p>
+          </div>
           <div className="landing-hero-actions">
             <button className="landing-primary-button" onClick={scrollToVisit}>Plan your visit</button>
             <a className="landing-text-button" href="#about">Discover Daystar</a>

@@ -22,6 +22,58 @@ import AdminVisitorPlans from './AdminVisitorPlans.jsx'
 import AdminOffering from './AdminOffering.jsx'
 import '../styles/admin-dashboard.css'
 
+function AdminOverviewSkeleton() {
+  return (
+    <section className="admin-dashboard admin-dashboard-skeleton" role="status" aria-busy="true">
+      <span className="admin-skeleton-label">Loading parish overview…</span>
+      <div aria-hidden="true">
+        <div className="admin-skeleton-banner admin-skeleton-surface" />
+        <div className="admin-skeleton-announcement admin-skeleton-surface" />
+        <header className="admin-skeleton-welcome">
+          <div className="admin-skeleton-welcome-copy">
+            <span className="admin-skeleton-line admin-skeleton-eyebrow admin-skeleton-surface" />
+            <span className="admin-skeleton-line admin-skeleton-heading admin-skeleton-surface" />
+            <span className="admin-skeleton-line admin-skeleton-subheading admin-skeleton-surface" />
+          </div>
+          <span className="admin-skeleton-workspace admin-skeleton-surface" />
+        </header>
+        <div className="admin-metrics">
+          {[0, 1, 2].map((item) => (
+            <div className="admin-metric-card admin-skeleton-metric" key={item}>
+              <span className="admin-skeleton-icon admin-skeleton-surface" />
+              <div>
+                <span className="admin-skeleton-line admin-skeleton-value admin-skeleton-surface" />
+                <span className="admin-skeleton-line admin-skeleton-metric-label admin-skeleton-surface" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="admin-content-grid">
+          <section className="admin-queue-section admin-skeleton-panel">
+            <div className="admin-skeleton-section-heading">
+              <span className="admin-skeleton-line admin-skeleton-subheading admin-skeleton-surface" />
+              <span className="admin-skeleton-count admin-skeleton-surface" />
+            </div>
+            {[0, 1].map((item) => (
+              <div className="admin-skeleton-advert" key={item}>
+                <span className="admin-skeleton-line admin-skeleton-ad-title admin-skeleton-surface" />
+                <span className="admin-skeleton-line admin-skeleton-ad-copy admin-skeleton-surface" />
+                <span className="admin-skeleton-line admin-skeleton-ad-copy-short admin-skeleton-surface" />
+              </div>
+            ))}
+          </section>
+          <aside className="admin-quick-actions admin-skeleton-panel">
+            <span className="admin-skeleton-line admin-skeleton-subheading admin-skeleton-surface" />
+            {[0, 1, 2].map((item) => (
+              <span className="admin-skeleton-action admin-skeleton-surface" key={item} />
+            ))}
+          </aside>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function formatDate(value) {
   return new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
@@ -122,7 +174,7 @@ function AdminOverview({
     )
   }
 
-  if (!dashboard) return <p className="dashboard-loading" role="status">Loading parish overview…</p>
+  if (!dashboard) return <AdminOverviewSkeleton />
 
   return (
     <div className="admin-dashboard">

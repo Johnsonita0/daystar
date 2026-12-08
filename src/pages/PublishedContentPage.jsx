@@ -3,6 +3,7 @@ import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import { fetchPublishedContent } from '../services/api.js'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
+import { withCulturalCarolAnnouncement } from '../data/featuredAnnouncement.js'
 import '../styles/admin-management.css'
 
 function formatDate(value) {
@@ -17,6 +18,9 @@ export default function PublishedContentPage({ contentType, title }) {
   const [loading, setLoading] = useState(true)
   const [reloadToken, setReloadToken] = useState(0)
   useToastMessages([{ key: 'load-error', message: error }])
+  const visiblePosts = contentType === 'announcement'
+    ? withCulturalCarolAnnouncement(posts)
+    : posts
 
   useEffect(() => {
     const controller = new AbortController()
@@ -40,7 +44,7 @@ export default function PublishedContentPage({ contentType, title }) {
       </header>
       {error && <button className="text-link" onClick={() => setReloadToken((value) => value + 1)} type="button">Retry loading {title.toLowerCase()}</button>}
       {loading && <p className="dashboard-loading" role="status">Loading {title.toLowerCase()}…</p>}
-      {!loading && !error && posts.length === 0 && (
+      {!loading && !error && visiblePosts.length === 0 && (
         <IllustratedEmptyState
           icon={contentType === 'sermon' ? 'bible' : 'events'}
           title="Nothing published yet"
@@ -48,7 +52,7 @@ export default function PublishedContentPage({ contentType, title }) {
         />
       )}
       <div className="published-content-list">
-        {posts.map((post) => (
+        {visiblePosts.map((post) => (
           <article className="published-content-card" key={post.id}>
             <time>{formatDate(post.published_at)}</time>
             <h2>{post.title}</h2>

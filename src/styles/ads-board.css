@@ -2,7 +2,7 @@
 .ads-board-slide {
   position: relative; display: flex; min-height: 178px; align-items: center; overflow: hidden;
   padding: 21px 24px; border: 1px solid #dfe9e1; border-radius: 13px;
-  isolation: isolate; background: #eaf3eb;
+  isolation: isolate; background: #eaf3eb; animation: ads-board-slide-in .55s ease both;
 }
 .ads-board-slide::before,.ads-board-slide::after { position: absolute; z-index: -1; inset: 0; content: ''; }
 .ads-board-slide::before {
@@ -30,6 +30,10 @@
 .ads-board-empty .ads-board-eyebrow { color: #548060; }
 .ads-board-empty p { margin: 0; color: #788496; font-size: 10px; }
 .ads-board-empty .text-link { white-space: nowrap; }
+@keyframes ads-board-slide-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .ads-board-slide { animation: none; }
+}
 @media (max-width: 620px) {
   .ads-board { margin-bottom: 16px; }
   .ads-board-slide { min-height: 164px; padding: 18px 15px; border-radius: 11px; }

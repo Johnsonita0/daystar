@@ -39,6 +39,7 @@
 .landing-hero-image { object-fit: cover; animation: landing-image-in .75s ease both; }
 .landing-hero-shade { background: linear-gradient(90deg,rgba(13,31,22,.86) 0%,rgba(17,35,25,.66) 46%,rgba(17,32,24,.12) 100%),linear-gradient(0deg,rgba(12,28,21,.36),transparent 36%); }
 .landing-hero-content { position: relative; z-index: 1; width: min(100% - 72px, 1240px); margin: 30px auto 0; padding-bottom: 30px; }
+.landing-hero-copy { animation: landing-copy-in .55s ease both; }
 .landing-eyebrow { display: inline-flex; align-items: center; gap: 10px; color: rgba(255,255,255,.79); font-size: 9px; font-weight: 700; letter-spacing: .19em; }
 .landing-eyebrow i { width: 19px; height: 1px; background: var(--landing-gold); }
 .landing-hero-kicker { margin: 57px 0 14px; color: #e2c47f; font-size: 9px; font-weight: 700; letter-spacing: .2em; }
@@ -163,6 +164,7 @@
 .landing-modal-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 23px; }
 .landing-modal-tags span { padding: 7px 9px; border: 1px solid #dfe3d8; color: #758174; font-size: 8px; }
 @keyframes landing-image-in { from { opacity: .65; transform: scale(1.025); } to { opacity: 1; transform: scale(1); } }
+@keyframes landing-copy-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 900px) {
   .landing-header-inner { width: calc(100% - 48px); height: 79px; }
   .landing-hero-content { width: calc(100% - 56px); }
