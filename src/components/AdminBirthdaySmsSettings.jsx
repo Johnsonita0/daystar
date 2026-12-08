@@ -82,7 +82,7 @@ export default function AdminBirthdaySmsSettings({ accessToken }) {
           {actionError && <p className="admin-message admin-message-error" role="alert">{actionError}</p>}
           {notice && <p className="admin-message admin-message-success" role="status">{notice}</p>}
           {settings?.smsConfigured ? (
-            <p className="admin-message admin-message-success">Termii is configured. The daily automatic send runs at 9:00 a.m. WAT.</p>
+            <p className="admin-message admin-message-success">BulkSMS Nigeria is configured. The daily automatic send runs at 9:00 a.m. WAT.</p>
           ) : (
             <p className="admin-message admin-message-error">
               SMS sending is not configured. Add {settings?.missingConfig?.join(', ')} to the backend environment; secret values stay server-side.

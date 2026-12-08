@@ -298,7 +298,7 @@ export default function AdminMembers({ accessToken, user }) {
     setNotice('')
     try {
       await sendMemberBirthdaySms(member.id, accessToken)
-      setNotice(`Termii accepted the birthday SMS for ${member.displayName}.`)
+      setNotice(`BulkSMS Nigeria accepted the birthday SMS for ${member.displayName}.`)
     } catch (error) {
       setActionError(error.message)
     } finally {
