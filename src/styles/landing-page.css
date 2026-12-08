@@ -136,15 +136,15 @@
 .landing-final-cta h2 { margin: 15px 0 9px; font: 500 clamp(39px,5vw,57px) Georgia,'Times New Roman',serif; letter-spacing: -.04em; }
 .landing-final-cta > p { margin: 0 0 22px; color: rgba(255,255,255,.7); font-size: 11px; }
 .landing-final-cta .landing-eyebrow { color: #d7c58e; }
-.landing-footer { display: flex; min-height: 85px; align-items: center; justify-content: space-between; gap: 20px; padding: 18px max(36px,calc((100vw - 1360px)/2)); color: #a4aca0; background: #1e392b; }
+.landing-footer { display: flex; min-height: 190px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 26px max(24px,calc((100vw - 1360px)/2)); color: #a4aca0; background: #1e392b; text-align: center; }
 .landing-footer-brand { display: inline-flex; align-items: center; gap: 9px; color: #fff; text-decoration: none; }
 .landing-footer-brand img { width: 42px; height: 42px; object-fit: contain; }
 .landing-footer-brand span { display: flex; flex-direction: column; gap: 4px; }
 .landing-footer-brand strong { font-size: 11px; font-weight: 800; letter-spacing: .14em; }
 .landing-footer-brand small { color: #a4aca0; font-size: 7px; font-weight: 700; letter-spacing: .1em; }
-.landing-footer > span { font-size: 7px; font-weight: 700; letter-spacing: .1em; }
+.landing-footer > span { font-size: 8px; font-weight: 700; letter-spacing: .1em; line-height: 1.6; }
 .landing-footer small { color: #889589; font-size: 8px; }
-.landing-footer-socials { display: flex; align-items: center; gap: 8px; }
+.landing-footer-socials { display: flex; max-width: 100%; flex-wrap: wrap; align-items: center; justify-content: center; gap: 9px; }
 .landing-footer-socials a, .landing-footer-socials > span { display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center; border: 1px solid var(--social-color); border-radius: 50%; background: #fff; }
 .landing-footer-socials a { transition: transform .18s ease; }
 .landing-footer-socials a:hover { transform: translateY(-2px); }
@@ -239,10 +239,10 @@
   .landing-content-warning { align-items: flex-start; flex-direction: column; gap: 4px; padding: 9px 18px; text-align: left; }
   .landing-final-cta { min-height: 280px; }
   .landing-final-cta h2 { font-size: 44px; }
-  .landing-footer { display: grid; grid-template-columns: 1fr; gap: 9px; min-height: 115px; padding: 18px 20px; }
-  .landing-footer > span { font-size: 6px; }
-  .landing-footer-socials { flex-wrap: wrap; }
-  .landing-footer small { text-align: left; }
+  .landing-footer { min-height: 190px; gap: 11px; padding: 24px 18px; }
+  .landing-footer > span { font-size: 7px; }
+  .landing-footer-socials { width: min(100%,286px); gap: 8px; }
+  .landing-footer small { text-align: center; }
   .landing-modal-backdrop { padding: 15px; }
   .landing-photo-modal { max-height: calc(100vh - 30px); grid-template-columns: 1fr; }
   .landing-modal-image { height: 34vh; min-height: 200px; max-height: 280px; }
