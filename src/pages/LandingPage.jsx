@@ -368,11 +368,11 @@ export default function LandingPage() {
           <nav className="landing-footer-socials" aria-label="Social media">
             {parishSocialLinks.map(({ platform, label, url, color }) => (
               url
-                ? <a key={label} href={url} target="_blank" rel="noreferrer" style={{ '--social-color': color }} aria-label={label} title={label}>
-                    <span className="landing-footer-social-icon"><SocialIcon platform={platform} /></span><span>{label}</span>
+                ? <a key={label} href={url} target="_blank" rel="noreferrer" style={{ '--social-color': color }} aria-label={label}>
+                    <SocialIcon platform={platform} />
                   </a>
-                : <span key={label} style={{ '--social-color': color }} aria-label={`${label} social link coming soon`} title={`${label} link coming soon`}>
-                    <span className="landing-footer-social-icon"><SocialIcon platform={platform} /></span><span>{label}</span>
+                : <span key={label} style={{ '--social-color': color }} aria-label={`${label} social link coming soon`}>
+                    <SocialIcon platform={platform} />
                   </span>
             ))}
           </nav>
