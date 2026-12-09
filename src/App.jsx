@@ -32,9 +32,13 @@ import NotFoundPage from './pages/NotFoundPage.jsx'
 import Icon from './components/Icon.jsx'
 import { notifyToast, ToastProvider, useNotifications } from './components/Toast.jsx'
 import useToastMessages from './hooks/useToastMessages.js'
-import { notifyAppDataChanged } from './hooks/useAppDataRefresh.js'
+import {
+  APP_DATA_CHANGED_EVENT,
+  notifyAppDataChanged,
+} from './hooks/useAppDataRefresh.js'
 import {
   changeFirstPassword,
+  fetchAppNotifications,
   fetchRealtimeConfig,
   fetchSignedInUser,
   fetchLockPinStatus,
@@ -183,8 +187,54 @@ function AppContent() {
   const [birthdayReturnPage, setBirthdayReturnPage] = useState(null)
   const [isGuest, setIsGuest] = useState(() => isGuestPath(window.location.pathname))
   const [openBusinessRequest, setOpenBusinessRequest] = useState(false)
-  const { setCurrentDestination } = useNotifications()
+  const {
+    setCurrentDestination,
+    replaceServerNotifications,
+    clearServerNotifications,
+  } = useNotifications()
   useToastMessages([{ key: 'auth-notice', message: authNotice }])
+
+  useEffect(() => {
+    const userId = session?.user?.id
+    const accessToken = session?.accessToken
+    if (!userId || !accessToken || session.user.mustChangePassword) {
+      clearServerNotifications()
+      return undefined
+    }
+
+    const controller = new AbortController()
+    let active = true
+    const refreshNotifications = async () => {
+      try {
+        const notifications = await fetchAppNotifications(accessToken, { signal: controller.signal })
+        if (active) replaceServerNotifications(notifications)
+      } catch (error) {
+        if (error.name !== 'AbortError' && active) {
+          console.error('In-app notifications could not be loaded:', error)
+          notifyToast('Your notifications could not be loaded.', 'error')
+        }
+      }
+    }
+    const handleDataChanged = (event) => {
+      if (!event.detail?.tables || event.detail.tables.includes('app_notifications')) {
+        refreshNotifications()
+      }
+    }
+
+    refreshNotifications()
+    window.addEventListener(APP_DATA_CHANGED_EVENT, handleDataChanged)
+    return () => {
+      active = false
+      controller.abort()
+      window.removeEventListener(APP_DATA_CHANGED_EVENT, handleDataChanged)
+    }
+  }, [
+    session?.user?.id,
+    session?.user?.mustChangePassword,
+    session?.accessToken,
+    clearServerNotifications,
+    replaceServerNotifications,
+  ])
 
   useEffect(() => {
     const controller = new AbortController()

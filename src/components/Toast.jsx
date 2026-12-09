@@ -33,6 +33,7 @@ export function ToastProvider({ children }) {
   const [notifications, setNotifications] = useState([])
   const currentDestination = useRef('Home')
   const sentNotificationKeys = useRef(new Set())
+  const serverNotificationIds = useRef(null)
 
   const addNotification = useCallback((event) => {
     const notification = {
@@ -40,6 +41,7 @@ export function ToastProvider({ children }) {
       destination: event.detail.destination || currentDestination.current,
       createdAt: Date.now(),
       read: false,
+      persistent: false,
     }
     setNotifications((current) => [notification, ...current].slice(0, 30))
     setToasts((current) => [...current, notification].slice(-4))
@@ -57,6 +59,34 @@ export function ToastProvider({ children }) {
 
   const markAllNotificationsRead = useCallback(() => {
     setNotifications((current) => current.map((notification) => ({ ...notification, read: true })))
+  }, [])
+
+  const replaceServerNotifications = useCallback((serverNotifications) => {
+    const items = serverNotifications.map((notification) => ({
+      ...notification,
+      persistent: true,
+    }))
+    const knownIds = serverNotificationIds.current
+    const newItems = knownIds
+      ? items.filter((notification) => !knownIds.has(notification.id))
+      : []
+    serverNotificationIds.current = new Set(items.map((notification) => notification.id))
+
+    setNotifications((current) => [
+      ...items,
+      ...current.filter((notification) => !notification.persistent),
+    ].sort((left, right) => (
+      new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()
+    )).slice(0, 30))
+    if (newItems.length) {
+      setToasts((current) => [...current, ...newItems].slice(-4))
+    }
+  }, [])
+
+  const clearServerNotifications = useCallback(() => {
+    serverNotificationIds.current = null
+    setNotifications((current) => current.filter((notification) => !notification.persistent))
+    setToasts((current) => current.filter((notification) => !notification.persistent))
   }, [])
 
   const setCurrentDestination = useCallback((destination) => {
@@ -94,9 +124,19 @@ export function ToastProvider({ children }) {
     unreadCount: notifications.filter((notification) => !notification.read).length,
     markNotificationRead,
     markAllNotificationsRead,
+    replaceServerNotifications,
+    clearServerNotifications,
     setCurrentDestination,
     notifyOnce,
-  }), [notifications, markNotificationRead, markAllNotificationsRead, setCurrentDestination, notifyOnce])
+  }), [
+    notifications,
+    markNotificationRead,
+    markAllNotificationsRead,
+    replaceServerNotifications,
+    clearServerNotifications,
+    setCurrentDestination,
+    notifyOnce,
+  ])
 
   return (
     <NotificationsContext.Provider value={value}>

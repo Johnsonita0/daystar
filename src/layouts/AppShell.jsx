@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import PushNotificationSettings from '../components/PushNotificationSettings.jsx'
-import { useNotifications } from '../components/Toast.jsx'
+import { notifyToast, useNotifications } from '../components/Toast.jsx'
+import {
+  markAllAppNotificationsRead,
+  markAppNotificationRead,
+} from '../services/api.js'
 import { getDisplayName } from '../utils/greeting.js'
 
 const navigationByRole = {
@@ -205,7 +209,14 @@ export default function AppShell({
   }
 
   function openNotification(notification) {
-    markNotificationRead(notification.id)
+    if (!notification.read) {
+      markNotificationRead(notification.id)
+      if (notification.persistent) {
+        markAppNotificationRead(notification.id, accessToken).catch((error) => {
+          notifyToast(error.message || 'The notification could not be marked as read.', 'error')
+        })
+      }
+    }
     const availablePages = [
       navigation.homePage,
       ...navigation.primary.map((item) => item.label),
@@ -216,6 +227,18 @@ export default function AppShell({
       : navigation.homePage
     setNotificationsOpen(false)
     onNavigate(destination)
+  }
+
+  function markAllAsRead() {
+    const hasUnreadPersistent = notifications.some(
+      (notification) => notification.persistent && !notification.read,
+    )
+    markAllNotificationsRead()
+    if (hasUnreadPersistent) {
+      markAllAppNotificationsRead(accessToken).catch((error) => {
+        notifyToast(error.message || 'Your notifications could not be updated.', 'error')
+      })
+    }
   }
 
   function openProfile() {
@@ -401,7 +424,7 @@ export default function AppShell({
               <>
                 <button
                   className="notification-mark-read"
-                  onClick={markAllNotificationsRead}
+                  onClick={markAllAsRead}
                   type="button"
                 >
                   Mark all as read

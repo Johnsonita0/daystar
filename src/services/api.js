@@ -137,6 +137,24 @@ export function removePushSubscription(endpoint, accessToken) {
   })
 }
 
+export function fetchAppNotifications(accessToken, { signal } = {}) {
+  return request('/notifications', { accessToken, signal })
+}
+
+export function markAppNotificationRead(notificationId, accessToken) {
+  return request(`/notifications/${encodeURIComponent(notificationId)}`, {
+    method: 'PATCH',
+    accessToken,
+  })
+}
+
+export function markAllAppNotificationsRead(accessToken) {
+  return request('/notifications', {
+    method: 'PATCH',
+    accessToken,
+  })
+}
+
 export function updateAccountPassword(currentPassword, newPassword, accessToken) {
   return request('/auth/update-password', {
     method: 'POST',
