@@ -23,7 +23,7 @@ function decodeApplicationServerKey(value) {
   return Uint8Array.from(window.atob(padded), (character) => character.charCodeAt(0))
 }
 
-export default function PushNotificationSettings({ accessToken }) {
+export default function PushNotificationSettings({ accessToken, promptOnly = false }) {
   const [configuration, setConfiguration] = useState(null)
   const [enabled, setEnabled] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -133,6 +133,39 @@ export default function PushNotificationSettings({ accessToken }) {
   const unsupported = !('serviceWorker' in navigator)
     || !('PushManager' in window)
     || !('Notification' in window)
+
+  if (promptOnly) {
+    if (loading || !configuration?.enabled || enabled || unsupported) return null
+
+    const permissionBlocked = Notification.permission === 'denied'
+    const needsHomeScreenInstall = isIosDevice() && !isStandaloneApp()
+    return (
+      <aside className="push-notification-prompt" aria-labelledby="push-notification-prompt-title" aria-live="polite">
+        <span className="settings-control-icon" aria-hidden="true"><Icon name="bell" size={19} /></span>
+        <div className="push-notification-prompt-copy">
+          <strong id="push-notification-prompt-title">Turn on Daystar notifications</strong>
+          <p>
+            {permissionBlocked
+              ? 'Notifications are blocked for this site. Allow them in your browser’s site settings to activate alerts.'
+              : needsHomeScreenInstall
+                ? 'On iPhone or iPad, add Daystar to your Home Screen from Safari, then open the installed app to enable notifications.'
+                : 'Get parish announcements, messages, live service alerts and work updates on this device.'}
+          </p>
+          {error && <span className="push-notification-error" role="alert">{error}</span>}
+        </div>
+        {!permissionBlocked && !needsHomeScreenInstall && (
+          <button
+            className="push-notification-action"
+            type="button"
+            onClick={enableNotifications}
+            disabled={saving}
+          >
+            {saving ? 'Enabling…' : 'Enable'}
+          </button>
+        )}
+      </aside>
+    )
+  }
 
   return (
     <div className="settings-control-list push-notification-settings" aria-label="Device notifications">

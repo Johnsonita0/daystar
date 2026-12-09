@@ -795,6 +795,7 @@ function AppContent() {
     <LiveStreamPlayerProvider onNavigate={onNavigate} accessToken={accessToken} user={user}>
       <AppShell
         activePage={activePage}
+        accessToken={accessToken}
         onNavigate={onNavigate}
         onSignOut={handleSignOut}
         onRefresh={notifyAppDataChanged}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import PushNotificationSettings from '../components/PushNotificationSettings.jsx'
 import { useNotifications } from '../components/Toast.jsx'
 import { getDisplayName } from '../utils/greeting.js'
 
@@ -135,6 +136,7 @@ function ProfileAvatar({ className, displayName, user }) {
 
 export default function AppShell({
   activePage,
+  accessToken,
   onNavigate,
   onSignOut,
   onRefresh,
@@ -345,7 +347,12 @@ export default function AppShell({
             </div>
           </div>
         </header>
-        <main className="page-content">{children}</main>
+        <main className="page-content">
+          {accessToken && user.role !== 'guest' && activePage !== 'Settings' && (
+            <PushNotificationSettings accessToken={accessToken} promptOnly />
+          )}
+          {children}
+        </main>
       </div>
 
       <nav className="mobile-navigation" aria-label="Main navigation">
