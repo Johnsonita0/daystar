@@ -58,7 +58,13 @@ export default function AdminLiveStream({ accessToken }) {
     try {
       const saved = await updateAdminLiveStream(values, accessToken)
       setStream({ ...emptyStream, ...saved })
-      setNotice(saved.isLive ? 'Live service details are now available in the app.' : 'Live service marked as offline.')
+      setNotice(saved.notificationResult
+        ? saved.notificationResult.sent > 0
+          ? `Live service is available. A notification was sent to ${saved.notificationResult.sent} device${saved.notificationResult.sent === 1 ? '' : 's'}.`
+          : 'Live service is available, but no device notifications were delivered. Check device notification settings and the server Web Push configuration.'
+        : saved.isLive
+          ? 'Live service details are now available in the app.'
+          : 'Live service marked as offline.')
     } catch (error) {
       setActionError(error.message)
     } finally {
