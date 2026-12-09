@@ -88,7 +88,7 @@ export default function PwaInstallPrompt() {
         <img className="pwa-install-icon" src="/logo/app-icon-192.png" alt="" />
         <div className="pwa-install-copy">
           <strong>Install {profile.name}</strong>
-          <span>Launch from your Home Screen for a full-screen workspace.</span>
+          <span>Launch Daystar from your Home Screen with its own app name and icon.</span>
           {installError && <span className="pwa-install-error" role="status">{installError}</span>}
         </div>
         <button

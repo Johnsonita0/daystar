@@ -1,6 +1,6 @@
 {
   "id": "/admin/",
-  "name": "Daystar Admin",
+  "name": "Daystar Connect Admin",
   "short_name": "Daystar Admin",
   "description": "Administration workspace for RCCG Daystar Parish.",
   "start_url": "/admin/",

@@ -1,6 +1,6 @@
 {
   "id": "/app/workers/",
-  "name": "Daystar Worker",
+  "name": "Daystar Connect Worker",
   "short_name": "Daystar Worker",
   "description": "Worker workspace for RCCG Daystar Parish.",
   "start_url": "/app/workers/",

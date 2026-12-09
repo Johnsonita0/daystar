@@ -15,11 +15,11 @@
     <script>
       const path = window.location.pathname
       const app = path === '/admin' || path.startsWith('/admin/')
-        ? { name: 'Daystar Admin', manifest: '/manifest-admin.webmanifest' }
+        ? { name: 'Daystar Connect Admin', manifest: '/manifest-admin.webmanifest' }
         : path === '/app/workers' || path.startsWith('/app/workers/')
-          ? { name: 'Daystar Worker', manifest: '/manifest-worker.webmanifest' }
+          ? { name: 'Daystar Connect Worker', manifest: '/manifest-worker.webmanifest' }
           : path === '/app' || path.startsWith('/app/')
-            ? { name: 'Daystar App', manifest: '/manifest-member.webmanifest' }
+            ? { name: 'Daystar Connect', manifest: '/manifest-member.webmanifest' }
             : null
       if (app) {
         const manifest = document.createElement('link')

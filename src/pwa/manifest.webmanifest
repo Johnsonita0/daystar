@@ -1,7 +1,7 @@
 {
   "id": "/app/",
-  "name": "Daystar App",
-  "short_name": "Daystar App",
+  "name": "Daystar Connect",
+  "short_name": "Daystar",
   "description": "Member workspace for RCCG Daystar Parish.",
   "start_url": "/app/",
   "scope": "/app/",

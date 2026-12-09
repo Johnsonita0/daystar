@@ -17,6 +17,10 @@ function isIosDevice() {
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 }
 
+function isAndroidDevice() {
+  return /android/i.test(navigator.userAgent)
+}
+
 function decodeApplicationServerKey(value) {
   const base64 = value.replace(/-/g, '+').replace(/_/g, '/')
   const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')
@@ -194,6 +198,9 @@ export default function PushNotificationSettings({ accessToken, promptOnly = fal
       </div>
       {isIosDevice() && !isStandaloneApp() && (
         <p className="push-notification-hint">On iPhone and iPad, install Daystar from Safari’s Share menu before enabling notifications.</p>
+      )}
+      {isAndroidDevice() && !isStandaloneApp() && (
+        <p className="push-notification-hint">Install Daystar from Chrome’s menu, then enable notifications in the installed app to use its Daystar identity. Browser notifications may show Chrome’s icon.</p>
       )}
       {unsupported && <p className="push-notification-hint">This browser does not support push notifications.</p>}
       {error && <p className="push-notification-error" role="alert">{error}</p>}

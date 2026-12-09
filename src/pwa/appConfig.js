@@ -1,18 +1,18 @@
 const appProfiles = {
   admin: {
-    name: 'Daystar Admin',
+    name: 'Daystar Connect Admin',
     manifest: '/manifest-admin.webmanifest',
-    title: 'Daystar Admin | RCCG Daystar Parish',
+    title: 'Daystar Connect Admin | RCCG Daystar Parish',
   },
   worker: {
-    name: 'Daystar Worker',
+    name: 'Daystar Connect Worker',
     manifest: '/manifest-worker.webmanifest',
-    title: 'Daystar Worker | RCCG Daystar Parish',
+    title: 'Daystar Connect Worker | RCCG Daystar Parish',
   },
   member: {
-    name: 'Daystar App',
+    name: 'Daystar Connect',
     manifest: '/manifest-member.webmanifest',
-    title: 'Daystar App | RCCG Daystar Parish',
+    title: 'Daystar Connect | RCCG Daystar Parish',
   },
 }
 
