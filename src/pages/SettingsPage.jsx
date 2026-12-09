@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import AdminBirthdaySmsSettings from '../components/AdminBirthdaySmsSettings.jsx'
+import PushNotificationSettings from '../components/PushNotificationSettings.jsx'
 import PinCodeInput from '../components/PinCodeInput.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
@@ -15,7 +17,7 @@ import {
 import { NEW_PASSWORD_PATTERN, NEW_PASSWORD_REQUIREMENTS } from '../utils/passwordPolicy.js'
 import '../styles/settings-page.css'
 
-export default function SettingsPage({ accessToken, onLockPinUpdated }) {
+export default function SettingsPage({ accessToken, isAdmin = false, onLockPinUpdated }) {
   const realtimeRefresh = useAppDataRefresh(['bible_preferences'])
   const [translations, setTranslations] = useState([])
   const [defaultTranslationId, setDefaultTranslationId] = useState('kjv')
@@ -216,20 +218,20 @@ export default function SettingsPage({ accessToken, onLockPinUpdated }) {
   return (
     <section className="settings-page">
       <header className="settings-page-heading">
-        <span className="eyebrow">YOUR ACCOUNT</span>
-        <h1>Settings</h1>
-        <p>Choose an account setting to manage.</p>
+        <span className="eyebrow">{isAdmin ? 'ADMINISTRATION' : 'YOUR ACCOUNT'}</span>
+        <h1>{isAdmin ? 'Admin settings' : 'Settings'}</h1>
+        <p>{isAdmin ? 'Manage parish and account settings.' : 'Choose an account setting to manage.'}</p>
       </header>
 
       <div className="settings-control-list" aria-label="Account settings">
         <button className="settings-control-row" type="button" onClick={() => openModal('bible')}>
           <span className="settings-control-icon"><Icon name="bible" size={19} /></span>
-          <span className="settings-control-copy"><strong>Bible reading</strong><small>Default translation: {loading ? 'Loading…' : translationOptions.find((option) => option.value === savedTranslationId)?.label || 'King James Version · KJV'}</small></span>
+          <span className="settings-control-copy"><strong>Bible reading</strong><small><span className={loading ? 'data-skeleton-inline' : undefined} aria-busy={loading}>{loading ? 'Loading translation' : `Default translation: ${translationOptions.find((option) => option.value === savedTranslationId)?.label || 'King James Version · KJV'}`}</span></small></span>
           <Icon name="chevron" size={18} />
         </button>
         <button className="settings-control-row" type="button" onClick={() => openModal('pin')}>
           <span className="settings-control-icon"><Icon name="settings" size={19} /></span>
-          <span className="settings-control-copy"><strong>Workspace lock PIN</strong><small>{pinStatus === null ? 'Checking PIN status…' : pinStatus.hasPin ? 'PIN created · locks after 10 minutes idle' : 'Create a PIN · locks after 10 minutes idle'}</small></span>
+          <span className="settings-control-copy"><strong>Workspace lock PIN</strong><small><span className={pinStatus === null ? 'data-skeleton-inline' : undefined} aria-busy={pinStatus === null}>{pinStatus === null ? 'Checking PIN status' : pinStatus.hasPin ? 'PIN created · locks after 10 minutes idle' : 'Create a PIN · locks after 10 minutes idle'}</span></small></span>
           <Icon name="chevron" size={18} />
         </button>
         <button className="settings-control-row" type="button" onClick={() => openModal('password')}>
@@ -238,6 +240,10 @@ export default function SettingsPage({ accessToken, onLockPinUpdated }) {
           <Icon name="chevron" size={18} />
         </button>
       </div>
+
+      <PushNotificationSettings accessToken={accessToken} />
+
+      {isAdmin && <AdminBirthdaySmsSettings accessToken={accessToken} />}
 
       {activeModal && (
         <div
@@ -272,7 +278,7 @@ export default function SettingsPage({ accessToken, onLockPinUpdated }) {
                 </label>
                 <p className="settings-hint">The system default is King James Version (KJV).</p>
                 <button className="button button-primary settings-save" disabled={loading || saving || defaultTranslationId === savedTranslationId} type="submit">
-                  {loading ? 'Loading settings…' : saving ? 'Saving…' : 'Save settings'}
+                  {loading ? <span className="data-skeleton-inline">Loading settings…</span> : saving ? 'Saving…' : 'Save settings'}
                 </button>
               </form>
             )}

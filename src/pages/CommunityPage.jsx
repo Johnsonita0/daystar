@@ -434,7 +434,7 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
                       onClick={() => changeRoomMember(selectedMemberId, true)}
                     >Add to room</button>
                     <div className="community-room-members">
-                      {loadingRoomMembers && <small role="status">Loading members…</small>}
+                      {loadingRoomMembers && <small className="data-skeleton-inline" role="status">Loading members…</small>}
                       {roomMembersError && <p className="community-error" role="alert">{roomMembersError}</p>}
                       {!loadingRoomMembers && !roomMembersError && roomMembers.map((member) => (
                         <span key={member.id}>

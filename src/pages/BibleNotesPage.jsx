@@ -96,7 +96,7 @@ export default function BibleNotesPage({ accessToken, profileId }) {
         <p>Your saved Bible notes, kept private to your account.</p>
       </header>
 
-      {loading && <p className="bible-notes-status" role="status">Loading your notes…</p>}
+      {loading && <p className="bible-notes-status dashboard-loading" role="status">Loading your notes…</p>}
       {error && <p className="bible-notes-error" role="alert">{error}</p>}
       {notice && <p className="bible-notes-status" role="status">{notice}</p>}
       {!loading && !error && notes.length === 0 && (

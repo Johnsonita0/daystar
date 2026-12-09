@@ -11,6 +11,14 @@
 .settings-control-copy { display: grid; min-width: 0; flex: 1; gap: 4px; }
 .settings-control-copy strong { color: #35445a; font-size: 12px; }
 .settings-control-copy small { overflow-wrap: anywhere; color: #8792a0; font-size: 10px; line-height: 1.4; }
+.push-notification-settings { margin-top: 14px; padding: 12px 15px; }
+.push-notification-row { display: flex; min-height: 48px; align-items: center; gap: 13px; }
+.push-notification-action { min-height: 34px; padding: 0 12px; border: 1px solid #dfe9e1; border-radius: 6px; color: #197746; background: #f7faf7; cursor: pointer; font-size: 10px; font-weight: 700; }
+.push-notification-action:disabled { cursor: not-allowed; opacity: .58; }
+.push-notification-hint,.push-notification-error,.push-notification-notice { margin: 10px 0 0; font-size: 10px; line-height: 1.5; }
+.push-notification-hint { color: #788496; }
+.push-notification-error { color: #a63d42; }
+.push-notification-notice { color: #276b40; }
 .settings-field { display: flex; flex-direction: column; gap: 7px; color: #617064; font-size: 10px; font-weight: 700; }
 .settings-field small { color: #879287; font-size: 9px; font-weight: 400; line-height: 1.4; }
 .settings-translation-select .searchable-select-trigger { min-height: 41px; padding: 0 11px; border-color: #dfe7e0; border-radius: 7px; color: #304337; font-size: 11px; }

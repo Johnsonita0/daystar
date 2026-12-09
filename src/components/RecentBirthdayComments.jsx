@@ -78,7 +78,7 @@ export default function RecentBirthdayComments({ accessToken, onOpenCelebrant, m
       </header>
 
       {loading ? (
-        <p className="birthday-recent-status" role="status">Loading recent birthday comments…</p>
+        <p className="birthday-recent-status dashboard-loading" role="status">Loading recent birthday comments…</p>
       ) : error ? (
         <p className="birthday-recent-status" role="alert">Comments are temporarily unavailable.</p>
       ) : visibleComments.length === 0 ? (

@@ -278,7 +278,7 @@ function DashboardMenuCard({ item, loading, feedError, records, onOpen, onRetry 
       </header>
       <div className="dashboard-menu-card-content">
         {loading ? (
-          <p className="dashboard-updates-empty" role="status">Loading updates…</p>
+          <p className="dashboard-updates-empty dashboard-loading" role="status">Loading updates…</p>
         ) : feedError ? (
           <div className="dashboard-updates-error" role="alert">
             <p>{feedError}</p>

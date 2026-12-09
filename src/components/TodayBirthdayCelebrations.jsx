@@ -79,7 +79,7 @@ export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant
       </header>
 
       {loading ? (
-        <p className="birthday-celebrations-status" role="status">Finding today’s celebrants…</p>
+        <p className="birthday-celebrations-status dashboard-loading" role="status">Finding today’s celebrants…</p>
       ) : error ? (
         <div className="birthday-celebrations-error" role="alert">
           <p>{error}</p>

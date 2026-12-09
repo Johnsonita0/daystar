@@ -6,7 +6,6 @@ import AdsBoard from '../components/AdsBoard.jsx'
 import AdminBirthdayReminders from '../components/AdminBirthdayReminders.jsx'
 import TodayBirthdayCelebrations from '../components/TodayBirthdayCelebrations.jsx'
 import RecentBirthdayComments from '../components/RecentBirthdayComments.jsx'
-import AdminBirthdaySmsSettings from '../components/AdminBirthdaySmsSettings.jsx'
 import AdminEvangelismReports from './AdminEvangelismReports.jsx'
 import DashboardUpdatesCarousel from '../components/DashboardUpdatesCarousel.jsx'
 import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
@@ -280,7 +279,6 @@ function AdminOverview({
             onOpenCelebrant={onOpenBirthdayDiscussion}
           />
           <AdminBirthdayReminders accessToken={accessToken} onNavigate={onNavigate} />
-          <AdminBirthdaySmsSettings accessToken={accessToken} />
           <DashboardUpdatesCarousel
             role={user.role}
             accessToken={accessToken}

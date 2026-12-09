@@ -117,6 +117,26 @@ export function verifyLockPin(pin, accessToken) {
   })
 }
 
+export function fetchPushConfiguration({ signal } = {}) {
+  return request('/push/config', { signal })
+}
+
+export function savePushSubscription(subscription, accessToken) {
+  return request('/push/subscription', {
+    method: 'POST',
+    body: subscription,
+    accessToken,
+  })
+}
+
+export function removePushSubscription(endpoint, accessToken) {
+  return request('/push/subscription', {
+    method: 'DELETE',
+    body: { endpoint },
+    accessToken,
+  })
+}
+
 export function updateAccountPassword(currentPassword, newPassword, accessToken) {
   return request('/auth/update-password', {
     method: 'POST',
@@ -666,6 +686,10 @@ export function fetchAdminLiveStream(accessToken, { signal } = {}) {
 
 export function updateAdminLiveStream(stream, accessToken) {
   return request('/admin/live-stream', { method: 'PATCH', body: stream, accessToken })
+}
+
+export function stopLiveStream(accessToken) {
+  return request('/live-stream/stop', { method: 'POST', accessToken })
 }
 
 export function fetchPublishedContent(contentType, { signal } = {}) {

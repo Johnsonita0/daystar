@@ -24,6 +24,7 @@ body { margin: 0; min-height: 100vh; }
 @supports (height: 100dvh) {
   body { min-height: 100dvh; }
 }
+html, body { overscroll-behavior-y: none; }
 button, a { font: inherit; }
 button { color: inherit; }
 button:focus-visible, a:focus-visible { outline: 3px solid #75b887; outline-offset: 3px; }
@@ -255,7 +256,41 @@ h1, h2, h3, p { margin-top: 0; }
 @keyframes coming-soon-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
 @keyframes coming-soon-orbit { to { transform: rotate(360deg); } }
 @keyframes coming-soon-twinkle { 0%,100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
-.dashboard-loading { padding: 20px; color: #69778a; font-size: 12px; }
+.dashboard-loading[role="status"] {
+  display: block;
+  min-height: 54px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  background: linear-gradient(100deg, #e9edf0 20%, #f6f7f8 45%, #e9edf0 70%);
+  background-size: 220% 100%;
+  animation: data-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+.dashboard-loading[role="status"]::before {
+  display: block;
+  min-height: inherit;
+  content: '';
+}
+.data-skeleton-inline {
+  display: inline-block;
+  width: min(190px, 85%);
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  color: transparent;
+  font-size: 0;
+  vertical-align: middle;
+  background: linear-gradient(100deg, #e9edf0 20%, #f6f7f8 45%, #e9edf0 70%);
+  background-size: 220% 100%;
+  animation: data-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+@keyframes data-skeleton-shimmer { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-loading[role="status"], .data-skeleton-inline { animation: none; }
+}
 .dashboard-error { max-width: 620px; margin: 75px auto; padding: 35px; border: 1px solid #efcccc; border-radius: 12px; background: #fff; }
 .dashboard-error h1 { margin: 0 0 8px; color: var(--navy); font-size: 21px; }
 .dashboard-error p { color: #7d8999; font-size: 12px; }

@@ -661,7 +661,7 @@ export default function BibleReader({ accessToken, profileId, onNavigate }) {
         </div>
       )}
       {(loadingTranslations || loadingBooks || loadingChapters || loadingChapter) && !error && (
-        <p className="bible-reader-loading" role="status">Loading scripture…</p>
+        <p className="bible-reader-loading dashboard-loading" role="status">Loading scripture…</p>
       )}
 
       {chapter && !loadingChapter && (
@@ -761,7 +761,7 @@ export default function BibleReader({ accessToken, profileId, onNavigate }) {
               </div>
             ) : (
               <>
-                {notesLoading && <p className="bible-note-status" role="status">Loading your saved note…</p>}
+                {notesLoading && <p className="bible-note-status dashboard-loading" role="status">Loading your saved note…</p>}
                 {notesLoadError && <p className="bible-note-error" role="alert">{notesLoadError}</p>}
                 {notesLoadNotice && <p className="bible-note-status" role="status">{notesLoadNotice}</p>}
                 {noteError && <p className="bible-note-error" role="alert">{noteError}</p>}

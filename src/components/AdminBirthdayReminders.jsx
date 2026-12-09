@@ -76,7 +76,7 @@ export default function AdminBirthdayReminders({ accessToken, onNavigate }) {
           <button className="text-link" onClick={() => setReloadToken((value) => value + 1)} type="button">Retry</button>
         </div>
       ) : loading ? (
-        <p className="birthday-reminders-empty" role="status">Loading upcoming birthdays…</p>
+        <p className="birthday-reminders-empty dashboard-loading" role="status">Loading upcoming birthdays…</p>
       ) : birthdays.length ? (
         <ul className="birthday-reminders-list">
           {birthdays.map((member) => (

@@ -152,7 +152,9 @@ export default function AdminOffering({ accessToken }) {
 
       <div className="admin-offering-list">
         <h2>Published accounts</h2>
-        {accounts.length === 0 ? (
+        {loading ? (
+          <p className="dashboard-loading" role="status">Loading published accounts…</p>
+        ) : accounts.length === 0 ? (
           <p className="offering-empty-inline">No offering accounts configured.</p>
         ) : accounts.map((account) => (
           <article key={account.id} className="admin-offering-account">

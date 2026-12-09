@@ -99,8 +99,8 @@ const knownRoutes = new Set([
   '/app',
   '/app/signin',
   '/app/guest',
-  '/setup-password',
   '/app/workers',
+  '/setup-password',
 ])
 
 function normalizePathname(pathname) {
@@ -595,11 +595,15 @@ function AppContent() {
 
   const currentPath = window.location.pathname
   const standalonePwa = isStandalonePwa()
-  if (normalizePathname(currentPath) === '/setup-password') return <PasswordSetupPage />
 
+  if (normalizePathname(currentPath) === '/setup-password') return <PasswordSetupPage />
   if (!isKnownRoute(currentPath)) return <NotFoundPage />
 
   if (isCheckingSession && (currentPath !== '/' || standalonePwa) && !isGuest) {
+    return <SplashPage isLoading />
+  }
+
+  if (session && lockPinStatusLoading && !session.user.mustChangePassword) {
     return <SplashPage isLoading />
   }
 
@@ -700,7 +704,13 @@ function AppContent() {
       />
     )
   } else if (activePage === 'Settings' && user.role !== 'guest') {
-    page = <SettingsPage accessToken={accessToken} onLockPinUpdated={handleLockPinUpdated} />
+    page = (
+      <SettingsPage
+        accessToken={accessToken}
+        isAdmin={user.role === 'admin'}
+        onLockPinUpdated={handleLockPinUpdated}
+      />
+    )
   } else if (activePage === 'Notes' && user.role !== 'guest') {
     page = <BibleNotesPage accessToken={accessToken} profileId={user.id} />
   } else if (activePage === 'ID Card' && user.role !== 'guest') {
@@ -782,7 +792,7 @@ function AppContent() {
   }
 
   return (
-    <LiveStreamPlayerProvider onNavigate={onNavigate}>
+    <LiveStreamPlayerProvider onNavigate={onNavigate} accessToken={accessToken} user={user}>
       <AppShell
         activePage={activePage}
         onNavigate={onNavigate}

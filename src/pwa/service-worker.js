@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daystar-connect-shell-v5'
+const CACHE_NAME = 'daystar-connect-shell-v6'
 const PUBLIC_CONTENT_CACHE = 'daystar-connect-public-v1'
 const APP_SHELL = [
   '/',
@@ -13,6 +13,55 @@ const APP_SHELL = [
   '/logo/app-icon-192.png',
   '/logo/app-icon-512.png',
 ]
+
+self.addEventListener('push', (event) => {
+  let notification = {}
+  try {
+    notification = event.data?.json() || {}
+  } catch (error) {
+    console.error('Device notification payload could not be read:', error)
+  }
+
+  event.waitUntil(self.registration.showNotification(
+    typeof notification.title === 'string' ? notification.title : 'Daystar Connect',
+    {
+      body: typeof notification.body === 'string' ? notification.body : 'You have a new Daystar update.',
+      icon: '/logo/app-icon-192.png',
+      badge: '/logo/app-icon-192.png',
+      tag: typeof notification.tag === 'string' ? notification.tag : 'daystar-update',
+      data: { url: typeof notification.url === 'string' ? notification.url : '/app/' },
+    },
+  ))
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil((async () => {
+    let target
+    try {
+      target = new URL(event.notification.data?.url || '/app/', self.location.origin)
+    } catch (error) {
+      console.error('Device notification destination is invalid:', error)
+      target = new URL('/app/', self.location.origin)
+    }
+    if (target.origin !== self.location.origin) target = new URL('/app/', self.location.origin)
+
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    for (const client of clients) {
+      let clientOrigin
+      try {
+        clientOrigin = new URL(client.url).origin
+      } catch (error) {
+        console.error('Open app window URL could not be read:', error)
+        continue
+      }
+      if (clientOrigin !== self.location.origin || !('focus' in client)) continue
+      await client.navigate(target.href)
+      return client.focus()
+    }
+    return self.clients.openWindow(target.href)
+  })())
+})
 
 self.addEventListener('message', (event) => {
   const message = event.data

@@ -341,7 +341,7 @@ export default function BirthdayDiscussionPage({
   }
 
   if (loading && !community) {
-    return <p className="birthday-community-loading" role="status">Opening the birthday celebration…</p>
+    return <p className="birthday-community-loading dashboard-loading" role="status">Opening the birthday celebration…</p>
   }
 
   if (loadError && !community) {
