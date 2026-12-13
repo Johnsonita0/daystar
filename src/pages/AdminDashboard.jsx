@@ -19,7 +19,7 @@ import AdminLandingPage from './AdminLandingPage.jsx'
 import AdminMembers from './AdminMembers.jsx'
 import AdminVisitorPlans from './AdminVisitorPlans.jsx'
 import AdminOffering from './AdminOffering.jsx'
-import { downloadMembershipQrFlyer } from '../utils/membershipQr.js'
+import { createMembershipQrCode, downloadMembershipQrFlyer, getMembershipFormUrl } from '../utils/membershipQr.js'
 import '../styles/admin-dashboard.css'
 
 function AdminOverviewSkeleton() {
@@ -132,12 +132,27 @@ function AdminOverview({
   const [notice, setNotice] = useState('')
   const [busyId, setBusyId] = useState('')
   const [downloadingMembershipQr, setDownloadingMembershipQr] = useState(false)
+  const [membershipQrCode, setMembershipQrCode] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
   useToastMessages([
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
     { key: 'action-notice', message: notice, type: 'success' },
   ])
+
+  useEffect(() => {
+    let active = true
+    createMembershipQrCode()
+      .then((image) => {
+        if (active) setMembershipQrCode(image)
+      })
+      .catch((error) => {
+        if (active) setActionError(`The membership QR code could not be created: ${error.message}`)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -278,6 +293,15 @@ function AdminOverview({
         {section === 'Overview' && <aside className="admin-quick-actions">
           <span className="eyebrow">QUICK ADMINISTRATION</span>
           <h2>What would you like to do?</h2>
+          <div className="admin-membership-qr">
+            {membershipQrCode
+              ? <img src={membershipQrCode} alt="QR code that opens the Daystar membership form" />
+              : <span className="admin-membership-qr-placeholder" role="status">Creating QR code…</span>}
+            <div>
+              <strong>Membership form</strong>
+              <a href={getMembershipFormUrl()} target="_blank" rel="noopener noreferrer">Open application form</a>
+            </div>
+          </div>
           <button onClick={() => onNavigate('Members')}><Icon name="community" size={18} /> Manage members</button>
           <button onClick={handleDownloadMembershipQr} disabled={downloadingMembershipQr}>
             <Icon name="profile" size={18} /> {downloadingMembershipQr ? 'Preparing QR flyer…' : 'Download membership QR flyer'}

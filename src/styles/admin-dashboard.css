@@ -35,6 +35,12 @@
 .admin-action-notice { border: 1px solid #cfe4d3; color: #28643a; background: #f0f8f1; }
 .admin-quick-actions { display: flex; flex-direction: column; gap: 9px; }
 .admin-quick-actions h2 { margin: 0 0 5px; }
+.admin-membership-qr { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #e5ece6; border-radius: 8px; background: #f7faf7; }
+.admin-membership-qr > img,.admin-membership-qr-placeholder { display: grid; width: 64px; height: 64px; flex: 0 0 64px; place-items: center; padding: 3px; border-radius: 4px; background: #fff; }
+.admin-membership-qr-placeholder { color: #788496; font-size: 8px; text-align: center; }
+.admin-membership-qr > div { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
+.admin-membership-qr strong { color: #34445a; font-size: 10px; }
+.admin-membership-qr a { color: #287447; font-size: 9px; line-height: 1.4; overflow-wrap: anywhere; }
 .admin-quick-actions > button { display: flex; align-items: center; gap: 8px; padding: 10px 0; border: 0; border-top: 1px solid #edf0f2; color: #59677a; background: transparent; cursor: pointer; text-align: left; font-size: 10px; }
 .admin-quick-actions > button svg:last-child { margin-left: auto; color: #9aa4b2; }
 .admin-quick-actions > button:hover { color: #197746; }

@@ -1,13 +1,21 @@
 import QRCode from 'qrcode'
 
-export async function downloadMembershipQrFlyer() {
-  const membershipFormUrl = new URL('/register', window.location.origin).toString()
-  const qrCode = await QRCode.toDataURL(membershipFormUrl, {
+export function getMembershipFormUrl() {
+  return new URL('/register', window.location.origin).toString()
+}
+
+export function createMembershipQrCode(width = 256) {
+  return QRCode.toDataURL(getMembershipFormUrl(), {
     errorCorrectionLevel: 'H',
     margin: 2,
-    width: 512,
+    width,
     color: { dark: '#172d3a', light: '#ffffff' },
   })
+}
+
+export async function downloadMembershipQrFlyer() {
+  const membershipFormUrl = getMembershipFormUrl()
+  const qrCode = await createMembershipQrCode(512)
   const { jsPDF } = await import('jspdf')
   const document = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
   document.setTextColor(28, 73, 48)
