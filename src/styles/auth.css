@@ -4,6 +4,15 @@
 .auth-brand-kicker { color: rgba(255,255,255,.78); font-size: 10px; font-weight: 700; letter-spacing: .2em; }
 .auth-brand-panel h1 { position: relative; z-index: 1; margin: 15px 0 12px; font: 700 clamp(36px,5vw,62px)/1.08 'Segoe UI',Arial,sans-serif; letter-spacing: -.05em; }
 .auth-brand-panel > p { position: relative; z-index: 1; max-width: 400px; margin: 0; color: rgba(255,255,255,.82); font-size: 14px; line-height: 1.7; }
+.auth-membership-qr { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; width: min(100%,390px); margin-top: 30px; padding: 12px; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; background: rgba(255,255,255,.1); }
+.auth-membership-qr > img { width: 76px; height: 76px; padding: 4px; border-radius: 4px; background: #fff; }
+.auth-membership-qr > div { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 5px; }
+.auth-membership-qr strong { font-size: 12px; }
+.auth-membership-qr span { color: rgba(255,255,255,.78); font-size: 10px; }
+.auth-membership-qr .button { min-height: 30px; margin-top: 4px; padding: 0 9px; color: #fff; border-color: rgba(255,255,255,.55); background: transparent; font-size: 10px; }
+.auth-membership-qr .button:hover { color: #174e34; background: #fff; }
+.auth-membership-qr .button:disabled { cursor: wait; opacity: .7; }
+.auth-membership-qr-error { position: relative; z-index: 1; max-width: 390px; margin: 8px 0 0; color: #ffe3e3 !important; font-size: 11px !important; }
 .auth-brand-decoration { position: absolute; right: 3%; bottom: -155px; color: rgba(255,255,255,.09); font-size: 430px; line-height: 1; }
 .auth-form-panel { display: grid; min-height: 100vh; place-items: center; padding: 45px; }
 .auth-form-wrap { width: min(100%,390px); }
@@ -49,6 +58,8 @@
   .auth-brand-kicker { font-size: 8px; }
   .auth-brand-panel h1 { margin: 8px 0; font-size: 31px; }
   .auth-brand-panel > p { max-width: 330px; font-size: 11px; }
+  .auth-membership-qr { width: min(100%,360px); margin-top: 19px; }
+  .auth-membership-qr > img { width: 64px; height: 64px; }
   .auth-brand-decoration { right: -40px; bottom: -125px; font-size: 280px; }
   .auth-form-panel { min-height: auto; padding: 38px 24px; }
 }

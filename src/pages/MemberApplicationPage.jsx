@@ -1,12 +1,50 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import QRCode from 'qrcode'
 import { submitMemberApplication } from '../services/api.js'
+import { downloadMembershipQrFlyer } from '../utils/membershipQr.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import '../styles/auth.css'
 
 export default function MemberApplicationPage() {
   const [busy, setBusy] = useState(false)
+  const [qrCode, setQrCode] = useState('')
+  const [qrError, setQrError] = useState('')
+  const [downloadingQr, setDownloadingQr] = useState(false)
   const [error, setError] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const membershipFormUrl = new URL('/register', window.location.origin).toString()
+
+  useEffect(() => {
+    let active = true
+    QRCode.toDataURL(membershipFormUrl, {
+      errorCorrectionLevel: 'H',
+      margin: 2,
+      width: 256,
+      color: { dark: '#172d3a', light: '#ffffff' },
+    })
+      .then((image) => {
+        if (active) setQrCode(image)
+      })
+      .catch((qrGenerationError) => {
+        if (active) setQrError(`The QR code could not be created: ${qrGenerationError.message}`)
+      })
+    return () => {
+      active = false
+    }
+  }, [membershipFormUrl])
+
+  async function downloadQrFlyer() {
+    if (!qrCode) return
+    setDownloadingQr(true)
+    setQrError('')
+    try {
+      await downloadMembershipQrFlyer()
+    } catch (downloadError) {
+      setQrError(`The QR flyer PDF could not be created: ${downloadError.message}`)
+    } finally {
+      setDownloadingQr(false)
+    }
+  }
   useToastMessages([
     { key: 'application-error', message: error },
     {
@@ -45,6 +83,17 @@ export default function MemberApplicationPage() {
         <span className="auth-brand-kicker">DAYSTAR CONNECT</span>
         <h1>Welcome to<br />the family.</h1>
         <p>Share your details and the parish team will review your membership application.</p>
+        <div className="auth-membership-qr">
+          {qrCode && <img src={qrCode} alt="QR code that opens the Daystar membership form" />}
+          <div>
+            <strong>Share the membership form</strong>
+            <span>Scan to open the application page.</span>
+            <button className="button button-outline" type="button" onClick={downloadQrFlyer} disabled={!qrCode || downloadingQr}>
+              {downloadingQr ? 'Preparing PDF…' : 'Download QR flyer PDF'}
+            </button>
+          </div>
+        </div>
+        {qrError && <p className="auth-membership-qr-error" role="alert">{qrError}</p>}
         <div className="auth-brand-decoration" aria-hidden="true">✦</div>
       </section>
       <section className="auth-form-panel">

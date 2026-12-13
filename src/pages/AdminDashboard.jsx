@@ -19,6 +19,7 @@ import AdminLandingPage from './AdminLandingPage.jsx'
 import AdminMembers from './AdminMembers.jsx'
 import AdminVisitorPlans from './AdminVisitorPlans.jsx'
 import AdminOffering from './AdminOffering.jsx'
+import { downloadMembershipQrFlyer } from '../utils/membershipQr.js'
 import '../styles/admin-dashboard.css'
 
 function AdminOverviewSkeleton() {
@@ -130,6 +131,7 @@ function AdminOverview({
   const [actionError, setActionError] = useState('')
   const [notice, setNotice] = useState('')
   const [busyId, setBusyId] = useState('')
+  const [downloadingMembershipQr, setDownloadingMembershipQr] = useState(false)
   const [reloadToken, setReloadToken] = useState(0)
   useToastMessages([
     { key: 'load-error', message: loadError },
@@ -160,6 +162,20 @@ function AdminOverview({
       setActionError(error.message)
     } finally {
       setBusyId('')
+    }
+  }
+
+  async function handleDownloadMembershipQr() {
+    setDownloadingMembershipQr(true)
+    setActionError('')
+    setNotice('')
+    try {
+      await downloadMembershipQrFlyer()
+      setNotice('Membership QR flyer downloaded.')
+    } catch (error) {
+      setActionError(`The membership QR flyer could not be created: ${error.message}`)
+    } finally {
+      setDownloadingMembershipQr(false)
     }
   }
 
@@ -263,6 +279,9 @@ function AdminOverview({
           <span className="eyebrow">QUICK ADMINISTRATION</span>
           <h2>What would you like to do?</h2>
           <button onClick={() => onNavigate('Members')}><Icon name="community" size={18} /> Manage members</button>
+          <button onClick={handleDownloadMembershipQr} disabled={downloadingMembershipQr}>
+            <Icon name="profile" size={18} /> {downloadingMembershipQr ? 'Preparing QR flyer…' : 'Download membership QR flyer'}
+          </button>
           <button onClick={() => onNavigate('Announcements')}><Icon name="announcements" size={18} /> Publish announcement</button>
           <button onClick={() => onNavigate('Events')}><Icon name="events" size={18} /> Create event</button>
         </aside>}
