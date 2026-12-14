@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Icon from '../components/Icon.jsx'
 import { completePasswordSetup } from '../services/api.js'
 import { NEW_PASSWORD_PATTERN, NEW_PASSWORD_REQUIREMENTS } from '../utils/passwordPolicy.js'
 import '../styles/auth.css'
@@ -8,6 +9,8 @@ export default function PasswordSetupPage() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [completed, setCompleted] = useState(false)
+  const [showNewPassword, setShowNewPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   useEffect(() => {
     if (window.location.hash) {
@@ -62,11 +65,33 @@ export default function PasswordSetupPage() {
                 <form className="auth-form" onSubmit={handleSubmit}>
                   <label>
                     New password
-                    <input name="newPassword" type="password" autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
+                    <span className="password-input-wrap">
+                      <input name="newPassword" type={showNewPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
+                      <button
+                        type="button"
+                        className="auth-password-toggle"
+                        aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                        aria-pressed={showNewPassword}
+                        onClick={() => setShowNewPassword((visible) => !visible)}
+                      >
+                        <Icon name={showNewPassword ? 'eye-off' : 'eye'} size={18} />
+                      </button>
+                    </span>
                   </label>
                   <label>
                     Confirm new password
-                    <input name="confirmPassword" type="password" autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
+                    <span className="password-input-wrap">
+                      <input name="confirmPassword" type={showConfirmPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
+                      <button
+                        type="button"
+                        className="auth-password-toggle"
+                        aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                        aria-pressed={showConfirmPassword}
+                        onClick={() => setShowConfirmPassword((visible) => !visible)}
+                      >
+                        <Icon name={showConfirmPassword ? 'eye-off' : 'eye'} size={18} />
+                      </button>
+                    </span>
                   </label>
                   {error && <p className="auth-intro" role="alert">{error}</p>}
                   <button className="button button-primary auth-submit" type="submit" disabled={busy}>

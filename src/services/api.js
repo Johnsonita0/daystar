@@ -533,6 +533,22 @@ export function updateAdminMember(id, changes, accessToken) {
   })
 }
 
+export function setAdminMemberPassword(id, password, accessToken) {
+  return request(`/admin/members/${encodeURIComponent(id)}/password`, {
+    method: 'PUT',
+    body: { password },
+    accessToken,
+  })
+}
+
+export function setAdminMemberPin(id, pin, accessToken) {
+  return request(`/admin/members/${encodeURIComponent(id)}/pin`, {
+    method: 'PUT',
+    body: { pin },
+    accessToken,
+  })
+}
+
 export function createAdminMember(member, accessToken) {
   return request('/admin/members', { method: 'POST', body: member, accessToken })
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import BirthdaySmsConfirmDialog from '../components/BirthdaySmsConfirmDialog.jsx'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
+import Icon from '../components/Icon.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import FileDropzone from '../components/FileDropzone.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
@@ -13,10 +14,13 @@ import {
   importAdminMembers,
   reviewMemberApplication,
   requestDepartmentAffiliation,
+  setAdminMemberPassword,
+  setAdminMemberPin,
   sendMemberBirthdaySms,
   updateAdminMember,
 } from '../services/api.js'
 import { MAX_MEMBER_IMPORT_BYTES, parseMemberCsv } from '../utils/memberCsv.js'
+import { NEW_PASSWORD_PATTERN, NEW_PASSWORD_REQUIREMENTS } from '../utils/passwordPolicy.js'
 import '../styles/admin-management.css'
 
 const registrationMethods = ['create', 'application', 'csv']
@@ -48,6 +52,190 @@ function getCallLink(phone) {
   return `tel:${number}`
 }
 
+function AdminMemberCredentialControls({ member, accessToken }) {
+  const [busy, setBusy] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [passwordNotice, setPasswordNotice] = useState('')
+  const [pinError, setPinError] = useState('')
+  const [pinNotice, setPinNotice] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [showPin, setShowPin] = useState(false)
+  const [showConfirmPin, setShowConfirmPin] = useState(false)
+
+  async function savePassword(event) {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    const password = String(form.get('password') || '')
+    setPasswordError('')
+    setPasswordNotice('')
+    if (password !== form.get('confirmPassword')) {
+      setPasswordError('The passwords do not match.')
+      return
+    }
+
+    setBusy('password')
+    try {
+      await setAdminMemberPassword(member.id, password, accessToken)
+      formElement.reset()
+      setShowPassword(false)
+      setShowConfirmPassword(false)
+      setPasswordNotice('Password updated. The member must choose a new password at their next sign-in.')
+    } catch (error) {
+      setPasswordError(error.message)
+    } finally {
+      setBusy('')
+    }
+  }
+
+  async function savePin(event) {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    const pin = String(form.get('pin') || '')
+    setPinError('')
+    setPinNotice('')
+    if (pin !== form.get('confirmPin')) {
+      setPinError('The PINs do not match.')
+      return
+    }
+
+    setBusy('pin')
+    try {
+      await setAdminMemberPin(member.id, pin, accessToken)
+      formElement.reset()
+      setShowPin(false)
+      setShowConfirmPin(false)
+      setPinNotice('Lock PIN updated.')
+    } catch (error) {
+      setPinError(error.message)
+    } finally {
+      setBusy('')
+    }
+  }
+
+  return (
+    <section className="admin-member-credentials" aria-label={`Sign-in credentials for ${member.displayName}`}>
+      <form className="admin-member-credential-form" onSubmit={savePassword}>
+        <h3>Set or update password</h3>
+        <p className="admin-muted">The member will be asked to choose a new password at next sign-in.</p>
+        <label className="admin-field">
+          <span>New password</span>
+          <span className="admin-member-secret-wrap">
+            <input
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              required
+              minLength={6}
+              maxLength={256}
+              pattern={NEW_PASSWORD_PATTERN}
+              title={NEW_PASSWORD_REQUIREMENTS}
+            />
+            <button
+              type="button"
+              className="admin-member-secret-toggle"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((visible) => !visible)}
+            >
+              <Icon name={showPassword ? 'eye-off' : 'eye'} size={17} />
+            </button>
+          </span>
+        </label>
+        <label className="admin-field">
+          <span>Confirm new password</span>
+          <span className="admin-member-secret-wrap">
+            <input
+              name="confirmPassword"
+              type={showConfirmPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              required
+              minLength={6}
+              maxLength={256}
+              pattern={NEW_PASSWORD_PATTERN}
+              title={NEW_PASSWORD_REQUIREMENTS}
+            />
+            <button
+              type="button"
+              className="admin-member-secret-toggle"
+              aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showConfirmPassword}
+              onClick={() => setShowConfirmPassword((visible) => !visible)}
+            >
+              <Icon name={showConfirmPassword ? 'eye-off' : 'eye'} size={17} />
+            </button>
+          </span>
+        </label>
+        <button className="button button-outline" disabled={Boolean(busy)} type="submit">
+          {busy === 'password' ? 'Updating password…' : 'Update password'}
+        </button>
+        {passwordError && <p className="admin-credential-error" role="alert">{passwordError}</p>}
+        {passwordNotice && <p className="admin-credential-notice" role="status">{passwordNotice}</p>}
+      </form>
+
+      <form className="admin-member-credential-form" onSubmit={savePin}>
+        <h3>Set or update lock PIN</h3>
+        <p className="admin-muted">Choose a four-digit PIN for this member’s app lock screen.</p>
+        <label className="admin-field">
+          <span>Four-digit PIN</span>
+          <span className="admin-member-secret-wrap">
+            <input
+              name="pin"
+              type={showPin ? 'text' : 'password'}
+              inputMode="numeric"
+              autoComplete="new-password"
+              required
+              minLength={4}
+              maxLength={4}
+              pattern="[0-9]{4}"
+            />
+            <button
+              type="button"
+              className="admin-member-secret-toggle"
+              aria-label={showPin ? 'Hide PIN' : 'Show PIN'}
+              aria-pressed={showPin}
+              onClick={() => setShowPin((visible) => !visible)}
+            >
+              <Icon name={showPin ? 'eye-off' : 'eye'} size={17} />
+            </button>
+          </span>
+        </label>
+        <label className="admin-field">
+          <span>Confirm four-digit PIN</span>
+          <span className="admin-member-secret-wrap">
+            <input
+              name="confirmPin"
+              type={showConfirmPin ? 'text' : 'password'}
+              inputMode="numeric"
+              autoComplete="new-password"
+              required
+              minLength={4}
+              maxLength={4}
+              pattern="[0-9]{4}"
+            />
+            <button
+              type="button"
+              className="admin-member-secret-toggle"
+              aria-label={showConfirmPin ? 'Hide PIN' : 'Show PIN'}
+              aria-pressed={showConfirmPin}
+              onClick={() => setShowConfirmPin((visible) => !visible)}
+            >
+              <Icon name={showConfirmPin ? 'eye-off' : 'eye'} size={17} />
+            </button>
+          </span>
+        </label>
+        <button className="button button-outline" disabled={Boolean(busy)} type="submit">
+          {busy === 'pin' ? 'Updating PIN…' : 'Update PIN'}
+        </button>
+        {pinError && <p className="admin-credential-error" role="alert">{pinError}</p>}
+        {pinNotice && <p className="admin-credential-notice" role="status">{pinNotice}</p>}
+      </form>
+    </section>
+  )
+}
+
 export default function AdminMembers({ accessToken, user }) {
   const realtimeRefresh = useAppDataRefresh([
     'user_profiles',
@@ -75,6 +263,7 @@ export default function AdminMembers({ accessToken, user }) {
   const [applicationError, setApplicationError] = useState('')
   const [credentialNotice, setCredentialNotice] = useState('')
   const [credentials, setCredentials] = useState(null)
+  const [showTemporaryPassword, setShowTemporaryPassword] = useState(false)
   const [createBusy, setCreateBusy] = useState(false)
   const [importBusy, setImportBusy] = useState(false)
   const [csvFile, setCsvFile] = useState(null)
@@ -161,6 +350,7 @@ export default function AdminMembers({ accessToken, user }) {
         password: result.temporaryPassword,
         emailNotification: result.emailNotification,
       })
+      setShowTemporaryPassword(false)
       setNotice(`Account created for ${result.member.displayName}. Share the temporary sign-in details directly with them.`)
       formElement.reset()
       setReloadToken((value) => value + 1)
@@ -193,6 +383,7 @@ export default function AdminMembers({ accessToken, user }) {
           password: result.temporaryPassword,
           emailNotification: result.emailNotification,
         })
+        setShowTemporaryPassword(false)
         setNotice(`Application approved and account created for ${result.account.displayName}. Share the temporary sign-in details directly with them.`)
       } else {
         setNotice('Membership application rejected.')
@@ -340,6 +531,7 @@ export default function AdminMembers({ accessToken, user }) {
           password: result.temporaryPassword,
           emailNotification: result.emailNotification,
         })
+        setShowTemporaryPassword(false)
       }
 
       let affiliationNotice = ''
@@ -373,7 +565,7 @@ export default function AdminMembers({ accessToken, user }) {
         <div>
           <span className="eyebrow">PARISH DIRECTORY</span>
           <h1>Members</h1>
-          <p>Find a member, review their contact details, and update their profile or worker access.</p>
+          <p>Find a member, review their contact details, and manage their profile, password, and lock PIN.</p>
         </div>
         <span className="admin-feature-count">{visibleMembers.length} shown</span>
       </header>
@@ -557,7 +749,19 @@ export default function AdminMembers({ accessToken, user }) {
             <h2>Share these details privately</h2>
             <p>{credentials.name} · Login: <strong>{credentials.identifier}</strong></p>
             {credentials.workerId && <p>Worker ID: <code>{credentials.workerId}</code></p>}
-            <p>Temporary password: <code>{credentials.password}</code></p>
+            <p>
+              Temporary password:{' '}
+              <code>{showTemporaryPassword ? credentials.password : '••••••••••••'}</code>
+              <button
+                className="admin-credential-toggle"
+                type="button"
+                aria-label={showTemporaryPassword ? 'Hide temporary password' : 'Show temporary password'}
+                aria-pressed={showTemporaryPassword}
+                onClick={() => setShowTemporaryPassword((visible) => !visible)}
+              >
+                <Icon name={showTemporaryPassword ? 'eye-off' : 'eye'} size={16} />
+              </button>
+            </p>
             {credentials.emailNotification?.sent === false && (
               <small className="admin-email-warning">
                 Welcome email not sent. {credentials.emailNotification.reason === 'email_not_configured'
@@ -743,6 +947,7 @@ export default function AdminMembers({ accessToken, user }) {
                   {member.role === 'admin' ? 'Administrator profile is protected.' : 'Your own profile cannot be changed here.'}
                 </p>
               ) : (
+                <>
                 <form className="admin-member-edit" onSubmit={(event) => saveMember(event, member)}>
                   <label className="admin-field">
                     <span>Display name</span>
@@ -819,6 +1024,8 @@ export default function AdminMembers({ accessToken, user }) {
                     {busyId === member.id ? 'Saving…' : 'Save profile'}
                   </button>
                 </form>
+                <AdminMemberCredentialControls member={member} accessToken={accessToken} />
+                </>
               )}
             </details>
           )

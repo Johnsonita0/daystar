@@ -63,6 +63,20 @@
 .admin-member-contact-actions small { flex-basis: 100%; color: #8792a0; font-size: 9px; }
 .admin-member-edit { display: grid; grid-template-columns: minmax(160px,1.4fr) minmax(120px,.8fr) minmax(120px,.8fr) auto; align-items: end; gap: 10px; padding-top: 12px; border-top: 1px solid #edf0f2; }
 .admin-member-edit .button { min-height: 37px; white-space: nowrap; }
+.admin-member-credentials { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #edf0f2; }
+.admin-member-credential-form { display: grid; align-content: start; gap: 9px; padding: 12px; border: 1px solid #edf0f2; border-radius: 8px; background: #fbfcfb; }
+.admin-member-credential-form h3 { margin: 0; color: #34445a; font-size: 11px; }
+.admin-member-credential-form > .admin-muted { margin: -4px 0 2px; font-size: 9px; }
+.admin-member-credential-form .button { min-height: 35px; justify-self: start; }
+.admin-member-secret-wrap { position: relative; display: block; }
+.admin-member-secret-wrap input { padding-right: 40px; }
+.admin-member-secret-toggle,.admin-credential-toggle { display: inline-grid; place-items: center; padding: 3px; border: 0; border-radius: 4px; color: #748477; background: transparent; cursor: pointer; vertical-align: middle; }
+.admin-member-secret-toggle { position: absolute; top: 50%; right: 7px; width: 27px; height: 27px; transform: translateY(-50%); }
+.admin-member-secret-toggle:hover,.admin-credential-toggle:hover { color: #287447; background: #eef7f0; }
+.admin-credential-error,.admin-credential-notice { margin: 0; font-size: 9px; line-height: 1.5; }
+.admin-credential-error { color: #9f2d35; }
+.admin-credential-notice { color: #28643a; }
+.admin-credential-toggle { margin-left: 4px; }
 .admin-protected-note { margin: 0; color: #7d8999; font-size: 10px; }
 .admin-member-create-form { align-items: end; margin: 13px 0 0; }
 .admin-member-create-form > .button { min-height: 37px; }
@@ -206,6 +220,7 @@
 @media (max-width: 760px) {
   .admin-member-edit { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .admin-member-edit .button { grid-column: 1 / -1; }
+  .admin-member-credentials { grid-template-columns: 1fr; }
   .admin-assignment-form { grid-template-columns: 1fr 1fr; }
   .admin-assignment-form .button { grid-column: 1 / -1; }
   .admin-application-card { width: 100%; min-width: 0; flex-direction: column; }
