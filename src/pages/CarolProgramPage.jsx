@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import SearchableSelect from '../components/SearchableSelect.jsx'
 import { parishBrand } from '../data/parishBrand.js'
 import '../styles/carol-program.css'
 
@@ -106,13 +107,74 @@ const whileShepherdsWatched = {
   ],
 }
 
+const scriptureTranslations = [
+  { id: 'KJV', label: 'King James Version' },
+  { id: 'ASV', label: 'American Standard Version (1901)' },
+  { id: 'WEB', label: 'World English Bible' },
+]
+
 const programme = [
   { title: 'Opening prayer', duration: '5 mins', illustration: '🙏' },
   { title: 'Praise & worship', duration: '10 mins', illustration: '🎼' },
-  { title: '1st Bible Reading', duration: '5 mins', scripture: 'Isaiah 9:6–7', scriptureVersion: 'KJV', scriptureText: 'For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace.\n\nOf the increase of his government and peace there shall be no end, upon the throne of David, and upon his kingdom, to order it, and to establish it with judgment and with justice from henceforth even for ever. The zeal of the Lord of hosts will perform this.', illustration: '📖' },
+  {
+    title: '1st Bible Reading',
+    duration: '5 mins',
+    scripture: 'Isaiah 9:6–7',
+    scriptureVersion: 'KJV',
+    scriptureVerses: {
+      KJV: [
+        { number: 6, text: 'For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace.' },
+        { number: 7, text: 'Of the increase of his government and peace there shall be no end, upon the throne of David, and upon his kingdom, to order it, and to establish it with judgment and with justice from henceforth even for ever. The zeal of the Lord of hosts will perform this.' },
+      ],
+      ASV: [
+        { number: 6, text: 'For unto us a child is born, unto us a son is given; and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, Mighty God, Everlasting Father, Prince of Peace.' },
+        { number: 7, text: 'Of the increase of his government and of peace there shall be no end, upon the throne of David, and upon his kingdom, to establish it, and to uphold it with justice and with righteousness from henceforth even for ever. The zeal of Jehovah of hosts will perform this.' },
+      ],
+      WEB: [
+        { number: 6, text: 'For to us a child is born. To us a son is given; and the government will be on his shoulders. His name will be called Wonderful, Counselor, Mighty God, Everlasting Father, Prince of Peace.' },
+        { number: 7, text: 'Of the increase of his government and of peace there shall be no end, on David’s throne, and on his kingdom, to establish it, and to uphold it with justice and with righteousness from that time on, even forever. The zeal of Yahweh of Armies will perform this.' },
+      ],
+    },
+    illustration: '📖',
+  },
   { title: 'Joy to the World!', duration: '8 mins', hymns: [joyToTheWorld], illustration: '🎵' },
   { title: 'Breakthrough prayer', duration: '5 mins', illustration: '✨' },
-  { title: '2nd Bible Reading', duration: '5 mins', scripture: 'Luke 2:8–14', scriptureVersion: 'KJV', scriptureText: 'And there were in the same country shepherds abiding in the field, keeping watch over their flock by night.\n\nAnd, lo, the angel of the Lord came upon them, and the glory of the Lord shone round about them: and they were sore afraid.\n\nAnd the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people. For unto you is born this day in the city of David a Saviour, which is Christ the Lord.\n\nAnd this shall be a sign unto you; Ye shall find the babe wrapped in swaddling clothes, lying in a manger.\n\nAnd suddenly there was with the angel a multitude of the heavenly host praising God, and saying, Glory to God in the highest, and on earth peace, good will toward men.', illustration: '📖' },
+  {
+    title: '2nd Bible Reading',
+    duration: '5 mins',
+    scripture: 'Luke 2:8–14',
+    scriptureVersion: 'KJV',
+    scriptureVerses: {
+      KJV: [
+        { number: 8, text: 'And there were in the same country shepherds abiding in the field, keeping watch over their flock by night.' },
+        { number: 9, text: 'And, lo, the angel of the Lord came upon them, and the glory of the Lord shone round about them: and they were sore afraid.' },
+        { number: 10, text: 'And the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people.' },
+        { number: 11, text: 'For unto you is born this day in the city of David a Saviour, which is Christ the Lord.' },
+        { number: 12, text: 'And this shall be a sign unto you; Ye shall find the babe wrapped in swaddling clothes, lying in a manger.' },
+        { number: 13, text: 'And suddenly there was with the angel a multitude of the heavenly host praising God, and saying,' },
+        { number: 14, text: 'Glory to God in the highest, and on earth peace, good will toward men.' },
+      ],
+      ASV: [
+        { number: 8, text: 'And there were shepherds in the same country abiding in the field, and keeping watch by night over their flock.' },
+        { number: 9, text: 'And an angel of the Lord stood by them, and the glory of the Lord shone round about them: and they were sore afraid.' },
+        { number: 10, text: 'And the angel said unto them, Be not afraid; for behold, I bring you good tidings of great joy which shall be to all the people:' },
+        { number: 11, text: 'for there is born to you this day in the city of David a Saviour, who is Christ the Lord.' },
+        { number: 12, text: 'And this is the sign unto you: Ye shall find a babe wrapped in swaddling clothes, and lying in a manger.' },
+        { number: 13, text: 'And suddenly there was with the angel a multitude of the heavenly host praising God, and saying,' },
+        { number: 14, text: 'Glory to God in the highest, And on earth peace among men in whom he is well pleased.' },
+      ],
+      WEB: [
+        { number: 8, text: 'There were shepherds in the same country staying in the field, and keeping watch by night over their flock.' },
+        { number: 9, text: 'Behold, an angel of the Lord stood by them, and the glory of the Lord shone around them, and they were terrified.' },
+        { number: 10, text: 'The angel said to them, “Don’t be afraid, for behold, I bring you good news of great joy which will be to all the people.' },
+        { number: 11, text: 'For there is born to you today, in David’s city, a Savior, who is Christ the Lord.' },
+        { number: 12, text: 'This is the sign to you: you will find a baby wrapped in strips of cloth, lying in a feeding trough.”' },
+        { number: 13, text: 'Suddenly, there was with the angel a multitude of the heavenly army praising God, and saying,' },
+        { number: 14, text: '“Glory to God in the highest, on earth peace, good will toward men.”' },
+      ],
+    },
+    illustration: '📖',
+  },
   { title: 'Angels from the Realms of Glory', duration: '10 mins', hymns: [angelsFromTheRealms], illustration: '🎭' },
   { title: 'Cultural Carol Group 1 & 3', duration: '15 mins', illustration: '🎭' },
   { title: 'Teens performance', duration: '10 mins', illustration: '🎤' },
@@ -190,7 +252,7 @@ function ProgrammeList({ onSelect, compact = false, selectedIndex = null }) {
   )
 }
 
-function ProgrammeContent({ item }) {
+function ProgrammeContent({ item, translation, onTranslationChange }) {
   if (!item) {
     return (
       <p className="carol-content-empty">
@@ -198,6 +260,12 @@ function ProgrammeContent({ item }) {
       </p>
     )
   }
+
+  const availableTranslations = scriptureTranslations
+    .filter(({ id }) => item.scriptureVerses?.[id])
+    .map(({ id, label }) => ({ value: id, label }))
+  const activeTranslation = item.scriptureVerses?.[translation] ? translation : item.scriptureVersion
+  const activeVerses = item.scriptureVerses?.[activeTranslation]
 
   return (
     <article className="carol-content-panel" aria-labelledby="carol-content-title">
@@ -208,18 +276,33 @@ function ProgrammeContent({ item }) {
       <h2 id="carol-content-title">{item.title}</h2>
       {item.scriptureVersion && (
         <div className="carol-scripture-reference">
-          <span>BIBLE READING · {item.scriptureVersion}</span>
+          <span>BIBLE READING · {activeTranslation}</span>
           {item.scripture && <strong>{item.scripture}</strong>}
+          {availableTranslations.length > 1 && (
+            <div className="carol-scripture-translation">
+              <span>Translation</span>
+              <SearchableSelect
+                ariaLabel="Bible translation"
+                className="carol-translation-select"
+                options={availableTranslations}
+                value={activeTranslation}
+                onChange={onTranslationChange}
+              />
+            </div>
+          )}
         </div>
       )}
-      {item.scriptureText && (
-        <div className="carol-scripture-text">
-          {item.scriptureText.split('\n').map((paragraph, paragraphIndex) => (
-            paragraph ? <p key={paragraphIndex}>{paragraph}</p> : null
+      {activeVerses && (
+        <div className="carol-scripture-text" aria-live="polite">
+          {activeVerses.map((verse) => (
+            <p key={verse.number}>
+              <sup className="carol-scripture-verse-number" aria-label={`Verse ${verse.number}`}>{verse.number}</sup>
+              {verse.text}
+            </p>
           ))}
         </div>
       )}
-      {!item.scriptureText && !item.hymns && (
+      {!activeVerses && !item.hymns && (
         <div className="carol-content-illustration" aria-hidden="true">
           <span>{item.illustration}</span>
           <i>✦</i>
@@ -250,6 +333,7 @@ export default function CarolProgramPage() {
   const [activeSlide, setActiveSlide] = useState(0)
   const [selectedItem, setSelectedItem] = useState(null)
   const [isPaused, setIsPaused] = useState(false)
+  const [selectedTranslation, setSelectedTranslation] = useState('KJV')
 
   useEffect(() => {
     if (isPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
@@ -353,7 +437,11 @@ export default function CarolProgramPage() {
               <h1>Programme content</h1>
               <p>The selected item from the programme.</p>
             </div>
-            <ProgrammeContent item={selectedItem} />
+            <ProgrammeContent
+              item={selectedItem}
+              translation={selectedTranslation}
+              onTranslationChange={setSelectedTranslation}
+            />
           </section>
         )}
       </div>

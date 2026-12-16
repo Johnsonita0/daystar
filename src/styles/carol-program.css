@@ -79,12 +79,12 @@
 .carol-slide-count { color: #fff; font-size: 9px; font-variant-numeric: tabular-nums; letter-spacing: .12em; white-space: nowrap; }
 .carol-section-label { color: #947735; font-size: 9px; font-weight: 800; letter-spacing: .15em; }
 .carol-section-intro h1,.carol-section-intro h2 { margin: 9px 0 7px; color: #183b2b; font: 700 clamp(28px,4vw,40px)/1.1 Georgia, 'Times New Roman', serif; letter-spacing: -.04em; }
-.carol-section-intro p { margin: 0; color: #758174; font-size: 12px; line-height: 1.65; }
+.carol-section-intro p { margin: 0; color: #59685b; font-size: 15px; line-height: 1.65; }
 .carol-list-page { min-height: calc(100vh - 78px); min-height: calc(100dvh - 78px); padding: 26px clamp(18px, 5vw, 65px) 40px; }
 .carol-page.is-content .carol-list-page { min-height: auto; }
 .carol-list-page > .carol-section-intro { margin: 0 0 26px; }
 .carol-programme-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
-.carol-programme-item { display: grid; width: 100%; min-height: 66px; grid-template-columns: 44px minmax(0,1fr) minmax(98px,auto) 16px; align-items: center; gap: 12px; padding: 12px 15px; border: 1px solid #e8ebe4; border-radius: 8px; color: #2f4035; background: #fff; text-align: left; }
+.carol-programme-item { display: grid; width: 100%; min-height: 72px; grid-template-columns: 44px minmax(0,1fr) minmax(98px,auto) 16px; align-items: center; gap: 12px; padding: 12px 15px; border: 1px solid #e8ebe4; border-radius: 8px; color: #2f4035; background: #fff; text-align: left; }
 .carol-programme-list.is-compact .carol-programme-item { cursor: pointer; transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
 .carol-programme-list.is-compact .carol-programme-item:hover { transform: translateY(-1px); border-color: #bdc9b8; box-shadow: 0 6px 16px rgba(27,54,36,.07); }
 .carol-programme-item.is-selected { border-color: #a9c5ad; background: #f2f7f1; }
@@ -92,27 +92,31 @@
 .carol-programme-number { color: #9a8b68; font-size: 10px; font-weight: 800; letter-spacing: .06em; }
 .carol-programme-illustration { display: inline-block; font-size: 16px; line-height: 1; animation: carol-illustration-float 2.8s ease-in-out infinite; }
 @keyframes carol-illustration-float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-3px) rotate(3deg); } }
-.carol-programme-name { color: #304337; font-size: 12px; font-weight: 600; line-height: 1.45; }
-.carol-programme-duration { justify-self: end; color: #788273; font-size: 10px; white-space: nowrap; }
+.carol-programme-name { color: #304337; font-size: 16px; font-weight: 600; line-height: 1.45; }
+.carol-programme-duration { justify-self: end; color: #59685b; font-size: 12px; line-height: 1.4; text-align: right; }
 .carol-programme-arrow { color: #967739; font-size: 20px; line-height: 1; }
 .carol-duration-note { margin: 16px 0 0; color: #7d897a; font-size: 10px; }
 .carol-bottom-nav { position: fixed; z-index: 5; inset: auto 0 0; display: flex; justify-content: center; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #e8ebe4; background: rgba(255,255,255,.97); backdrop-filter: blur(16px); }
 .carol-bottom-tab { display: flex; width: min(180px, 33.333%); min-height: 52px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; border-radius: 8px; color: #788273; background: transparent; cursor: pointer; font-size: 10px; }
 .carol-bottom-tab.is-active { color: #1d7145; background: #f2f7f1; font-weight: 700; }
 .carol-tab-icon { font-size: 18px; line-height: 1; }
-.carol-content-empty { margin: 0 0 22px; padding: 18px; border: 1px dashed #cfd9cc; border-radius: 8px; color: #788273; background: #fff; font-size: 12px; line-height: 1.6; }
+.carol-content-empty { margin: 0 0 22px; padding: 18px; border: 1px dashed #cfd9cc; border-radius: 8px; color: #59685b; background: #fff; font-size: 16px; line-height: 1.7; }
 .carol-content-panel { margin-bottom: 22px; padding: 20px; border: 1px solid #e3e9df; border-radius: 10px; background: #fff; box-shadow: 0 8px 26px rgba(27,54,36,.05); }
-.carol-content-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: #788273; font-size: 10px; }
+.carol-content-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: #59685b; font-size: 12px; }
 .carol-content-panel h2 { margin: 10px 0 0; color: #183b2b; font: 700 clamp(22px,3vw,30px)/1.2 Georgia, 'Times New Roman', serif; letter-spacing: -.035em; }
 .carol-scripture-reference { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 15px; }
-.carol-scripture-reference span { color: #96804f; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
-.carol-scripture-reference strong { color: #2b7148; font-size: 12px; }
-.carol-scripture-text { margin-top: 17px; padding: 15px 16px; border-left: 3px solid #c9ae62; background: #fbfaf5; }
-.carol-scripture-text p { margin: 0 0 10px; color: #43544a; font: 600 12px/1.75 Georgia, 'Times New Roman', serif; }
+.carol-scripture-reference > span { color: #715b2c; font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+.carol-scripture-reference strong { color: #245c3b; font-size: 16px; }
+.carol-scripture-translation { display: inline-flex; align-items: center; gap: 8px; color: #334b39; font-size: 14px; font-weight: 600; }
+.carol-translation-select { width: min(250px, 100%); }
+.carol-translation-select .searchable-select-trigger { min-height: 44px; border-color: #aebda9; border-radius: 6px; color: #233d2d; font-size: 14px; }
+.carol-scripture-text { margin-top: 17px; padding: 17px 18px; border-left: 3px solid #c9ae62; color: #263d30; background: #fbfaf5; }
+.carol-scripture-text p { margin: 0 0 14px; color: #263d30; font: 400 18px/1.8 Georgia, 'Times New Roman', serif; }
 .carol-scripture-text p:last-child { margin-bottom: 0; }
+.carol-scripture-verse-number { margin-right: 7px; color: #715b2c; font: 700 13px/1 Arial, sans-serif; vertical-align: super; }
 .carol-hymn-verse { margin-top: 12px; }
-.carol-hymn-verse strong { display: block; margin-bottom: 4px; color: #967e45; font-size: 9px; text-transform: uppercase; }
-.carol-hymn-verse p { font-size: 11px; line-height: 1.7; }
+.carol-hymn-verse strong { display: block; margin-bottom: 6px; color: #715b2c; font-size: 13px; text-transform: uppercase; }
+.carol-hymn-verse p { font-size: 16px; line-height: 1.8; }
 .carol-content-illustration { position: relative; display: grid; width: 100%; height: 126px; place-items: center; overflow: hidden; margin: 17px 0; border-radius: 9px; background: radial-gradient(circle at center,#fbf5e5 0,#f6f7f1 54%,#eef3eb 100%); }
 .carol-content-illustration > span { position: relative; z-index: 1; font-size: 52px; animation: carol-illustration-float 2.8s ease-in-out infinite; }
 .carol-content-illustration i { position: absolute; color: #c4a754; font-size: 19px; font-style: normal; animation: carol-illustration-twinkle 2s ease-in-out infinite; }
@@ -154,21 +158,20 @@
   .carol-slide-dot { width: 6px; height: 6px; }
   .carol-slide-dot.is-active { width: 16px; }
   .carol-list-page { padding: 18px 16px 30px; }
-  .carol-scripture-text { padding: 13px 14px; }
-  .carol-scripture-text p { font-size: 11px; }
+  .carol-scripture-text { padding: 14px; }
   .carol-list-page > .carol-section-intro { margin-bottom: 18px; }
   .carol-section-intro h1 { font-size: 33px; }
   .carol-programme-list { gap: 7px; }
-  .carol-programme-item { min-height: 62px; grid-template-columns: 34px minmax(0,1fr) minmax(70px,auto) 12px; gap: 7px; padding: 10px 9px; }
-  .carol-programme-name { font-size: 10px; }
-  .carol-programme-duration { font-size: 9px; }
+  .carol-programme-item { min-height: 72px; grid-template-columns: 38px minmax(0,1fr) minmax(82px,auto) 12px; gap: 7px; padding: 10px 9px; }
+  .carol-programme-name { font-size: 15px; }
+  .carol-programme-duration { font-size: 12px; }
   .carol-programme-number { font-size: 9px; }
   .carol-bottom-nav { padding-right: 8px; padding-left: 8px; }
 }
 @media (max-width: 380px) {
-  .carol-programme-item { grid-template-columns: 30px minmax(0,1fr) minmax(66px,auto) 10px; gap: 5px; padding-right: 7px; padding-left: 7px; }
-  .carol-programme-name { font-size: 9px; }
-  .carol-programme-duration { font-size: 8px; }
+  .carol-programme-item { grid-template-columns: 34px minmax(0,1fr) minmax(74px,auto) 10px; gap: 5px; padding-right: 7px; padding-left: 7px; }
+  .carol-programme-name { font-size: 14px; }
+  .carol-programme-duration { font-size: 12px; }
   .carol-slide-count { font-size: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
