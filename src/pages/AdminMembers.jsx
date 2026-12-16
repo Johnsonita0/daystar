@@ -12,6 +12,7 @@ import {
   fetchAdminMembers,
   fetchMemberApplications,
   importAdminMembers,
+  importGoogleSheetMembers,
   reviewMemberApplication,
   requestDepartmentAffiliation,
   setAdminMemberPassword,
@@ -432,6 +433,51 @@ export default function AdminMembers({ accessToken, user }) {
     event.currentTarget.querySelector(`[data-registration-tab="${nextMethod}"]`)?.focus()
   }
 
+  async function importGoogleMembers(dryRun) {
+    setImportBusy(true)
+    setActionError('')
+    setNotice('')
+    setImportResults(null)
+    setCredentials(null)
+    try {
+      const result = await importGoogleSheetMembers(dryRun, accessToken)
+      const rows = result.report.map((item, index) => ({
+        rowNumber: index + 2,
+        status: item.status === 'created' ? 'created' : 'failed',
+        member: {
+          displayName: item.name,
+          email: item.email || '',
+          phone: item.phone || '',
+        },
+        temporaryPassword: item.temporaryPassword || '',
+        error: item.status === 'existing'
+          ? 'Account already exists; departments and profile details were updated.'
+          : item.status === 'would_create'
+            ? `Would create worker/member account and assign: ${item.departments.join(', ') || 'no department'}.`
+            : '',
+      }))
+      const credentialRows = result.report.filter((item) => item.status === 'created').map((item) => ({
+        name: item.name,
+        identifier: item.departments.join(', ') || 'Member account',
+        phone: '',
+        password: item.temporaryPassword,
+      }))
+      setImportResults({
+        createdCount: result.createdCount,
+        failedCount: result.total - result.createdCount,
+        results: rows,
+      })
+      setCredentials(credentialRows.length ? credentialRows : null)
+      setNotice(dryRun
+        ? `Google Sheet preview: ${result.wouldCreateCount} would be created and ${result.existingCount} already exist.`
+        : `Google Sheet import complete: ${result.createdCount} created and ${result.existingCount} already existed.`)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setImportBusy(false)
+    }
+  }
+
   async function importMembers(event) {
     event.preventDefault()
     const formElement = event.currentTarget
@@ -706,6 +752,12 @@ export default function AdminMembers({ accessToken, user }) {
               <div className="admin-csv-import-actions">
                 <button className="button button-primary" disabled={importBusy} type="submit">
                   {importBusy ? 'Importing members…' : 'Import CSV'}
+                </button>
+                <button className="button button-outline" disabled={importBusy} type="button" onClick={() => importGoogleMembers(true)}>
+                  Preview Google Sheet
+                </button>
+                <button className="button button-outline" disabled={importBusy} type="button" onClick={() => importGoogleMembers(false)}>
+                  Import Google Sheet
                 </button>
                 <button
                   className="button button-outline"

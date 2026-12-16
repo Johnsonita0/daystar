@@ -553,6 +553,14 @@ export function createAdminMember(member, accessToken) {
   return request('/admin/members', { method: 'POST', body: member, accessToken })
 }
 
+export function importGoogleSheetMembers(dryRun, accessToken) {
+  return request('/admin/members/import-google-sheet', {
+    method: 'POST',
+    body: { dryRun },
+    accessToken,
+  })
+}
+
 export function importAdminMembers(members, accessToken) {
   return request('/admin/members/import', {
     method: 'POST',
