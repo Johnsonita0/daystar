@@ -137,7 +137,7 @@ const programme = [
     },
     illustration: '📖',
   },
-  { title: 'Joy to the World!', duration: '8 mins', hymns: [joyToTheWorld], illustration: '🎵' },
+  { title: 'Joy to the World!', duration: '8 mins', hymns: [joyToTheWorld], hymnLabel: 'Hymn One', illustration: '🎵' },
   { title: 'Breakthrough prayer', duration: '5 mins', illustration: '✨' },
   {
     title: '2nd Bible Reading',
@@ -175,19 +175,19 @@ const programme = [
     },
     illustration: '📖',
   },
-  { title: 'Angels from the Realms of Glory', duration: '10 mins', hymns: [angelsFromTheRealms], illustration: '🎭' },
+  { title: 'Angels from the Realms of Glory', duration: '10 mins', hymns: [angelsFromTheRealms], hymnLabel: 'Hymn Two', illustration: '🎭' },
   { title: 'Cultural Carol Group 1 & 3', duration: '15 mins', illustration: '🎭' },
   { title: 'Teens performance', duration: '10 mins', illustration: '🎤' },
   { title: 'Covenant offering', duration: '5 mins', illustration: '💛' },
   { title: 'Word', duration: '35 mins', illustration: '📜' },
   { title: 'Tithe & offering', duration: '5 mins', illustration: '🎁' },
   { title: 'Cultural Carol Group 2 & 4', duration: '15 mins', illustration: '🥁' },
-  { title: 'While Shepherds Watched Their Flocks by Night', duration: '10 mins', hymns: [whileShepherdsWatched], illustration: '🎶' },
+  { title: 'While Shepherds Watched Their Flocks by Night', duration: '10 mins', hymns: [whileShepherdsWatched], hymnLabel: 'Hymn Three', illustration: '🎶' },
   { title: '3rd Bible Reading', duration: '5 mins', scriptureVersion: 'KJV', illustration: '📖' },
   { title: 'Daystar Choir', duration: '15 mins', illustration: '🎶' },
   { title: 'Announcement', duration: '5 mins', illustration: '📣' },
   { title: '4th Bible Reading', duration: '4 mins', scriptureVersion: 'KJV', illustration: '📖' },
-  { title: 'Silent Night', duration: '6 mins', hymns: [silentNight], illustration: '🌙' },
+  { title: 'Silent Night', duration: '6 mins', hymns: [silentNight], hymnLabel: 'Closing Hymn', illustration: '🌙' },
   { title: 'Benediction', duration: '2 mins', illustration: '🕊️' },
 ]
 
@@ -243,7 +243,7 @@ function ProgrammeList({ onSelect, compact = false, selectedIndex = null }) {
               <span className="carol-programme-illustration" aria-hidden="true">{item.illustration}</span>
             </span>
             <span className="carol-programme-name">
-              {item.hymns && 'Hymn: '}{item.title}
+              {item.hymnLabel && `${item.hymnLabel}: `}{item.title}
             </span>
             <span className="carol-programme-duration">{timeRange(index)} · {durationLabel(item)}</span>
             {compact && <span className="carol-programme-arrow" aria-hidden="true">›</span>}
