@@ -124,8 +124,8 @@
 .carol-content-illustration i:nth-child(3) { right: calc(50% - 49px); bottom: 23px; animation-delay: .6s; }
 @keyframes carol-illustration-twinkle { 0%,100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
 .carol-hymn-lyrics { margin-top: 19px; padding: 14px; border: 1px solid #e8ebe4; border-radius: 8px; background: #f9faf7; }
-.carol-hymn-lyrics h3 { margin: 0 0 8px; color: #244b34; font-size: 12px; }
-.carol-hymn-lyrics p { margin: 0; color: #788273; font-size: 11px; line-height: 1.6; }
+.carol-hymn-lyrics h3 { margin: 0 0 8px; color: #244b34; font-size: 16px; }
+.carol-hymn-lyrics p { margin: 0; color: #263d30; font-size: 17px; line-height: 1.8; }
 .carol-content-return-bar { position: fixed; z-index: 4; inset: auto 0 calc(67px + env(safe-area-inset-bottom)); display: flex; justify-content: center; padding: 9px 16px; border-top: 1px solid #e8ebe4; background: rgba(255,255,255,.97); backdrop-filter: blur(14px); }
 .carol-content-return-bar button { display: flex; width: min(520px,100%); min-height: 42px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #cbd9ca; border-radius: 7px; color: #1d7145; background: #f5f8f3; cursor: pointer; font-size: 11px; font-weight: 700; }
 .carol-content-return-bar button:hover { border-color: #9fb99f; background: #edf5ec; }

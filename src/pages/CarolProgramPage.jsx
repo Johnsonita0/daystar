@@ -242,7 +242,9 @@ function ProgrammeList({ onSelect, compact = false, selectedIndex = null }) {
               <span className="carol-programme-number">{String(index + 1).padStart(2, '0')}</span>
               <span className="carol-programme-illustration" aria-hidden="true">{item.illustration}</span>
             </span>
-            <span className="carol-programme-name">{item.title}</span>
+            <span className="carol-programme-name">
+              {item.hymns && 'Hymn: '}{item.title}
+            </span>
             <span className="carol-programme-duration">{timeRange(index)} · {durationLabel(item)}</span>
             {compact && <span className="carol-programme-arrow" aria-hidden="true">›</span>}
           </button>
