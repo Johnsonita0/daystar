@@ -107,6 +107,12 @@
 .carol-scripture-reference { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 15px; }
 .carol-scripture-reference span { color: #96804f; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
 .carol-scripture-reference strong { color: #2b7148; font-size: 12px; }
+.carol-scripture-text { margin-top: 17px; padding: 15px 16px; border-left: 3px solid #c9ae62; background: #fbfaf5; }
+.carol-scripture-text p { margin: 0 0 10px; color: #43544a; font: 600 12px/1.75 Georgia, 'Times New Roman', serif; }
+.carol-scripture-text p:last-child { margin-bottom: 0; }
+.carol-hymn-verse { margin-top: 12px; }
+.carol-hymn-verse strong { display: block; margin-bottom: 4px; color: #967e45; font-size: 9px; text-transform: uppercase; }
+.carol-hymn-verse p { font-size: 11px; line-height: 1.7; }
 .carol-content-illustration { position: relative; display: grid; width: 100%; height: 126px; place-items: center; overflow: hidden; margin: 17px 0; border-radius: 9px; background: radial-gradient(circle at center,#fbf5e5 0,#f6f7f1 54%,#eef3eb 100%); }
 .carol-content-illustration > span { position: relative; z-index: 1; font-size: 52px; animation: carol-illustration-float 2.8s ease-in-out infinite; }
 .carol-content-illustration i { position: absolute; color: #c4a754; font-size: 19px; font-style: normal; animation: carol-illustration-twinkle 2s ease-in-out infinite; }
@@ -148,6 +154,8 @@
   .carol-slide-dot { width: 6px; height: 6px; }
   .carol-slide-dot.is-active { width: 16px; }
   .carol-list-page { padding: 18px 16px 30px; }
+  .carol-scripture-text { padding: 13px 14px; }
+  .carol-scripture-text p { font-size: 11px; }
   .carol-list-page > .carol-section-intro { margin-bottom: 18px; }
   .carol-section-intro h1 { font-size: 33px; }
   .carol-programme-list { gap: 7px; }

@@ -79,6 +79,15 @@ const angelsFromTheRealms = {
   ],
 }
 
+const silentNight = {
+  title: 'Silent Night',
+  verses: [
+    { label: 'Verse 1', lyrics: 'Silent night, holy night,\nAll is calm, all is bright\nRound yon virgin mother and Child.\nHoly Infant so tender and mild,\nSleep in heavenly peace,\nSleep in heavenly peace.' },
+    { label: 'Verse 2', lyrics: 'Silent night, holy night,\nShepherds quake at the sight;\nGlories stream from heaven afar,\nHeavenly hosts sing Alleluia!\nChrist the Savior is born,\nChrist the Savior is born.' },
+    { label: 'Verse 3', lyrics: 'Silent night, holy night,\nSon of God, love’s pure light;\nRadiant beams from Thy holy face,\nWith the dawn of redeeming grace,\nJesus, Lord, at Thy birth,\nJesus, Lord, at Thy birth.' },
+  ],
+}
+
 const whileShepherdsWatched = {
   title: 'While Shepherds Watched Their Flocks by Night',
   verses: [
@@ -100,10 +109,10 @@ const whileShepherdsWatched = {
 const programme = [
   { title: 'Opening prayer', duration: '5 mins', illustration: '🙏' },
   { title: 'Praise & worship', duration: '10 mins', illustration: '🎼' },
-  { title: '1st Bible Reading', duration: '5 mins', scripture: 'Isaiah 9:6–7', scriptureVersion: 'KJV', illustration: '📖' },
+  { title: '1st Bible Reading', duration: '5 mins', scripture: 'Isaiah 9:6–7', scriptureVersion: 'KJV', scriptureText: 'For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace.\n\nOf the increase of his government and peace there shall be no end, upon the throne of David, and upon his kingdom, to order it, and to establish it with judgment and with justice from henceforth even for ever. The zeal of the Lord of hosts will perform this.', illustration: '📖' },
   { title: 'Joy to the World!', duration: '8 mins', hymns: [joyToTheWorld], illustration: '🎵' },
   { title: 'Breakthrough prayer', duration: '5 mins', illustration: '✨' },
-  { title: '2nd Bible Reading', duration: '5 mins', scripture: 'Luke 2:8–14', scriptureVersion: 'KJV', illustration: '📖' },
+  { title: '2nd Bible Reading', duration: '5 mins', scripture: 'Luke 2:8–14', scriptureVersion: 'KJV', scriptureText: 'And there were in the same country shepherds abiding in the field, keeping watch over their flock by night.\n\nAnd, lo, the angel of the Lord came upon them, and the glory of the Lord shone round about them: and they were sore afraid.\n\nAnd the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people. For unto you is born this day in the city of David a Saviour, which is Christ the Lord.\n\nAnd this shall be a sign unto you; Ye shall find the babe wrapped in swaddling clothes, lying in a manger.\n\nAnd suddenly there was with the angel a multitude of the heavenly host praising God, and saying, Glory to God in the highest, and on earth peace, good will toward men.', illustration: '📖' },
   { title: 'Angels from the Realms of Glory', duration: '10 mins', hymns: [angelsFromTheRealms], illustration: '🎭' },
   { title: 'Cultural Carol Group 1 & 3', duration: '15 mins', illustration: '🎭' },
   { title: 'Teens performance', duration: '10 mins', illustration: '🎤' },
@@ -116,7 +125,7 @@ const programme = [
   { title: 'Daystar Choir', duration: '15 mins', illustration: '🎶' },
   { title: 'Announcement', duration: '5 mins', illustration: '📣' },
   { title: '4th Bible Reading', duration: '4 mins', scriptureVersion: 'KJV', illustration: '📖' },
-  { title: 'Silent Night', duration: '6 mins', hymns: [{ title: 'Silent Night', verses: [{ label: 'Lyrics', lyrics: 'Lyrics will appear here when they are provided.' }] }], illustration: '🌙' },
+  { title: 'Silent Night', duration: '6 mins', hymns: [silentNight], illustration: '🌙' },
   { title: 'Benediction', duration: '2 mins', illustration: '🕊️' },
 ]
 
@@ -203,11 +212,20 @@ function ProgrammeContent({ item }) {
           {item.scripture && <strong>{item.scripture}</strong>}
         </div>
       )}
-      <div className="carol-content-illustration" aria-hidden="true">
-        <span>{item.illustration}</span>
-        <i>✦</i>
-        <i>✧</i>
-      </div>
+      {item.scriptureText && (
+        <div className="carol-scripture-text">
+          {item.scriptureText.split('\n').map((paragraph, paragraphIndex) => (
+            paragraph ? <p key={paragraphIndex}>{paragraph}</p> : null
+          ))}
+        </div>
+      )}
+      {!item.scriptureText && !item.hymns && (
+        <div className="carol-content-illustration" aria-hidden="true">
+          <span>{item.illustration}</span>
+          <i>✦</i>
+          <i>✧</i>
+        </div>
+      )}
       {item.hymns && (
         <section className="carol-hymn-lyrics" aria-label="Hymn lyrics">
           {item.hymns.map((hymn) => (
