@@ -20,6 +20,7 @@ import AdminMembers from './AdminMembers.jsx'
 import AdminVisitorPlans from './AdminVisitorPlans.jsx'
 import AdminOffering from './AdminOffering.jsx'
 import { createMembershipQrCode, downloadMembershipQrFlyer, getMembershipFormUrl } from '../utils/membershipQr.js'
+import { createCarolProgrammeQrCode, downloadCarolProgrammeQrFlyer, getCarolProgrammeUrl } from '../utils/carolProgrammeQr.js'
 import '../styles/admin-dashboard.css'
 
 function AdminOverviewSkeleton() {
@@ -133,11 +134,15 @@ function AdminOverview({
   const [busyId, setBusyId] = useState('')
   const [downloadingMembershipQr, setDownloadingMembershipQr] = useState(false)
   const [membershipQrCode, setMembershipQrCode] = useState('')
+  const [downloadingCarolQr, setDownloadingCarolQr] = useState(false)
+  const [carolQrCode, setCarolQrCode] = useState('')
+  const [carolQrError, setCarolQrError] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
   useToastMessages([
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
     { key: 'action-notice', message: notice, type: 'success' },
+    { key: 'carol-qr-error', message: carolQrError },
   ])
 
   useEffect(() => {
@@ -148,6 +153,13 @@ function AdminOverview({
       })
       .catch((error) => {
         if (active) setActionError(`The membership QR code could not be created: ${error.message}`)
+      })
+    createCarolProgrammeQrCode()
+      .then((image) => {
+        if (active) setCarolQrCode(image)
+      })
+      .catch((error) => {
+        if (active) setCarolQrError(`The Carol programme QR code could not be created: ${error.message}`)
       })
     return () => {
       active = false
@@ -191,6 +203,21 @@ function AdminOverview({
       setActionError(`The membership QR flyer could not be created: ${error.message}`)
     } finally {
       setDownloadingMembershipQr(false)
+    }
+  }
+
+  async function handleDownloadCarolQr() {
+    setDownloadingCarolQr(true)
+    setCarolQrError('')
+    setActionError('')
+    setNotice('')
+    try {
+      await downloadCarolProgrammeQrFlyer()
+      setNotice('Carol programme QR PDF downloaded.')
+    } catch (error) {
+      setCarolQrError(`The Carol programme QR PDF could not be created: ${error.message}`)
+    } finally {
+      setDownloadingCarolQr(false)
     }
   }
 
@@ -302,6 +329,19 @@ function AdminOverview({
               <a href={getMembershipFormUrl()} target="_blank" rel="noopener noreferrer">Open application form</a>
             </div>
           </div>
+          <div className="admin-membership-qr admin-carol-qr">
+            {carolQrCode
+              ? <img src={carolQrCode} alt="QR code that opens the Cultural Carol programme" />
+              : <span className="admin-membership-qr-placeholder" role="status">Creating QR code…</span>}
+            <div>
+              <strong>Cultural Carol 2026</strong>
+              <a href={getCarolProgrammeUrl()} target="_blank" rel="noopener noreferrer">Open Carol programme</a>
+            </div>
+          </div>
+          {carolQrError && <p className="admin-action-error" role="alert">{carolQrError}</p>}
+          <button onClick={handleDownloadCarolQr} disabled={!carolQrCode || downloadingCarolQr}>
+            <Icon name="events" size={18} /> {downloadingCarolQr ? 'Preparing Carol QR PDF…' : 'Download Carol programme QR PDF'}
+          </button>
           <button onClick={() => onNavigate('Members')}><Icon name="community" size={18} /> Manage members</button>
           <button onClick={handleDownloadMembershipQr} disabled={downloadingMembershipQr}>
             <Icon name="profile" size={18} /> {downloadingMembershipQr ? 'Preparing QR flyer…' : 'Download membership QR flyer'}

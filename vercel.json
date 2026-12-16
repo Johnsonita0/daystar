@@ -6,6 +6,8 @@
     },
     { "source": "/setup-password", "destination": "/" },
     { "source": "/setup-password/", "destination": "/" },
+    { "source": "/carol", "destination": "/" },
+    { "source": "/carol/", "destination": "/" },
     { "source": "/app/signin", "destination": "/" },
     { "source": "/app/guest", "destination": "/" },
     { "source": "/app/guest/", "destination": "/" },

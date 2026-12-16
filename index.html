@@ -14,7 +14,9 @@
     <title>RCCG Daystar Parish | Faith. Family. Fellowship.</title>
     <script>
       const path = window.location.pathname
-      const app = path === '/admin' || path.startsWith('/admin/')
+      const app = path === '/carol' || path.startsWith('/carol/')
+        ? { name: 'Daystar Carol Service', manifest: '/manifest-carol.webmanifest' }
+        : path === '/admin' || path.startsWith('/admin/')
         ? { name: 'Daystar Connect Admin', manifest: '/manifest-admin.webmanifest' }
         : path === '/app/workers' || path.startsWith('/app/workers/')
           ? { name: 'Daystar Connect Worker', manifest: '/manifest-worker.webmanifest' }
@@ -34,7 +36,7 @@
           document.head.appendChild(meta)
         }
         appleMeta('apple-mobile-web-app-capable', 'yes')
-        appleMeta('apple-mobile-web-app-status-bar-style', 'default')
+        appleMeta('apple-mobile-web-app-status-bar-style', path === '/carol' ? 'black-translucent' : 'default')
         appleMeta('apple-mobile-web-app-title', app.name)
         appleMeta('mobile-web-app-capable', 'yes')
       }

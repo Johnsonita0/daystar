@@ -6,6 +6,7 @@ const APP_SHELL = [
   '/manifest-admin.webmanifest',
   '/manifest-worker.webmanifest',
   '/manifest-member.webmanifest',
+  '/manifest-carol.webmanifest',
   '/status-pages.css',
   '/offline.html',
   '/logo/logo%201.png',
@@ -136,7 +137,9 @@ function isExternalImageRequest(request, url) {
 }
 
 function isAppRoute(pathname) {
-  return pathname === '/app'
+  return pathname === '/carol'
+    || pathname.startsWith('/carol/')
+    || pathname === '/app'
     || pathname.startsWith('/app/')
     || pathname === '/admin'
     || pathname.startsWith('/admin/')

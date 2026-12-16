@@ -84,7 +84,10 @@ export default function PwaInstallPrompt() {
 
   return (
     <>
-      <aside className="pwa-install-prompt" aria-label={`Install ${profile.name}`}>
+      <aside
+        className={`pwa-install-prompt${profile.name === 'Daystar Carol Service' ? ' is-carol-install' : ''}`}
+        aria-label={`Install ${profile.name}`}
+      >
         <img className="pwa-install-icon" src="/logo/app-icon-192.png" alt="" />
         <div className="pwa-install-copy">
           <strong>Install {profile.name}</strong>

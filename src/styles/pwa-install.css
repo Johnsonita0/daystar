@@ -37,6 +37,7 @@
 .pwa-install-help p { margin: 0; color: #69778a; font-size: 12px; line-height: 1.65; }
 @media (max-width: 560px) {
   .pwa-install-prompt { right: 12px; bottom: 12px; gap: 8px; padding: 10px; }
+  .pwa-install-prompt.is-carol-install { bottom: calc(78px + env(safe-area-inset-bottom)); }
   .pwa-install-icon { flex-basis: 34px; width: 34px; height: 34px; }
   .pwa-install-copy strong { font-size: 12px; }
   .pwa-install-copy > span { font-size: 10px; }

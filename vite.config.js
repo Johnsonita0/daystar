@@ -20,6 +20,10 @@ const pwaFiles = {
     fileName: 'manifest-member.webmanifest',
     contentType: 'application/manifest+json; charset=utf-8',
   },
+  '/manifest-carol.webmanifest': {
+    fileName: 'manifest-carol.webmanifest',
+    contentType: 'application/manifest+json; charset=utf-8',
+  },
   '/service-worker.js': {
     fileName: 'service-worker.js',
     contentType: 'application/javascript; charset=utf-8',

@@ -23,6 +23,7 @@ import PublishedContentPage from './pages/PublishedContentPage.jsx'
 import ServicePhotoGallery from './pages/ServicePhotoGallery.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
+import CarolProgramPage from './pages/CarolProgramPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MorePage from './pages/MorePage.jsx'
 import OfferingPage from './pages/OfferingPage.jsx'
@@ -103,6 +104,7 @@ const knownRoutes = new Set([
   '/app',
   '/app/signin',
   '/app/guest',
+  '/carol',
   '/app/workers',
   '/setup-password',
 ])
@@ -164,6 +166,15 @@ function ComingSoon({ page, icon, onBack }) {
 }
 
 export default function App() {
+  if (normalizePathname(window.location.pathname) === '/carol') {
+    return (
+      <>
+        <CarolProgramPage />
+        <PwaInstallPrompt />
+      </>
+    )
+  }
+
   return (
     <ToastProvider>
       <AppContent />

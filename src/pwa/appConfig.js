@@ -14,9 +14,15 @@ const appProfiles = {
     manifest: '/manifest-member.webmanifest',
     title: 'Daystar Connect | RCCG Daystar Parish',
   },
+  carol: {
+    name: 'Daystar Carol Service',
+    manifest: '/manifest-carol.webmanifest',
+    title: 'Daystar Carol Service | RCCG Daystar Parish',
+  },
 }
 
 export function getPwaProfile(pathname) {
+  if (pathname === '/carol' || pathname.startsWith('/carol/')) return appProfiles.carol
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return appProfiles.admin
   if (pathname === '/app/workers' || pathname.startsWith('/app/workers/')) return appProfiles.worker
   if (pathname === '/app' || pathname.startsWith('/app/')) return appProfiles.member
@@ -53,7 +59,7 @@ export function applyPwaProfile(pathname) {
 
   document.title = profile?.title ?? 'RCCG Daystar Parish | Faith. Family. Fellowship.'
   updateMeta('apple-mobile-web-app-capable', 'yes', Boolean(profile))
-  updateMeta('apple-mobile-web-app-status-bar-style', 'default', Boolean(profile))
+  updateMeta('apple-mobile-web-app-status-bar-style', profile?.name === appProfiles.carol.name ? 'black-translucent' : 'default', Boolean(profile))
   updateMeta('apple-mobile-web-app-title', profile?.name ?? '', Boolean(profile))
   updateMeta('mobile-web-app-capable', 'yes', Boolean(profile))
   window.dispatchEvent(new CustomEvent('daystar:pwa-routechange', { detail: profile }))
