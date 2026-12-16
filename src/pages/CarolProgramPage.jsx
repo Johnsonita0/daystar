@@ -55,20 +55,69 @@ const slides = [
   },
 ]
 
+const joyToTheWorld = {
+  title: 'Joy to the World!',
+  verses: [
+    { label: 'Verse 1 (Yoruba Version)', lyrics: 'Ayo b’aye! Oluwa de,\nK’aye gba Oba re\nKi gbogbo okan mura de,\nK’aiye korin soke\nK’aiye korin soke,\nk’aiye, k’aiye korin soke' },
+    { label: 'Verse 2', lyrics: 'Joy to the earth! The Savior reigns!\nLet men their songs employ;\nWhile fields and floods, rocks, hills and plains\nRepeat the sounding joy,\nRepeat the sounding joy,\nRepeat, repeat, the sounding joy.' },
+    { label: 'Verse 3', lyrics: 'No more let sins and sorrows grow,\nNor thorns infest the ground;\nHe comes to make His blessings flow\nFar as the curse is found,\nFar as the curse is found,\nFar as, far as, the curse is found.' },
+    { label: 'Verse 4', lyrics: 'He rules the world with truth and grace,\nAnd makes the nations prove\nThe glories of His righteousness,\nAnd wonders of His love,\nAnd wonders of His love,\nAnd wonders, wonders, of His love.' },
+  ],
+}
+
+const angelsFromTheRealms = {
+  title: 'Angels from the Realms of Glory',
+  verses: [
+    { label: 'Verse 1', lyrics: 'Angels from the realms of glory,\nwing your flight o’er all the earth;\nye who sang creation’s story\nnow proclaim Messiah’s birth:' },
+    { label: 'Refrain', lyrics: 'Come and worship, come and worship,\nworship Christ, the newborn king.' },
+    { label: 'Verse 2', lyrics: 'Shepherds, in the field abiding,\nwatching o’er your flocks by night,\nGod with us is now residing;\nyonder shines the infant light:' },
+    { label: 'Refrain', lyrics: 'Come and worship, come and worship,\nworship Christ, the newborn king.' },
+    { label: 'Verse 3', lyrics: 'Sages, leave your contemplations,\nbrighter visions beam afar;\nseek the great Desire of nations;\nye have seen his natal star:' },
+    { label: 'Refrain', lyrics: 'Come and worship, come and worship,\nworship Christ, the newborn king.' },
+    { label: 'Verse 4', lyrics: 'Saints, before the altar bending,\nwatching long in hope and fear;\nsuddenly the Lord, descending,\nin his temple shall appear:' },
+    { label: 'Refrain', lyrics: 'Come and worship, come and worship,\nworship Christ, the newborn king.' },
+  ],
+}
+
+const whileShepherdsWatched = {
+  title: 'While Shepherds Watched Their Flocks by Night',
+  verses: [
+    { label: 'Verse 1', lyrics: 'While shepherds watched their flocks by night,\nall seated on the ground;\nthe angel of the Lord came down,\nand glory shone around,\nand glory shone around.' },
+    { label: 'Refrain', lyrics: 'Amen, Amen, Christ the king is born\nAmen, Amen, Christ the king is born' },
+    { label: 'Verse 2', lyrics: '“Fear not!” said he, for mighty dread\nhad seized their troubled mind.\n“Glad tidings of great joy I bring\nto all of humankind,\nto all of humankind.”' },
+    { label: 'Refrain', lyrics: 'Amen, Amen, Christ the king is born\nAmen, Amen, Christ the king is born' },
+    { label: 'Verse 3', lyrics: '“To you, in David’s town, this day\nis born of David’s line\na Savior, who is Christ the Lord,\nand this shall be the sign,\nand this shall be the sign:”' },
+    { label: 'Refrain', lyrics: 'Amen, Amen, Christ the king is born\nAmen, Amen, Christ the king is born' },
+    { label: 'Verse 4', lyrics: '“The heavenly babe you there shall find\nto human view displayed,\nall meanly wrapped in swathing bands,\nand in a manger laid,\nand in a manger laid.”' },
+    { label: 'Refrain', lyrics: 'Amen, Amen, Christ the king is born\nAmen, Amen, Christ the king is born' },
+    { label: 'Verse 5', lyrics: 'Thus spake the seraph and forthwith\nappeared a shining throng\nof angels praising God on high,\nwho thus addressed their song,\nwho thus addressed their song:' },
+    { label: 'Refrain', lyrics: 'Amen, Amen, Christ the king is born\nAmen, Amen, Christ the king is born' },
+    { label: 'Verse 6', lyrics: '“All glory be to God on high,\nand to the earth be peace;\ngood will henceforth from heaven to earth\nbegin and never cease,\nbegin and never cease!”' },
+    { label: 'Refrain', lyrics: 'Amen, Amen, Christ the king is born\nAmen, Amen, Christ the king is born' },
+  ],
+}
+
 const programme = [
   { title: 'Opening prayer', duration: '5 mins', illustration: '🙏' },
-  { title: 'Praise & worship', duration: '15 mins', illustration: '🎼' },
-  { title: '1st Bible Reading / 1st Carol hymn', duration: '10 mins', scripture: 'Isaiah 9:6–7', hymns: ['1st Carol hymn'], illustration: '📖' },
-  { title: 'Breakthrough prayer', duration: '10 mins', illustration: '✨' },
-  { title: '2nd Bible Reading / Cultural Carol Group 1 & 3', duration: '25 mins', scripture: 'Luke 2:8–14', illustration: '🎭' },
-  { title: 'Teens performance', duration: null, illustration: '🎤' },
-  { title: 'Covenant offering', duration: '10 mins', illustration: '💛' },
-  { title: 'Word', duration: '25 mins', illustration: '📜' },
-  { title: 'Tithe & offering', duration: '10 mins', illustration: '🎁' },
-  { title: 'Cultural Carol Group 2 & 4', duration: '25 mins', illustration: '🥁' },
-  { title: '3rd Bible Reading / Daystar Choir', duration: '20 mins', illustration: '🎶' },
+  { title: 'Praise & worship', duration: '10 mins', illustration: '🎼' },
+  { title: '1st Bible Reading', duration: '5 mins', scripture: 'Isaiah 9:6–7', illustration: '📖' },
+  { title: 'Joy to the World!', duration: '8 mins', hymns: [joyToTheWorld], illustration: '🎵' },
+  { title: 'Breakthrough prayer', duration: '5 mins', illustration: '✨' },
+  { title: '2nd Bible Reading', duration: '5 mins', scripture: 'Luke 2:8–14', illustration: '📖' },
+  { title: 'Angels from the Realms of Glory', duration: '10 mins', hymns: [angelsFromTheRealms], illustration: '🎭' },
+  { title: 'Cultural Carol Group 1 & 3', duration: '15 mins', illustration: '🎭' },
+  { title: 'Teens performance', duration: '10 mins', illustration: '🎤' },
+  { title: 'Covenant offering', duration: '5 mins', illustration: '💛' },
+  { title: 'Word', duration: '35 mins', illustration: '📜' },
+  { title: 'Tithe & offering', duration: '5 mins', illustration: '🎁' },
+  { title: 'Cultural Carol Group 2 & 4', duration: '15 mins', illustration: '🥁' },
+  { title: 'While Shepherds Watched Their Flocks by Night', duration: '10 mins', hymns: [whileShepherdsWatched], illustration: '🎶' },
+  { title: '3rd Bible Reading', duration: '5 mins', illustration: '📖' },
+  { title: 'Daystar Choir', duration: '15 mins', illustration: '🎶' },
   { title: 'Announcement', duration: '5 mins', illustration: '📣' },
-  { title: '4th Bible Reading / Silent Night / Benediction', duration: '15 mins', hymns: ['Silent Night'], illustration: '🌙' },
+  { title: '4th Bible Reading', duration: '4 mins', illustration: '📖' },
+  { title: 'Silent Night', duration: '6 mins', hymns: [{ title: 'Silent Night', verses: [{ label: 'Lyrics', lyrics: 'Lyrics will appear here when they are provided.' }] }], illustration: '🌙' },
+  { title: 'Benediction', duration: '2 mins', illustration: '🕊️' },
 ]
 
 const tabs = [
@@ -83,7 +132,28 @@ function slideUrl(image) {
 }
 
 function durationLabel(item) {
-  return item.duration || 'Duration not specified'
+  return item.duration
+}
+
+function durationMinutes(item) {
+  return Number.parseInt(item.duration, 10)
+}
+
+function formatClockTime(totalMinutes) {
+  const total = 9 * 60 + totalMinutes
+  const hour24 = Math.floor(total / 60) % 24
+  const minutes = total % 60
+  const hour12 = hour24 % 12 || 12
+  const period = hour24 >= 12 ? 'PM' : 'AM'
+  return `${hour12}:${String(minutes).padStart(2, '0')} ${period}`
+}
+
+function timeRange(index) {
+  const startMinutes = programme
+    .slice(0, index)
+    .reduce((total, item) => total + durationMinutes(item), 0)
+  const endMinutes = startMinutes + durationMinutes(programme[index])
+  return `${formatClockTime(startMinutes)} - ${formatClockTime(endMinutes)}`
 }
 
 function ProgrammeList({ onSelect, compact = false, selectedIndex = null }) {
@@ -102,7 +172,7 @@ function ProgrammeList({ onSelect, compact = false, selectedIndex = null }) {
               <span className="carol-programme-illustration" aria-hidden="true">{item.illustration}</span>
             </span>
             <span className="carol-programme-name">{item.title}</span>
-            <span className="carol-programme-duration">{durationLabel(item)}</span>
+            <span className="carol-programme-duration">{timeRange(index)} · {durationLabel(item)}</span>
             {compact && <span className="carol-programme-arrow" aria-hidden="true">›</span>}
           </button>
         </li>
@@ -141,9 +211,14 @@ function ProgrammeContent({ item }) {
       {item.hymns && (
         <section className="carol-hymn-lyrics" aria-label="Hymn lyrics">
           {item.hymns.map((hymn) => (
-            <article key={hymn}>
-              <h3>{hymn}</h3>
-              <p>Lyrics will appear here when they are provided.</p>
+            <article key={hymn.title}>
+              <h3>{hymn.title}</h3>
+              {hymn.verses.map((verse, verseIndex) => (
+                <div key={`${verse.label}-${verseIndex}`} className="carol-hymn-verse">
+                  <strong>{verse.label}</strong>
+                  <p style={{ whiteSpace: 'pre-line' }}>{verse.lyrics}</p>
+                </div>
+              ))}
             </article>
           ))}
         </section>

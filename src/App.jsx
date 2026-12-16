@@ -166,7 +166,22 @@ function ComingSoon({ page, icon, onBack }) {
 }
 
 export default function App() {
-  if (normalizePathname(window.location.pathname) === '/carol') {
+  const isCarolRoute = normalizePathname(window.location.pathname) === '/carol'
+  const [isCarolLoading, setIsCarolLoading] = useState(isCarolRoute)
+
+  useEffect(() => {
+    if (!isCarolRoute) return undefined
+
+    const timer = window.setTimeout(() => {
+      setIsCarolLoading(false)
+    }, MINIMUM_SPLASH_DURATION_MS)
+
+    return () => window.clearTimeout(timer)
+  }, [isCarolRoute])
+
+  if (isCarolRoute) {
+    if (isCarolLoading) return <SplashPage isLoading />
+
     return (
       <>
         <CarolProgramPage />
