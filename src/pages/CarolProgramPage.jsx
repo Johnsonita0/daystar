@@ -100,10 +100,10 @@ const whileShepherdsWatched = {
 const programme = [
   { title: 'Opening prayer', duration: '5 mins', illustration: '🙏' },
   { title: 'Praise & worship', duration: '10 mins', illustration: '🎼' },
-  { title: '1st Bible Reading', duration: '5 mins', scripture: 'Isaiah 9:6–7', illustration: '📖' },
+  { title: '1st Bible Reading', duration: '5 mins', scripture: 'Isaiah 9:6–7', scriptureVersion: 'KJV', illustration: '📖' },
   { title: 'Joy to the World!', duration: '8 mins', hymns: [joyToTheWorld], illustration: '🎵' },
   { title: 'Breakthrough prayer', duration: '5 mins', illustration: '✨' },
-  { title: '2nd Bible Reading', duration: '5 mins', scripture: 'Luke 2:8–14', illustration: '📖' },
+  { title: '2nd Bible Reading', duration: '5 mins', scripture: 'Luke 2:8–14', scriptureVersion: 'KJV', illustration: '📖' },
   { title: 'Angels from the Realms of Glory', duration: '10 mins', hymns: [angelsFromTheRealms], illustration: '🎭' },
   { title: 'Cultural Carol Group 1 & 3', duration: '15 mins', illustration: '🎭' },
   { title: 'Teens performance', duration: '10 mins', illustration: '🎤' },
@@ -112,10 +112,10 @@ const programme = [
   { title: 'Tithe & offering', duration: '5 mins', illustration: '🎁' },
   { title: 'Cultural Carol Group 2 & 4', duration: '15 mins', illustration: '🥁' },
   { title: 'While Shepherds Watched Their Flocks by Night', duration: '10 mins', hymns: [whileShepherdsWatched], illustration: '🎶' },
-  { title: '3rd Bible Reading', duration: '5 mins', illustration: '📖' },
+  { title: '3rd Bible Reading', duration: '5 mins', scriptureVersion: 'KJV', illustration: '📖' },
   { title: 'Daystar Choir', duration: '15 mins', illustration: '🎶' },
   { title: 'Announcement', duration: '5 mins', illustration: '📣' },
-  { title: '4th Bible Reading', duration: '4 mins', illustration: '📖' },
+  { title: '4th Bible Reading', duration: '4 mins', scriptureVersion: 'KJV', illustration: '📖' },
   { title: 'Silent Night', duration: '6 mins', hymns: [{ title: 'Silent Night', verses: [{ label: 'Lyrics', lyrics: 'Lyrics will appear here when they are provided.' }] }], illustration: '🌙' },
   { title: 'Benediction', duration: '2 mins', illustration: '🕊️' },
 ]
@@ -197,10 +197,10 @@ function ProgrammeContent({ item }) {
         <span>{durationLabel(item)}</span>
       </div>
       <h2 id="carol-content-title">{item.title}</h2>
-      {item.scripture && (
+      {item.scriptureVersion && (
         <div className="carol-scripture-reference">
-          <span>BIBLE READING</span>
-          <strong>{item.scripture}</strong>
+          <span>BIBLE READING · {item.scriptureVersion}</span>
+          {item.scripture && <strong>{item.scripture}</strong>}
         </div>
       )}
       <div className="carol-content-illustration" aria-hidden="true">
