@@ -595,7 +595,7 @@ export default function CarolProgramPage() {
       })
     }, 5000)
     return () => window.clearInterval(timer)
-  }, [isPaused, carouselSlides.length])
+  }, [isPaused, activeSlide, carouselSlides.length])
 
   function changeSlide(direction) {
     setActiveSlide((current) => {
@@ -621,6 +621,7 @@ export default function CarolProgramPage() {
       video.pause()
       return undefined
     }
+    video.currentTime = 0
     video.play().catch(() => {})
     return undefined
   }, [activeTab, activeSlide, isPaused])

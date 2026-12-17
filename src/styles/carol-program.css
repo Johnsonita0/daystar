@@ -59,6 +59,7 @@
   object-fit: cover;
   opacity: 0;
   pointer-events: none;
+  transform: scale(1.06);
   transition: opacity 950ms ease;
 }
 .carol-hero-video.is-active { z-index: 1; opacity: 1; }
