@@ -496,7 +496,7 @@ function ProgrammeContent({ item, translation, onTranslationChange }) {
       )}
       {activeTranslation === 'yor' && yorubaChapter && (
         <p className="carol-scripture-attribution">
-          {yorubaChapter.translationName} · {yorubaChapter.copyright}.{' '}
+          {yorubaChapter.translationName} · {yorubaChapter.copyright}{' '}
           <a href={yorubaChapter.sourceUrl} target="_blank" rel="noreferrer">Source text</a>
           {' · '}
           <a href={yorubaChapter.licenseUrl} target="_blank" rel="noreferrer">{yorubaChapter.license}</a>
