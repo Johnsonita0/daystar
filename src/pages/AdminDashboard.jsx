@@ -2,13 +2,11 @@ import { useEffect, useState } from 'react'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import Icon from '../components/Icon.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
-import AdsBoard from '../components/AdsBoard.jsx'
 import AdminBirthdayReminders from '../components/AdminBirthdayReminders.jsx'
 import TodayBirthdayCelebrations from '../components/TodayBirthdayCelebrations.jsx'
 import RecentBirthdayComments from '../components/RecentBirthdayComments.jsx'
 import AdminEvangelismReports from './AdminEvangelismReports.jsx'
 import DashboardUpdatesCarousel from '../components/DashboardUpdatesCarousel.jsx'
-import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import { fetchAdminDashboard, reviewBusinessAd } from '../services/api.js'
 import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
 import AdminAds from './AdminAds.jsx'
@@ -235,21 +233,30 @@ function AdminOverview({
 
   return (
     <div className="admin-dashboard">
-      {section === 'Overview' && (
-        <>
-          <AdsBoard onNavigate={onNavigate} isAdmin />
-          <ParishAnnouncement onNavigate={onNavigate} returnPage="Overview" />
-        </>
-      )}
-
       <header className="admin-welcome">
         <div>
           <span className="eyebrow"><span className="eyebrow-dot" /> {section === 'Overview' ? 'PARISH OVERVIEW' : 'BUSINESS ADVERTS'}</span>
-          <h1>{getTimeGreeting()}, {getDisplayName(user)}.</h1>
-          <p>{section === 'Overview' ? 'Administration at a glance.' : 'Review member submissions before they appear on the Ads Board.'}</p>
+          <h1>{section === 'Overview' ? 'Admin Dashboard' : getTimeGreeting()}</h1>
+          <p>{section === 'Overview' ? `Welcome back, ${getDisplayName(user)}. Manage, monitor and grow the parish.` : 'Review member submissions before they appear on the Ads Board.'}</p>
         </div>
-        <span className="admin-workspace-mark"><Icon name="community" size={18} /> ADMIN WORKSPACE</span>
+        {section === 'Overview' && (
+          <select className="admin-dashboard-period" aria-label="Dashboard period" defaultValue="month">
+            <option value="month">This month</option>
+          </select>
+        )}
       </header>
+
+      {section === 'Overview' && (
+        <button className="admin-dashboard-promo" type="button" onClick={() => onNavigate('Business Ads')}>
+          <span className="admin-dashboard-promo-icon" aria-hidden="true"><Icon name="business" size={24} /></span>
+          <span>
+            <small>MEMBERS BUSINESS</small>
+            <strong>Promotion Board</strong>
+            <em>Support members · Grow trusted parish businesses</em>
+            <b>Manage adverts ›</b>
+          </span>
+        </button>
+      )}
 
       {section === 'Overview' && <section className="admin-metrics" aria-label="Parish metrics">
         <article className="admin-metric-card">

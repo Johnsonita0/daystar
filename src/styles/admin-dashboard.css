@@ -1,5 +1,15 @@
 .admin-dashboard { max-width: 1160px; margin: 0 auto; }
 .admin-welcome { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 11px; margin-bottom: 25px; text-align: center; }
+.admin-welcome { align-items: flex-start; flex-direction: row; justify-content: space-between; margin-bottom: 14px; text-align: left; }
+.admin-welcome > div { min-width: 0; }
+.admin-dashboard-period { min-height: 34px; margin-top: 8px; padding: 7px 30px 7px 10px; border: 1px solid #dde7df; border-radius: 7px; color: #34445a; background: #fff; font-size: 10px; }
+.admin-dashboard-promo { display: grid; width: 100%; min-height: 118px; grid-template-columns: 58px minmax(0,1fr); align-items: center; gap: 12px; margin-bottom: 18px; padding: 14px 18px; border: 0; border-radius: 12px; color: #fff; background: linear-gradient(105deg,#197746 0%,#2f9a68 62%,#d8b66a 145%); cursor: pointer; text-align: left; box-shadow: 0 8px 22px rgba(27,116,70,.12); }
+.admin-dashboard-promo-icon { display: grid; width: 58px; height: 58px; place-items: center; border-radius: 50%; color: #197746; background: #fff; }
+.admin-dashboard-promo > span:last-child { display: grid; gap: 3px; }
+.admin-dashboard-promo small { color: #e8f3ea; font-size: 8px; font-weight: 800; letter-spacing: .11em; }
+.admin-dashboard-promo strong { font-size: 19px; }
+.admin-dashboard-promo em { font-size: 10px; font-style: normal; opacity: .9; }
+.admin-dashboard-promo b { margin-top: 5px; font-size: 9px; }
 .admin-welcome h1 { margin: 9px 0 5px; color: var(--navy); font: 700 25px 'Segoe UI',Arial,sans-serif; letter-spacing: -.045em; }
 .admin-welcome p { margin: 0; color: #7d8999; font-size: 12px; }
 .admin-workspace-mark { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #e3ebe5; border-radius: 25px; color: #287447; background: #fff; font-size: 9px; font-weight: 700; letter-spacing: .07em; white-space: nowrap; }
@@ -90,6 +100,11 @@
 }
 @media (max-width: 620px) {
   .admin-welcome { align-items: center; gap: 13px; }
+  .admin-welcome { align-items: flex-start; }
+  .admin-dashboard-period { margin-top: 0; }
+  .admin-dashboard-promo { min-height: 104px; grid-template-columns: 48px minmax(0,1fr); padding: 12px; }
+  .admin-dashboard-promo-icon { width: 48px; height: 48px; }
+  .admin-dashboard-promo strong { font-size: 16px; }
   .admin-welcome h1 { font-size: 21px; }
   .admin-workspace-mark { padding: 7px 10px; }
   .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

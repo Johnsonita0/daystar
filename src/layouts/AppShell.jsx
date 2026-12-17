@@ -216,6 +216,12 @@ export default function AppShell({
           notifyToast(error.message || 'The notification could not be marked as read.', 'error')
         })
       }
+
+      function formatNotificationTime(value) {
+        const date = new Date(value)
+        if (Number.isNaN(date.getTime())) return 'Recently'
+        return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+      }
     }
     const availablePages = [
       navigation.homePage,
@@ -441,8 +447,8 @@ export default function AppShell({
                       <span className="notification-item-copy">
                         <strong>{notification.message}</strong>
                         <small>Open {notification.destination || navigation.homePage}</small>
-                        <time dateTime={new Date(notification.createdAt).toISOString()}>
-                          {new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(notification.createdAt)}
+                        <time dateTime={Number.isNaN(new Date(notification.createdAt).getTime()) ? undefined : new Date(notification.createdAt).toISOString()}>
+                          {formatNotificationTime(notification.createdAt)}
                         </time>
                       </span>
                       <Icon name="chevron" size={16} />
