@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import { parishBrand } from '../data/parishBrand.js'
 import { fetchBibleChapter } from '../services/api.js'
@@ -570,23 +570,54 @@ function ProgrammeContent({ item, translation, onTranslationChange }) {
 
 export default function CarolProgramPage() {
   const [activeTab, setActiveTab] = useState('home')
-  const [carouselSlides] = useState(() => shuffleSlides(slides))
-  const [activeSlide, setActiveSlide] = useState(0)
+  const [carouselSlides, setCarouselSlides] = useState(() => shuffleSlides(slides))
+  const [activeSlide, setActiveSlide] = useState(-1)
   const [selectedItem, setSelectedItem] = useState(null)
   const [isPaused, setIsPaused] = useState(false)
   const [selectedTranslation, setSelectedTranslation] = useState('KJV')
+  const carolVideoRef = useRef(null)
 
   useEffect(() => {
-    if (isPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    if (activeSlide < 0 || isPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
     const timer = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % carouselSlides.length)
+      setActiveSlide((current) => {
+        if (current >= carouselSlides.length - 1) {
+          setCarouselSlides(shuffleSlides(slides))
+          return -1
+        }
+        return current + 1
+      })
     }, 5000)
     return () => window.clearInterval(timer)
   }, [isPaused, carouselSlides.length])
 
   function changeSlide(direction) {
-    setActiveSlide((current) => (current + direction + carouselSlides.length) % carouselSlides.length)
+    setActiveSlide((current) => {
+      if (current < 0) return direction > 0 ? 0 : carouselSlides.length - 1
+      if (direction > 0 && current >= carouselSlides.length - 1) {
+        setCarouselSlides(shuffleSlides(slides))
+        return -1
+      }
+      if (direction < 0 && current === 0) return -1
+      return current + direction
+    })
   }
+
+  function handleVideoEnded() {
+    setCarouselSlides(shuffleSlides(slides))
+    setActiveSlide(0)
+  }
+
+  useEffect(() => {
+    const video = carolVideoRef.current
+    if (activeTab !== 'home' || activeSlide !== -1 || !video) return undefined
+    if (isPaused) {
+      video.pause()
+      return undefined
+    }
+    video.play().catch(() => {})
+    return undefined
+  }, [activeTab, activeSlide, isPaused])
 
   function handleProgrammeSelect(item, index) {
     setSelectedItem({ ...item, index })
@@ -616,6 +647,17 @@ export default function CarolProgramPage() {
         {activeTab === 'home' && (
           <section className="carol-home" aria-label="Cultural Carol home">
             <div className="carol-hero">
+              <video
+                ref={carolVideoRef}
+                className={`carol-hero-video${activeSlide === -1 ? ' is-active' : ''}`}
+                src="/vid/vid1.mp4"
+                muted
+                loop={false}
+                playsInline
+                preload="auto"
+                onEnded={handleVideoEnded}
+                aria-label="Cultural Carol opening video"
+              />
               {carouselSlides.map((slide, index) => (
                 <img
                   key={slide.image}
@@ -630,9 +672,9 @@ export default function CarolProgramPage() {
               <div className="carol-hero-copy" key={activeSlide}>
                 <span className="carol-eyebrow"><i /> RCCG DAYSTAR PARISH <i /></span>
                 <p className="carol-hero-kicker">CULTURAL CAROL 2026</p>
-                <span className="carol-hero-tag">{carouselSlides[activeSlide].tag}</span>
+                <span className="carol-hero-tag">{activeSlide === -1 ? 'Opening celebration' : carouselSlides[activeSlide].tag}</span>
                 <h1>Good Tidings<br />of Great Joy</h1>
-                <p className="carol-hero-caption">{carouselSlides[activeSlide].label}</p>
+                <p className="carol-hero-caption">{activeSlide === -1 ? 'A joyful welcome to the Carol celebration' : carouselSlides[activeSlide].label}</p>
                 <p className="carol-hero-date">SUNDAY, 20 DECEMBER · 9:00 AM</p>
                 <button type="button" className="carol-hero-cta" onClick={() => setActiveTab('programme')}>
                   Explore the programme <span aria-hidden="true">→</span>
@@ -641,6 +683,13 @@ export default function CarolProgramPage() {
               <div className="carol-carousel-controls">
                 <button type="button" onClick={() => changeSlide(-1)} aria-label="Previous photo">‹</button>
                 <div className="carol-slide-dots" role="group" aria-label="Choose a photo">
+                  <button
+                    type="button"
+                    className={`carol-slide-dot${activeSlide === -1 ? ' is-active' : ''}`}
+                    aria-label="Show opening video"
+                    aria-pressed={activeSlide === -1}
+                    onClick={() => setActiveSlide(-1)}
+                  />
                   {carouselSlides.map((slide, index) => (
                     <button
                       type="button"
@@ -653,7 +702,7 @@ export default function CarolProgramPage() {
                   ))}
                 </div>
                 <span className="carol-slide-count">
-                  {String(activeSlide + 1).padStart(2, '0')} / {String(carouselSlides.length).padStart(2, '0')}
+                  {String(activeSlide + 2).padStart(2, '0')} / {String(carouselSlides.length + 1).padStart(2, '0')}
                 </span>
                 <button
                   type="button"
