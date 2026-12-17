@@ -137,6 +137,14 @@ export function removePushSubscription(endpoint, accessToken) {
   })
 }
 
+export function sendPushTest(accessToken) {
+  return request('/push/test', {
+    method: 'POST',
+    body: {},
+    accessToken,
+  })
+}
+
 export function fetchAppNotifications(accessToken, { signal } = {}) {
   return request('/notifications', { accessToken, signal })
 }

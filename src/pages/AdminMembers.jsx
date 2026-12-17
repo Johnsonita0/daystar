@@ -781,6 +781,19 @@ export default function AdminMembers({ accessToken, user }) {
                       <span>{row.status === 'created'
                         ? `Account created for ${row.member.email || row.member.phone}.${row.emailNotification?.sent === false ? ' Welcome email was not sent; share the account details privately.' : ''}`
                         : row.error}</span>
+                      {row.status === 'created' && row.member?.phone && (
+                        <a
+                          className="button button-whatsapp"
+                          href={getWhatsAppLink(
+                            row.member.phone,
+                            `Hello ${row.member.displayName}, welcome to RCCG Daystar Parish.\n\nUsername: ${row.member.email || row.member.phone}\nTemporary password: ${row.temporaryPassword}\nLogin: ${window.location.origin}/app/signin\n\nPlease change your password after your first sign-in.`,
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Send WhatsApp credentials
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>

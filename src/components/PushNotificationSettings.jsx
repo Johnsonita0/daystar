@@ -4,6 +4,7 @@ import {
   fetchPushConfiguration,
   removePushSubscription,
   savePushSubscription,
+  sendPushTest,
 } from '../services/api.js'
 
 function isStandaloneApp() {
@@ -126,6 +127,36 @@ export default function PushNotificationSettings({ accessToken, promptOnly = fal
         const removed = await subscription.unsubscribe()
         if (!removed) throw new Error('The browser could not remove this device subscription.')
       }
+
+      async function testNotifications() {
+        setSaving(true)
+        setError('')
+        setNotice('')
+        try {
+          const result = await sendPushTest(accessToken)
+          setNotice(result.sent > 0
+            ? 'Test notification sent to this device.'
+            : 'No active subscription was found for this device.')
+        } catch (requestError) {
+          setError(requestError.message || 'The test notification could not be sent.')
+        } finally {
+          setSaving(false)
+        }
+
+        async function refreshPermission() {
+          setError('')
+          setNotice('')
+          if (!('Notification' in window)) {
+            setError('This browser does not support notifications.')
+            return
+          }
+          setNotice(Notification.permission === 'granted'
+            ? 'Notification permission is now allowed. Enable notifications to subscribe this device.'
+            : Notification.permission === 'denied'
+              ? 'Notifications remain blocked. Open Chrome site settings, find Notifications, and choose Allow.'
+              : 'Notification permission is still not decided. Use Enable to request it.')
+        }
+      }
       setEnabled(false)
       setNotice('Device notifications are turned off on this device.')
     } catch (requestError) {
@@ -168,6 +199,15 @@ export default function PushNotificationSettings({ accessToken, promptOnly = fal
             {saving ? 'Enabling…' : 'Enable'}
           </button>
         )}
+        {permissionBlocked && (
+          <button
+            className="push-notification-action"
+            type="button"
+            onClick={refreshPermission}
+          >
+            Check again
+          </button>
+        )}
       </aside>
     )
   }
@@ -196,6 +236,16 @@ export default function PushNotificationSettings({ accessToken, promptOnly = fal
         >
           {saving ? 'Saving…' : enabled ? 'Turn off' : 'Enable'}
         </button>
+        {enabled && (
+          <button
+            className="push-notification-action"
+            type="button"
+            onClick={testNotifications}
+            disabled={saving}
+          >
+            Test
+          </button>
+        )}
       </div>
       {isIosDevice() && !isStandaloneApp() && (
         <p className="push-notification-hint">On iPhone and iPad, install Daystar from Safari’s Share menu before enabling notifications.</p>
