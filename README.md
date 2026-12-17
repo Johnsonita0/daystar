@@ -33,6 +33,8 @@ the stable URL [daystar-git-playground-pazthrivingtribe.vercel.app](https://days
 The Vercel project is connected to this GitHub repository, and the production
 branch remains `main`. Once a playground change is tested and approved, merge
 it into `main` to deploy it to the live parish domain.
+Do not run `vercel --prod` from `playground`; use the preview deployment for
+testing and merge approved changes into `main` for production.
 
 The playground's `VITE_API_BASE_URL` Preview variable mirrors Production. The
 frontend's `/api/v1` routes also reach the production backend, so write
