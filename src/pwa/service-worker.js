@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daystar-connect-shell-v13'
+const CACHE_NAME = 'daystar-connect-shell-v14'
 const PUBLIC_CONTENT_CACHE = 'daystar-connect-public-v1'
 const APP_SHELL = [
   '/',
@@ -118,6 +118,10 @@ self.addEventListener('notificationclick', (event) => {
 })
 
 self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    event.waitUntil(self.skipWaiting())
+    return
+  }
   const message = event.data
   if (message?.type !== 'CACHE_PUBLIC_IMAGES' || !Array.isArray(message.urls)) return
 
@@ -245,6 +249,26 @@ self.addEventListener('fetch', (event) => {
     (!isAppAsset && request.mode !== 'navigate') ||
     url.pathname.startsWith('/api/')
   ) return
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).then((response) => {
+        if (response.ok) {
+          const copy = response.clone()
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
+          caches.open(CACHE_NAME).then((cache) => cache.put('/', copy))
+        }
+        return response
+      }).catch(async () => {
+        const cached = await caches.match(request)
+        if (cached) return cached
+        const appShell = await caches.match('/')
+        if (appShell) return appShell
+        return caches.match('/offline.html')
+      }),
+    )
+    return
+  }
 
   event.respondWith(
     fetch(request).then((response) => {

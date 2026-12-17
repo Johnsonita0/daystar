@@ -30,9 +30,22 @@ export default function PwaInstallPrompt() {
       setHelpOpen(false)
       setInstallError('')
       if (nextProfile && import.meta.env.PROD && 'serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/service-worker.js').catch((error) => {
-          console.error('Service worker registration failed:', error)
-        })
+        navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
+          .then((registration) => {
+            registration.update().catch(() => {})
+            registration.addEventListener('updatefound', () => {
+              const worker = registration.installing
+              worker?.addEventListener('statechange', () => {
+                if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                  worker.postMessage({ type: 'SKIP_WAITING' })
+                  window.location.reload()
+                }
+              })
+            })
+          })
+          .catch((error) => {
+            console.error('Service worker registration failed:', error)
+          })
       }
     }
 
