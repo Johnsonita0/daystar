@@ -122,6 +122,7 @@ const scriptureTranslations = [
   { id: 'KJV', label: 'King James Version' },
   { id: 'ASV', label: 'American Standard Version (1901)' },
   { id: 'WEB', label: 'World English Bible' },
+  { id: 'ibo', label: 'Igbo · OICB' },
   { id: 'yor', label: 'Yoruba · OYCB' },
 ]
 
@@ -129,12 +130,13 @@ const programme = [
   { title: 'Opening prayer', duration: '5 mins', illustration: '🙏' },
   { title: 'Praise & worship', duration: '10 mins', illustration: '🎼' },
   {
-    title: '1st Bible Lesson',
+    title: '1st Bible Lesson · Igbo',
     duration: '5 mins',
     scripture: 'Isaiah 9:6–7',
     scriptureBook: 'ISA',
     scriptureChapter: 'ISA09',
     scriptureVerseRange: [6, 7],
+    scriptureOpenTranslation: 'ibo',
     scriptureVersion: 'KJV',
     scriptureVerses: {
       KJV: [
@@ -155,12 +157,13 @@ const programme = [
   { title: 'Joy to the World!', duration: '8 mins', hymns: [joyToTheWorld], hymnLabel: 'Hymn One', illustration: '🎵' },
   { title: 'Breakthrough prayer', duration: '5 mins', illustration: '✨' },
   {
-    title: '2nd Bible Lesson',
+    title: '2nd Bible Lesson · Igbo',
     duration: '5 mins',
     scripture: 'Luke 2:8–14',
     scriptureBook: 'LUK',
     scriptureChapter: 'LUK02',
     scriptureVerseRange: [8, 14],
+    scriptureOpenTranslation: 'ibo',
     scriptureVersion: 'KJV',
     scriptureVerses: {
       KJV: [
@@ -202,12 +205,13 @@ const programme = [
   { title: 'Cultural Carol Group 2 & 4', duration: '15 mins', illustration: '🥁' },
   { title: 'While Shepherds Watched Their Flocks by Night', duration: '10 mins', hymns: [whileShepherdsWatched], hymnLabel: 'Hymn Three', illustration: '🎶' },
   {
-    title: '3rd Bible Lesson',
+    title: '3rd Bible Lesson · Yoruba',
     duration: '5 mins',
     scripture: '3 John 1:1–14',
     scriptureBook: '3JN',
     scriptureChapter: '3JN01',
     scriptureVerseRange: [1, 14],
+    scriptureOpenTranslation: 'yor',
     scriptureVersion: 'KJV',
     scriptureVerses: {
       KJV: [
@@ -264,12 +268,13 @@ const programme = [
   { title: 'Daystar Choir', duration: '15 mins', illustration: '🎶' },
   { title: 'Announcement', duration: '5 mins', illustration: '📣' },
   {
-    title: '4th Bible Lesson',
+    title: '4th Bible Lesson · Yoruba',
     duration: '4 mins',
     scripture: 'Luke 2:25–32',
     scriptureBook: 'LUK',
     scriptureChapter: 'LUK02',
     scriptureVerseRange: [25, 32],
+    scriptureOpenTranslation: 'yor',
     scriptureVersion: 'KJV',
     scriptureVerses: {
       KJV: [
@@ -396,40 +401,52 @@ function ProgrammeList({ onSelect, compact = false, selectedIndex = null }) {
 }
 
 function ProgrammeContent({ item, translation, onTranslationChange }) {
-  const [yorubaChapter, setYorubaChapter] = useState(null)
-  const [yorubaError, setYorubaError] = useState('')
-  const [loadingYoruba, setLoadingYoruba] = useState(false)
+  const [openBibleChapter, setOpenBibleChapter] = useState(null)
+  const [openBibleError, setOpenBibleError] = useState('')
+  const [loadingOpenBible, setLoadingOpenBible] = useState(false)
 
   useEffect(() => {
-    if (translation !== 'yor' || !item?.scriptureBook || !item?.scriptureChapter) {
-      setYorubaChapter(null)
-      setYorubaError('')
-      setLoadingYoruba(false)
+    if (
+      translation !== item?.scriptureOpenTranslation ||
+      !item?.scriptureBook ||
+      !item?.scriptureChapter
+    ) {
+      setOpenBibleChapter(null)
+      setOpenBibleError('')
+      setLoadingOpenBible(false)
       return undefined
     }
 
     const controller = new AbortController()
-    setYorubaChapter(null)
-    setYorubaError('')
-    setLoadingYoruba(true)
-    fetchBibleChapter('yor', item.scriptureBook, item.scriptureChapter, { signal: controller.signal })
+    setOpenBibleChapter(null)
+    setOpenBibleError('')
+    setLoadingOpenBible(true)
+    fetchBibleChapter(item.scriptureOpenTranslation, item.scriptureBook, item.scriptureChapter, {
+      signal: controller.signal,
+    })
       .then((chapter) => {
         const verses = parseScriptureVerses(chapter.html, item.scriptureVerseRange)
         const [firstVerse, lastVerse] = item.scriptureVerseRange
         if (verses.length !== lastVerse - firstVerse + 1) {
-          throw new Error('The Yoruba Bible source did not return every verse in this lesson.')
+          throw new Error(`The ${item.scriptureOpenTranslation} Bible source did not return every verse in this lesson.`)
         }
-        setYorubaChapter({ ...chapter, verses })
+        setOpenBibleChapter({ ...chapter, verses })
       })
       .catch((requestError) => {
-        if (requestError.name !== 'AbortError') setYorubaError(requestError.message)
+        if (requestError.name !== 'AbortError') setOpenBibleError(requestError.message)
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoadingYoruba(false)
+        if (!controller.signal.aborted) setLoadingOpenBible(false)
       })
 
     return () => controller.abort()
-  }, [item?.scriptureBook, item?.scriptureChapter, item?.scriptureVerseRange, translation])
+  }, [
+    item?.scriptureBook,
+    item?.scriptureChapter,
+    item?.scriptureOpenTranslation,
+    item?.scriptureVerseRange,
+    translation,
+  ])
 
   if (!item) {
     return (
@@ -440,18 +457,20 @@ function ProgrammeContent({ item, translation, onTranslationChange }) {
   }
 
   const availableTranslations = scriptureTranslations
-    .filter(({ id }) => id === 'yor'
-      ? Boolean(item.scriptureBook && item.scriptureChapter)
+    .filter(({ id }) => id === 'yor' || id === 'ibo'
+      ? id === item.scriptureOpenTranslation && Boolean(item.scriptureBook && item.scriptureChapter)
       : item.scriptureVerses?.[id])
     .map(({ id, label }) => ({ value: id, label }))
   const activeTranslation = item.scriptureVerses?.[translation]
-    || (translation === 'yor' && item.scriptureBook)
+    || (translation === item.scriptureOpenTranslation && item.scriptureBook)
     ? translation
     : item.scriptureVersion
-  const activeVerses = activeTranslation === 'yor'
-    ? yorubaChapter?.verses
+  const isOpenTranslation = activeTranslation === 'yor' || activeTranslation === 'ibo'
+  const activeVerses = isOpenTranslation
+    ? openBibleChapter?.verses
     : item.scriptureVerses?.[activeTranslation]
-  const activeTranslationLabel = activeTranslation === 'yor' ? 'OYCB' : activeTranslation
+  const activeTranslationLabel = { yor: 'OYCB', ibo: 'OICB' }[activeTranslation] || activeTranslation
+  const openTranslationName = activeTranslation === 'ibo' ? 'Igbo' : 'Yoruba'
 
   return (
     <article className="carol-content-panel" aria-labelledby="carol-content-title">
@@ -488,18 +507,18 @@ function ProgrammeContent({ item, translation, onTranslationChange }) {
           ))}
         </div>
       )}
-      {activeTranslation === 'yor' && loadingYoruba && (
-        <p className="carol-scripture-status" role="status">Loading Yoruba Bible lesson…</p>
+      {isOpenTranslation && loadingOpenBible && (
+        <p className="carol-scripture-status" role="status">Loading {openTranslationName} Bible lesson…</p>
       )}
-      {activeTranslation === 'yor' && yorubaError && (
-        <p className="carol-scripture-status is-error" role="alert">{yorubaError}</p>
+      {isOpenTranslation && openBibleError && (
+        <p className="carol-scripture-status is-error" role="alert">{openBibleError}</p>
       )}
-      {activeTranslation === 'yor' && yorubaChapter && (
+      {isOpenTranslation && openBibleChapter && (
         <p className="carol-scripture-attribution">
-          {yorubaChapter.translationName} · {yorubaChapter.copyright}{' '}
-          <a href={yorubaChapter.sourceUrl} target="_blank" rel="noreferrer">Source text</a>
+          {openBibleChapter.translationName} · {openBibleChapter.copyright}{' '}
+          <a href={openBibleChapter.sourceUrl} target="_blank" rel="noreferrer">Source text</a>
           {' · '}
-          <a href={yorubaChapter.licenseUrl} target="_blank" rel="noreferrer">{yorubaChapter.license}</a>
+          <a href={openBibleChapter.licenseUrl} target="_blank" rel="noreferrer">{openBibleChapter.license}</a>
         </p>
       )}
       {!activeVerses && !item.hymns && (
