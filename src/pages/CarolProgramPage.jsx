@@ -7,17 +7,50 @@ const slides = [
   {
     image: '/carol/im1.jpg',
     alt: 'Woman wearing a red Christmas outfit and Santa hat',
-    label: 'Christmas joy',
+    tag: 'Christmas portrait',
+    label: 'A joyful Christmas portrait',
   },
   {
     image: '/carol/im2.jpg',
     alt: 'Man wearing a red Christmas suit and Santa hat',
-    label: 'A season of celebration',
+    tag: 'Christmas style',
+    label: 'Celebrating the season',
   },
   {
     image: '/carol/im3.jpg',
     alt: 'Couple wearing coordinated red Christmas outfits',
+    tag: 'Together at Christmas',
     label: 'Celebrating together',
+  },
+  {
+    image: '/carol/im4.jpg',
+    alt: 'Two women celebrating beside a cake at a parish event',
+    tag: 'Anniversary celebration',
+    label: 'Celebrating a special milestone',
+  },
+  {
+    image: '/carol/um5.jpg',
+    alt: 'Parishioners in colorful attire gathered for a celebration',
+    tag: 'Cultural celebration',
+    label: 'A moment of fellowship',
+  },
+  {
+    image: '/carol/im6.jpg',
+    alt: 'Woman singing into a microphone at a church lectern',
+    tag: 'Praise and worship',
+    label: 'Songs of praise and worship',
+  },
+  {
+    image: '/carol/im7.jpg',
+    alt: 'Parishioners gathered together at a large church event',
+    tag: 'Parish fellowship',
+    label: 'Together as one parish family',
+  },
+  {
+    image: '/carol/im8.jpg',
+    alt: 'Church members wearing cultural attire at a gathering',
+    tag: 'Faith and community',
+    label: 'Celebrating faith and community',
   },
 ]
 
@@ -390,6 +423,7 @@ export default function CarolProgramPage() {
               <div className="carol-hero-copy" key={activeSlide}>
                 <span className="carol-eyebrow"><i /> RCCG DAYSTAR PARISH <i /></span>
                 <p className="carol-hero-kicker">CULTURAL CAROL 2026</p>
+                <span className="carol-hero-tag">{slides[activeSlide].tag}</span>
                 <h1>Good Tidings<br />of Great Joy</h1>
                 <p className="carol-hero-caption">{slides[activeSlide].label}</p>
                 <p className="carol-hero-date">SUNDAY, 20 DECEMBER · 9:00 AM</p>
@@ -405,7 +439,7 @@ export default function CarolProgramPage() {
                       type="button"
                       key={slide.image}
                       className={`carol-slide-dot${index === activeSlide ? ' is-active' : ''}`}
-                      aria-label={`Show photo ${index + 1}: ${slide.label}`}
+                      aria-label={`Show photo ${index + 1}: ${slide.tag} — ${slide.label}`}
                       aria-pressed={index === activeSlide}
                       onClick={() => setActiveSlide(index)}
                     />
