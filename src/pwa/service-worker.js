@@ -1,7 +1,8 @@
-const CACHE_NAME = 'daystar-connect-shell-v7'
+const CACHE_NAME = 'daystar-connect-shell-v8'
 const PUBLIC_CONTENT_CACHE = 'daystar-connect-public-v1'
 const APP_SHELL = [
   '/',
+  '/carol',
   '/manifest.webmanifest',
   '/manifest-admin.webmanifest',
   '/manifest-worker.webmanifest',
@@ -14,6 +15,34 @@ const APP_SHELL = [
   '/logo/app-icon-192.png',
   '/logo/app-icon-512.png',
 ]
+const CAROL_IMAGES = [
+  '/carol/im1.jpg',
+  '/carol/im2.jpg',
+  '/carol/im3.jpg',
+  '/carol/im4.jpg',
+  '/carol/im6.jpg',
+  '/carol/im7.jpg',
+  '/carol/im8.jpg',
+  '/carol/im9.jpg',
+  '/carol/im10.jpg',
+  '/carol/um5.jpg',
+]
+
+async function precacheAppShell() {
+  const cache = await caches.open(CACHE_NAME)
+  await cache.addAll(APP_SHELL)
+
+  const shellResponse = await cache.match('/')
+  if (!shellResponse) throw new Error('The app shell is missing from the offline cache.')
+
+  const html = await shellResponse.text()
+  const appAssets = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
+    .map(([, path]) => new URL(path, self.location.origin))
+    .filter((url) => url.origin === self.location.origin && /\.(?:js|css)$/.test(url.pathname))
+    .map((url) => url.href)
+
+  await cache.addAll([...new Set([...appAssets, ...CAROL_IMAGES])])
+}
 
 self.addEventListener('push', (event) => {
   let notification = {}
@@ -104,7 +133,7 @@ self.addEventListener('message', (event) => {
 })
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)))
+  event.waitUntil(precacheAppShell())
   self.skipWaiting()
 })
 
