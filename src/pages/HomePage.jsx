@@ -73,8 +73,8 @@ export default function HomePage({
       <section className="welcome-row">
         <div>
           <span className="eyebrow"><span className="eyebrow-dot" /> YOUR PARISH</span>
-          <h1>{getTimeGreeting()}, {getDisplayName(user)}.</h1>
-          <p>Stay connected. Grow in faith.</p>
+          <h1><span>Welcome back,</span> {getDisplayName(user)}!</h1>
+          <p>Grow · Worship · Connect</p>
         </div>
       </section>
       <AdsBoard onNavigate={onNavigate} />
@@ -89,6 +89,10 @@ export default function HomePage({
         <button type="button" onClick={() => onNavigate('Community')}><span className="member-dashboard-action-icon"><Icon name="community" size={20} /></span><strong>Groups</strong></button>
         <button type="button" onClick={() => onNavigate('My Profile')}><span className="member-dashboard-action-icon"><Icon name="profile" size={20} /></span><strong>Attendance</strong></button>
         <button type="button" onClick={() => onNavigate('My Profile')}><span className="member-dashboard-action-icon"><Icon name="profile" size={20} /></span><strong>My Profile</strong></button>
+        <button className="member-dashboard-christ-action" type="button" onClick={() => onNavigate('Bible')}>
+          <span>Let’s keep growing<br />in Christ</span>
+          <Icon name="bible" size={20} />
+        </button>
       </section>
 
       <BirthdayGreeting user={user} destination="Home" />
