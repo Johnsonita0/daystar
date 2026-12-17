@@ -130,6 +130,12 @@
 .carol-hymn-lyrics { margin-top: 19px; padding: 14px; border: 1px solid #e8ebe4; border-radius: 8px; background: #f9faf7; }
 .carol-hymn-lyrics h3 { margin: 0 0 8px; color: #244b34; font-size: 16px; }
 .carol-hymn-lyrics p { margin: 0; color: #263d30; font-size: 17px; line-height: 1.8; }
+.carol-next-programme { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 110px; padding: 16px 18px; border: 1px solid #dfe8db; border-radius: 10px; background: #f5f8f2; }
+.carol-next-programme-copy { display: grid; min-width: 0; gap: 5px; }
+.carol-next-programme-copy strong { color: #183b2b; font-size: 16px; line-height: 1.4; }
+.carol-next-programme-copy > span:last-child { color: #59685b; font-size: 13px; }
+.carol-next-programme-button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 9px; padding: 0 16px; border: 1px solid #1d7145; border-radius: 7px; color: #fff; background: #1d7145; cursor: pointer; font-size: 13px; font-weight: 700; }
+.carol-next-programme-button:hover { border-color: #155936; background: #155936; }
 .carol-content-return-bar { position: fixed; z-index: 4; inset: auto 0 calc(67px + env(safe-area-inset-bottom)); display: flex; justify-content: center; padding: 9px 16px; border-top: 1px solid #e8ebe4; background: rgba(255,255,255,.97); backdrop-filter: blur(14px); }
 .carol-content-return-bar button { display: flex; width: min(520px,100%); min-height: 42px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #cbd9ca; border-radius: 7px; color: #1d7145; background: #f5f8f3; cursor: pointer; font-size: 11px; font-weight: 700; }
 .carol-content-return-bar button:hover { border-color: #9fb99f; background: #edf5ec; }
@@ -171,6 +177,8 @@
   .carol-programme-name { font-size: 15px; }
   .carol-programme-duration { font-size: 12px; }
   .carol-programme-number { font-size: 9px; }
+  .carol-next-programme { align-items: stretch; }
+  .carol-next-programme-button { width: 100%; }
   .carol-bottom-nav { padding-right: 8px; padding-left: 8px; }
 }
 @media (max-width: 380px) {

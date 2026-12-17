@@ -558,6 +558,9 @@ export default function CarolProgramPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const nextProgrammeIndex = selectedItem ? selectedItem.index + 1 : -1
+  const nextProgrammeItem = programme[nextProgrammeIndex]
+
   return (
     <main className={`carol-page${activeTab === 'home' ? ' is-home' : ''}${activeTab === 'content' ? ' is-content' : ''}`}>
       <header className={`carol-header${activeTab === 'home' ? '' : ' is-sticky'}`}>
@@ -645,6 +648,47 @@ export default function CarolProgramPage() {
               translation={selectedTranslation}
               onTranslationChange={setSelectedTranslation}
             />
+            {selectedItem && (
+              <aside className="carol-next-programme" aria-label="Continue through the programme">
+                {nextProgrammeItem ? (
+                  <>
+                    <div className="carol-next-programme-copy">
+                      <span className="carol-section-label">
+                        UP NEXT · {String(nextProgrammeIndex + 1).padStart(2, '0')}
+                      </span>
+                      <strong>
+                        {nextProgrammeItem.hymnLabel && `${nextProgrammeItem.hymnLabel}: `}
+                        {nextProgrammeItem.title}
+                      </strong>
+                      <span>
+                        {timeRange(nextProgrammeIndex)} · {durationLabel(nextProgrammeItem)}
+                      </span>
+                    </div>
+                    <button
+                      className="carol-next-programme-button"
+                      type="button"
+                      onClick={() => handleProgrammeSelect(nextProgrammeItem, nextProgrammeIndex)}
+                    >
+                      Open next content <span aria-hidden="true">→</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="carol-next-programme-copy">
+                      <span className="carol-section-label">END OF PROGRAMME</span>
+                      <strong>You’ve reached the final programme item.</strong>
+                    </div>
+                    <button
+                      className="carol-next-programme-button"
+                      type="button"
+                      onClick={() => handleTabSelect('programme')}
+                    >
+                      Return to programme list <span aria-hidden="true">↗</span>
+                    </button>
+                  </>
+                )}
+              </aside>
+            )}
           </section>
         )}
       </div>
