@@ -30,6 +30,7 @@ npm run preview
 
 Push changes to the `playground` branch to test a Vercel Preview deployment at
 the stable URL [daystar-git-playground-pazthrivingtribe.vercel.app](https://daystar-git-playground-pazthrivingtribe.vercel.app).
+Each push builds a Preview and updates this branch alias.
 The Vercel project is connected to this GitHub repository, and the production
 branch remains `main`. Once a playground change is tested and approved, merge
 it into `main` to deploy it to the live parish domain.
