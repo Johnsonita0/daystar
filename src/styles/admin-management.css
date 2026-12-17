@@ -127,6 +127,8 @@
 .admin-application-actions { display: flex; flex: 0 0 auto; align-items: end; gap: 8px; }
 .prayer-request-delete { border-color: #efcccc; color: #a63d42; }
 .prayer-request-delete:hover { border-color: #dda9a9; background: #fff5f5; }
+.prayer-request-confirm-delete { border: 1px solid #a63d42; color: #fff; background: #a63d42; }
+.prayer-request-confirm-delete:hover { border-color: #873136; background: #873136; }
 .admin-application-actions .admin-field { width: 120px; }
 .admin-application-actions .button { min-height: 35px; white-space: nowrap; }
 .admin-post-media { color: #34734a !important; font-size: 9px !important; font-weight: 600; }
@@ -257,7 +259,8 @@
   .admin-assignment-form .button { grid-column: 1 / -1; }
   .admin-application-card { width: 100%; min-width: 0; flex-direction: column; }
   .admin-application-card > div:first-child { width: 100%; min-width: 0; overflow-wrap: anywhere; }
-  .admin-application-actions { width: 100%; min-width: 0; align-items: stretch; flex-direction: column; }
+  .admin-application-actions { width: 100%; min-width: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; }
+  .admin-application-actions > button { width: 100%; }
   .admin-application-actions .admin-field { width: 100%; }
   .admin-application-actions .button { width: 100%; white-space: normal; }
   .admin-application-actions .admin-remove-button { width: 100%; min-height: 36px; }
@@ -327,6 +330,6 @@
 .birthday-sms-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
 @media (max-width: 560px) {
   .birthday-sms-confirm-body { padding: 15px; }
-  .birthday-sms-confirm-actions { flex-direction: column-reverse; }
+  .birthday-sms-confirm-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); flex-direction: initial; }
   .birthday-sms-confirm-actions .button { width: 100%; }
 }

@@ -27,6 +27,7 @@ export default function PrayerRequestsPage({ accessToken, user }) {
   const [editingId, setEditingId] = useState('')
   const [editText, setEditText] = useState('')
   const [editAnonymous, setEditAnonymous] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState(null)
   const [canManage, setCanManage] = useState(user.role === 'admin')
 
   async function loadRequests(controller) {
@@ -92,7 +93,6 @@ export default function PrayerRequestsPage({ accessToken, user }) {
   }
 
   async function removeRequest(request) {
-    if (!window.confirm('Delete this prayer request?')) return
     setBusyId(request.id)
     setError('')
     setNotice('')
@@ -100,6 +100,7 @@ export default function PrayerRequestsPage({ accessToken, user }) {
       await deletePrayerRequest(request.id, accessToken)
       setRequests((current) => current.filter((item) => item.id !== request.id))
       setEditingId('')
+      setDeleteTarget(null)
       setNotice('The prayer request was deleted.')
     } catch (requestError) {
       setError(requestError.message)
@@ -261,7 +262,7 @@ export default function PrayerRequestsPage({ accessToken, user }) {
                   className="button button-outline prayer-request-delete"
                   type="button"
                   disabled={Boolean(busyId)}
-                  onClick={() => removeRequest(request)}
+                  onClick={() => setDeleteTarget(request)}
                 >
                   Delete
                 </button>
@@ -270,6 +271,44 @@ export default function PrayerRequestsPage({ accessToken, user }) {
           </article>
         ))}
       </div>
+
+      {deleteTarget && (
+        <div
+          className="birthday-sms-confirm-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !busyId) setDeleteTarget(null)
+          }}
+        >
+          <section className="birthday-sms-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-prayer-title">
+            <header className="birthday-sms-confirm-header">
+              <span className="eyebrow">PRAYER REQUEST</span>
+              <h2 id="delete-prayer-title">Delete this request?</h2>
+            </header>
+            <div className="birthday-sms-confirm-body">
+              <p>This prayer request will be permanently removed.</p>
+              <div className="birthday-sms-confirm-actions">
+                <button
+                  className="button button-outline"
+                  type="button"
+                  disabled={Boolean(busyId)}
+                  onClick={() => setDeleteTarget(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="button prayer-request-confirm-delete"
+                  type="button"
+                  disabled={Boolean(busyId)}
+                  onClick={() => removeRequest(deleteTarget)}
+                >
+                  {busyId === deleteTarget.id ? 'Deleting…' : 'Delete request'}
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
     </section>
   )
 }
