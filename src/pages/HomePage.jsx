@@ -9,7 +9,6 @@ import SavedPhotoCarousel from '../components/SavedPhotoCarousel.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchDashboard } from '../services/api.js'
-import { getSurname } from '../utils/greeting.js'
 import '../styles/ads-board.css'
 
 function SectionHeading({ title, action, onClick }) {
@@ -69,13 +68,6 @@ export default function HomePage({
 
   return (
     <div className="dashboard">
-      <section className="welcome-row">
-        <div>
-          <span className="eyebrow"><span className="eyebrow-dot" /> YOUR PARISH</span>
-          <h1><span>Welcome back,</span> {getSurname(user)}!</h1>
-          <p>Grow · Worship · Connect</p>
-        </div>
-      </section>
       <AdsBoard onNavigate={onNavigate} />
       <ParishAnnouncement onNavigate={onNavigate} returnPage="Home" />
 
