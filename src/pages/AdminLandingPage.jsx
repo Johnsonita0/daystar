@@ -139,7 +139,7 @@ export default function AdminLandingPage({ accessToken }) {
         <form className="landing-editor" onSubmit={saveContent}>
           <section className="admin-form-card">
             <h2>Hero slides</h2>
-            <p className="admin-muted">Configured slides rotate on the public landing page.</p>
+            <p className="admin-muted">Five slides rotate on the public landing page.</p>
             {content.heroSlides.map((photo, index) => photoFields(photo, ['heroSlides', index], `Hero slide ${index + 1}`))}
           </section>
 

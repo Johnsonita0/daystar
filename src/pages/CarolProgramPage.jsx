@@ -65,6 +65,18 @@ const slides = [
     tag: 'Community celebration',
     label: 'United in colour and fellowship',
   },
+  {
+    image: '/carol/im11.png',
+    alt: 'Daystar parishioners celebrating at a cultural event',
+    tag: 'Parish celebration',
+    label: 'Faith, culture and fellowship together',
+  },
+  {
+    image: '/carol/im12.jpg',
+    alt: 'Daystar parish community at a cultural celebration',
+    tag: 'Celebration moment',
+    label: 'A joyful memory from the cultural gathering',
+  },
 ]
 
 const joyToTheWorld = {
