@@ -52,8 +52,9 @@ export default function PushNotificationSettings({ accessToken, promptOnly = fal
           && 'Notification' in window
           && Notification.permission === 'granted'
         ) {
-          const registration = await navigator.serviceWorker.getRegistration('/')
-          const subscription = await registration?.pushManager.getSubscription()
+          await navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
+          const registration = await navigator.serviceWorker.ready
+          const subscription = await registration.pushManager.getSubscription()
           if (active) setEnabled(Boolean(subscription))
         }
       } catch (requestError) {
@@ -92,9 +93,9 @@ export default function PushNotificationSettings({ accessToken, promptOnly = fal
           : 'Notification permission was not granted.')
       }
 
-      const registration = await navigator.serviceWorker.register('/service-worker.js')
+      await navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
       const readyRegistration = await navigator.serviceWorker.ready
-      const pushRegistration = registration.active ? registration : readyRegistration
+      const pushRegistration = readyRegistration
       let subscription = await pushRegistration.pushManager.getSubscription()
       if (!subscription) {
         subscription = await pushRegistration.pushManager.subscribe({

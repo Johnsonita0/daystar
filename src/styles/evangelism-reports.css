@@ -20,6 +20,7 @@
 .evangelism-report-form .admin-form-grid { margin: 0; }
 .evangelism-report-status { margin: 0; color: #566578; font-size: 11px; }
 .department-workspace-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.department-workspace-grid { grid-template-columns: 1fr; }
 .department-workspace-menu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .department-workspace-menu-item { min-height: 36px; padding: 8px 12px; border: 1px solid #dfe9e1; border-radius: 8px; color: #28643c; background: #f6faf7; cursor: pointer; font-size: 10px; font-weight: 650; }
 .department-workspace-menu-item:hover,.department-workspace-menu-item.is-active { border-color: #75a982; background: #edf7ee; }

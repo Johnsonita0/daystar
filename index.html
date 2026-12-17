@@ -31,9 +31,12 @@
         document.title = `${app.name} | RCCG Daystar Parish`
         const appleTouchIcon = document.querySelector('link[rel="apple-touch-icon"]')
         if (appleTouchIcon) {
-          appleTouchIcon.href = app.name === 'Daystar Carol Service'
-            ? '/logo/carol-icon-192.png'
-            : '/logo/app-icon-192.png'
+          const christmas = new Date().getMonth() === 11
+          appleTouchIcon.href = christmas
+            ? '/logo/christmas-app-icon-192.png'
+            : (app.name === 'Daystar Carol Service'
+              ? '/logo/carol-icon-192.png'
+              : '/logo/app-icon-192.png')
         }
         const appleMeta = (name, content) => {
           const meta = document.createElement('meta')

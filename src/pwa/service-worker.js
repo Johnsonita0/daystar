@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daystar-connect-shell-v12'
+const CACHE_NAME = 'daystar-connect-shell-v13'
 const PUBLIC_CONTENT_CACHE = 'daystar-connect-public-v1'
 const APP_SHELL = [
   '/',
@@ -8,6 +8,10 @@ const APP_SHELL = [
   '/manifest-worker.webmanifest',
   '/manifest-member.webmanifest',
   '/manifest-carol.webmanifest',
+  '/manifest-christmas-member.webmanifest',
+  '/manifest-christmas-worker.webmanifest',
+  '/manifest-christmas-admin.webmanifest',
+  '/manifest-christmas-carol.webmanifest',
   '/status-pages.css',
   '/offline.html',
   '/logo/logo%201.png',
@@ -16,6 +20,8 @@ const APP_SHELL = [
   '/logo/app-icon-512.png',
   '/logo/carol-icon-192.png',
   '/logo/carol-icon-512.png',
+  '/logo/christmas-app-icon-192.png',
+  '/logo/christmas-app-icon-512.png',
 ]
 const CAROL_IMAGES = [
   '/carol/im1.jpg',
@@ -60,7 +66,11 @@ self.addEventListener('push', (event) => {
 
   const targetUrl = typeof notification.url === 'string' ? notification.url : '/app/'
   const isCarolNotification = /^\/carol(?:\/|$)/.test(targetUrl)
-  const icon = isCarolNotification ? '/logo/carol-icon-192.png' : '/logo/app-icon-192.png'
+  const now = new Date()
+  const isChristmasSeason = now.getMonth() === 11
+  const icon = isChristmasSeason
+    ? '/logo/christmas-app-icon-192.png'
+    : (isCarolNotification ? '/logo/carol-icon-192.png' : '/logo/app-icon-192.png')
   event.waitUntil(self.registration.showNotification(
     typeof notification.title === 'string'
       ? notification.title
@@ -70,6 +80,9 @@ self.addEventListener('push', (event) => {
       icon,
       badge: icon,
       tag: typeof notification.tag === 'string' ? notification.tag : 'daystar-update',
+      renotify: true,
+      vibrate: [150, 100, 150],
+      requireInteraction: false,
       data: { url: typeof notification.url === 'string' ? notification.url : '/app/' },
     },
   ))

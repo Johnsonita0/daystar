@@ -21,6 +21,19 @@ const appProfiles = {
   },
 }
 
+function isChristmasSeason(date = new Date()) {
+  return date.getMonth() === 11
+}
+
+function seasonalManifest(profile) {
+  if (!isChristmasSeason()) return profile.manifest
+  if (profile === appProfiles.carol) return '/manifest-christmas-carol.webmanifest'
+  if (profile === appProfiles.admin) return '/manifest-christmas-admin.webmanifest'
+  if (profile === appProfiles.worker) return '/manifest-christmas-worker.webmanifest'
+  if (profile === appProfiles.member) return '/manifest-christmas-member.webmanifest'
+  return profile.manifest
+}
+
 export function getPwaProfile(pathname) {
   if (pathname === '/carol' || pathname.startsWith('/carol/')) return appProfiles.carol
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return appProfiles.admin
@@ -45,11 +58,15 @@ function updateMeta(name, content, enabled) {
 
 export function applyPwaProfile(pathname) {
   const profile = getPwaProfile(pathname)
-  const appleTouchIcon = document.querySelector('link[rel="apple-touch-icon"]')
-  if (appleTouchIcon) {
-    appleTouchIcon.href = profile?.name === appProfiles.carol.name
+  const manifest = profile ? seasonalManifest(profile) : null
+  const appleIcon = isChristmasSeason()
+    ? '/logo/christmas-app-icon-192.png'
+    : profile?.name === appProfiles.carol.name
       ? '/logo/carol-icon-192.png'
       : '/logo/app-icon-192.png'
+  const appleTouchIcon = document.querySelector('link[rel="apple-touch-icon"]')
+  if (appleTouchIcon) {
+    appleTouchIcon.href = appleIcon
   }
   let manifestLink = document.querySelector('link[rel="manifest"]')
   if (!profile) {
@@ -60,7 +77,7 @@ export function applyPwaProfile(pathname) {
       manifestLink.rel = 'manifest'
       document.head.appendChild(manifestLink)
     }
-    manifestLink.href = profile.manifest
+    manifestLink.href = manifest
   }
 
   document.title = profile?.title ?? 'RCCG Daystar Parish | Faith. Family. Fellowship.'

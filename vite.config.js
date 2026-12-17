@@ -24,6 +24,22 @@ const pwaFiles = {
     fileName: 'manifest-carol.webmanifest',
     contentType: 'application/manifest+json; charset=utf-8',
   },
+  '/manifest-christmas-member.webmanifest': {
+    fileName: 'manifest-christmas-member.webmanifest',
+    contentType: 'application/manifest+json; charset=utf-8',
+  },
+  '/manifest-christmas-worker.webmanifest': {
+    fileName: 'manifest-christmas-worker.webmanifest',
+    contentType: 'application/manifest+json; charset=utf-8',
+  },
+  '/manifest-christmas-admin.webmanifest': {
+    fileName: 'manifest-christmas-admin.webmanifest',
+    contentType: 'application/manifest+json; charset=utf-8',
+  },
+  '/manifest-christmas-carol.webmanifest': {
+    fileName: 'manifest-christmas-carol.webmanifest',
+    contentType: 'application/manifest+json; charset=utf-8',
+  },
   '/service-worker.js': {
     fileName: 'service-worker.js',
     contentType: 'application/javascript; charset=utf-8',
