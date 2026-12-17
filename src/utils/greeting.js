@@ -8,3 +8,9 @@ export function getTimeGreeting(date = new Date()) {
 export function getDisplayName(user) {
   return user?.displayName?.trim() || 'Daystar family'
 }
+
+export function getSurname(user) {
+  const displayName = getDisplayName(user)
+  const nameParts = displayName.split(/\s+/).filter(Boolean)
+  return nameParts.length > 1 ? nameParts[nameParts.length - 1] : nameParts[0] || 'Daystar family'
+}

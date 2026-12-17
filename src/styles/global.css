@@ -72,6 +72,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid #75b887; outline-offs
   position: sticky; top: 0; z-index: 2; height: 68px; display: flex; align-items: center; justify-content: space-between;
   padding: 0 42px; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--border); backdrop-filter: blur(12px);
 }
+.topbar-greeting { display: grid; min-width: 180px; gap: 3px; }
+.topbar-greeting strong { color: #34445a; font-size: 12px; }
+.topbar-greeting small { color: #8792a0; font-size: 9px; }
 .breadcrumb { display: flex; align-items: center; gap: 9px; color: #929cac; font-size: 11px; }
 .mobile-brand { display: none; }
 .breadcrumb svg { color: #b0b8c4; }
@@ -323,8 +326,12 @@ h1, h2, h3, p { margin-top: 0; }
   .main-column { margin-left: 0; }
   .topbar { height: 58px; padding: 0 21px; }
   .breadcrumb { display: none; }
-  .mobile-brand { display: block; width: 43px; height: 43px; overflow: hidden; }
-  .mobile-brand img { width: 100%; height: 100%; object-fit: contain; }
+  .topbar-greeting { display: none; }
+  .mobile-brand { display: flex; width: auto; height: 43px; align-items: center; gap: 8px; overflow: visible; color: inherit; text-decoration: none; }
+  .mobile-brand img { width: 43px; height: 43px; flex: 0 0 43px; object-fit: contain; }
+  .mobile-brand-context { display: grid; min-width: 0; gap: 2px; }
+  .mobile-brand-context strong { max-width: 150px; overflow: hidden; color: #34445a; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-brand-context small { color: #8792a0; font-size: 9px; }
   .member-badge { display: none; }
   .topbar-actions { gap: 12px; }
   .page-content { padding: 29px 21px 88px; }

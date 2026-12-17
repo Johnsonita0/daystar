@@ -6,7 +6,7 @@ import {
   markAllAppNotificationsRead,
   markAppNotificationRead,
 } from '../services/api.js'
-import { getDisplayName } from '../utils/greeting.js'
+import { getDisplayName, getSurname, getTimeGreeting } from '../utils/greeting.js'
 
 const navigationByRole = {
   member: {
@@ -153,6 +153,7 @@ export default function AppShell({
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const [topbarTime, setTopbarTime] = useState(() => new Date())
   const profileMenuRef = useRef(null)
   const {
     notifications,
@@ -176,6 +177,11 @@ export default function AppShell({
       setIsRefreshing(false)
     }
   }
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setTopbarTime(new Date()), 30000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     if (!notificationsOpen) return undefined
@@ -208,20 +214,22 @@ export default function AppShell({
     onNavigate(navigation.homePage)
   }
 
+  function formatNotificationTime(value) {
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) return 'Recently'
+    return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+  }
+
   function openNotification(notification) {
+    if (!notification || typeof notification !== 'object') return
     if (!notification.read) {
       markNotificationRead(notification.id)
-      if (notification.persistent) {
+      if (notification.persistent && typeof notification.id === 'string' && /^[0-9a-f-]{36}$/i.test(notification.id)) {
         markAppNotificationRead(notification.id, accessToken).catch((error) => {
           notifyToast(error.message || 'The notification could not be marked as read.', 'error')
         })
       }
 
-      function formatNotificationTime(value) {
-        const date = new Date(value)
-        if (Number.isNaN(date.getTime())) return 'Recently'
-        return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
-      }
     }
     const availablePages = [
       navigation.homePage,
@@ -285,7 +293,19 @@ export default function AppShell({
         <header className="topbar">
           <a className="mobile-brand" href="#" onClick={goHome}>
             <img src="/logo/logo%202.png" alt="Daystar Connect" />
+            <span className="mobile-brand-context">
+              <strong>{getTimeGreeting(topbarTime)}, {getSurname(user)}</strong>
+              <small>
+                {new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).format(topbarTime)} · {new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(topbarTime)}
+              </small>
+            </span>
           </a>
+          <div className="topbar-greeting">
+            <strong>{getTimeGreeting(topbarTime)}, {getSurname(user)}</strong>
+            <small>
+              {new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).format(topbarTime)} · {new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(topbarTime)}
+            </small>
+          </div>
           <div className="breadcrumb">
             <span>RCCG Daystar Parish</span>
             <Icon name="chevron" size={15} />
