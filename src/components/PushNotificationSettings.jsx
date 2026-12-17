@@ -172,6 +172,7 @@ export default function PushNotificationSettings({ accessToken, promptOnly = fal
 
   if (promptOnly) {
     if (loading || !configuration?.enabled || enabled || unsupported) return null
+    if (Notification.permission === 'denied') return null
 
     const permissionBlocked = Notification.permission === 'denied'
     const needsHomeScreenInstall = isIosDevice() && !isStandaloneApp()

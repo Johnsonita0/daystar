@@ -133,6 +133,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid #75b887; outline-offs
 h1, h2, h3, p { margin-top: 0; }
 .welcome-row h1, .coming-soon h1 { margin: 9px 0 5px; color: var(--navy); font: 700 25px 'Segoe UI', Arial, sans-serif; letter-spacing: -.045em; }
 .welcome-row p { margin-bottom: 0; color: #7d8999; font-size: 13px; }
+.member-dashboard-quick-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 18px 0 22px; }
+.member-dashboard-quick-grid button { display: grid; min-height: 104px; place-items: center; align-content: center; gap: 8px; padding: 12px 8px; border: 1px solid #e4ebe6; border-radius: 10px; color: #35445a; background: #fff; cursor: pointer; }
+.member-dashboard-quick-grid button:hover { border-color: #a9cdb2; background: #f8fbf8; }
+.member-dashboard-action-icon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; color: #197746; background: #eef7f0; }
+.member-dashboard-action-icon-gold { color: #9a7432; background: #fbf4e4; }
+.member-dashboard-quick-grid strong { min-height: 30px; font-size: 10px; line-height: 1.25; text-align: center; }
 .welcome-mark { display: flex; align-items: center; gap: 9px; padding: 7px 12px; border: 1px solid #e8ebf1; border-radius: 28px; color: #c1964b; background: #fff; }
 .welcome-mark img { width: 42px; height: 42px; object-fit: contain; }
 .welcome-mark small { color: #788496; font-size: 7px; font-weight: 700; line-height: 1.3; letter-spacing: .1em; }
@@ -333,6 +339,8 @@ h1, h2, h3, p { margin-top: 0; }
   .business-art { height: 84px; }
 }
 @media (max-width: 620px) {
+  .member-dashboard-quick-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+  .member-dashboard-quick-grid button { min-height: 94px; }
   .topbar { padding: 0 16px; }
   .notification-modal-backdrop { padding: 67px 12px 12px; }
   .notification-modal { max-height: calc(100vh - 82px); }

@@ -145,6 +145,18 @@ export function sendPushTest(accessToken) {
   })
 }
 
+export function fetchMemberFormDetails(accessToken, { signal } = {}) {
+  return request('/profile/form-details', { accessToken, signal })
+}
+
+export function updateMemberFormDetails(details, accessToken) {
+  return request('/profile/form-details', {
+    method: 'PATCH',
+    body: details,
+    accessToken,
+  })
+}
+
 export function fetchAppNotifications(accessToken, { signal } = {}) {
   return request('/notifications', { accessToken, signal })
 }

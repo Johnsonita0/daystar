@@ -54,7 +54,7 @@ export default function PasswordSetupPage() {
           {completed ? (
             <>
               <h2>Password set</h2>
-              <p className="auth-intro">Your password is ready. Sign in to continue to Daystar Connect.</p>
+              <p className="auth-intro">Your temporary password has been replaced. Your new password is active, and you can now sign in to Daystar Connect.</p>
               <a className="button button-primary auth-submit" href="/app/signin">Go to sign in</a>
             </>
           ) : (

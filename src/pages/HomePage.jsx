@@ -70,8 +70,6 @@ export default function HomePage({
 
   return (
     <div className="dashboard">
-      <AdsBoard onNavigate={onNavigate} />
-      <ParishAnnouncement onNavigate={onNavigate} returnPage="Home" />
       <section className="welcome-row">
         <div>
           <span className="eyebrow"><span className="eyebrow-dot" /> YOUR PARISH</span>
@@ -79,9 +77,21 @@ export default function HomePage({
           <p>Stay connected. Grow in faith.</p>
         </div>
       </section>
+      <AdsBoard onNavigate={onNavigate} />
+      <ParishAnnouncement onNavigate={onNavigate} returnPage="Home" />
+
+      <section className="member-dashboard-quick-grid" aria-label="Member quick actions">
+        <button type="button" onClick={() => onNavigate('Sermons')}><span className="member-dashboard-action-icon"><Icon name="bible" size={20} /></span><strong>Sermons</strong></button>
+        <button type="button" onClick={() => onNavigate('Events')}><span className="member-dashboard-action-icon"><Icon name="events" size={20} /></span><strong>Events</strong></button>
+        <button type="button" onClick={() => onNavigate('Offering')}><span className="member-dashboard-action-icon"><Icon name="offering" size={20} /></span><strong>Giving</strong></button>
+        <button type="button" onClick={() => onNavigate('Department Management')}><span className="member-dashboard-action-icon member-dashboard-action-icon-gold"><Icon name="community" size={20} /></span><strong>Prayer<br />Requests</strong></button>
+        <button type="button" onClick={() => onNavigate('Bible')}><span className="member-dashboard-action-icon"><Icon name="bible" size={20} /></span><strong>Bible</strong></button>
+        <button type="button" onClick={() => onNavigate('Community')}><span className="member-dashboard-action-icon"><Icon name="community" size={20} /></span><strong>Groups</strong></button>
+        <button type="button" onClick={() => onNavigate('My Profile')}><span className="member-dashboard-action-icon"><Icon name="profile" size={20} /></span><strong>Attendance</strong></button>
+        <button type="button" onClick={() => onNavigate('My Profile')}><span className="member-dashboard-action-icon"><Icon name="profile" size={20} /></span><strong>My Profile</strong></button>
+      </section>
 
       <BirthdayGreeting user={user} destination="Home" />
-      <TodayBirthdayCelebrations accessToken={accessToken} onOpenCelebrant={onOpenBirthdayDiscussion} />
       <RecentBirthdayComments
         accessToken={accessToken}
         onOpenCelebrant={onOpenBirthdayDiscussion}
@@ -127,6 +137,7 @@ export default function HomePage({
       <div className="lower-grid">
         <section className="events-section">
           <SectionHeading title="Upcoming programmes" action="All events" onClick={() => onNavigate('Events')} />
+          <TodayBirthdayCelebrations accessToken={accessToken} onOpenCelebrant={onOpenBirthdayDiscussion} />
           {dashboard.events.map((event, index) => (
             <button className={`event-card${index ? ' event-card-secondary' : ''}`} key={event.title} onClick={() => onNavigate('Events')}>
               <span className={`event-calendar${event.tone === 'teal' ? ' event-calendar-teal' : ''}`}>

@@ -265,9 +265,40 @@ function AdminOverview({
         <article className="admin-metric-card">
           <span className="admin-metric-icon admin-metric-icon-red"><Icon name="business" size={19} /></span>
           <span className="admin-metric-value">{dashboard.metrics.pendingAds.toLocaleString()}</span>
-          <span className="admin-metric-label">Business adverts awaiting review</span>
+          <span className="admin-metric-label">Pending adverts</span>
+        </article>
+        <article className="admin-metric-card">
+          <span className="admin-metric-icon admin-metric-icon-gold"><Icon name="community" size={19} /></span>
+          <span className="admin-metric-value">{dashboard.metrics.departments.toLocaleString()}</span>
+          <span className="admin-metric-label">Departments</span>
         </article>
       </section>}
+
+      {section === 'Overview' && (
+        <section className="admin-overview-chart" aria-labelledby="admin-growth-chart-title">
+          <header className="admin-section-heading">
+            <div><span className="eyebrow">PARISH OVERVIEW</span><h2 id="admin-growth-chart-title">Member distribution</h2></div>
+            <span className="admin-feature-count">This month</span>
+          </header>
+          <div className="admin-overview-chart-bars">
+            {[
+              ['Members', dashboard.metrics.members, '#197746'],
+              ['Workers', dashboard.metrics.workers, '#74a98a'],
+              ['New members', dashboard.metrics.newMembers, '#d8b66a'],
+              ['Departments', dashboard.metrics.departments, '#2f5f86'],
+            ].map(([label, value, color]) => {
+              const max = Math.max(dashboard.metrics.members, dashboard.metrics.workers, dashboard.metrics.newMembers, dashboard.metrics.departments, 1)
+              return (
+                <div className="admin-overview-chart-item" key={label}>
+                  <span>{value.toLocaleString()}</span>
+                  <div><i style={{ height: `${Math.max(12, (value / max) * 100)}%`, background: color }} /></div>
+                  <small>{label}</small>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
 
       <div className={`admin-content-grid${section === 'Overview' ? '' : ' admin-content-grid-full'}`}>
         <section className="admin-queue-section">

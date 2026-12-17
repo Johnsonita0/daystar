@@ -11,11 +11,13 @@ import {
   createBirthdayPhotoUploadUrl,
   createProfilePhotoUploadUrl,
   fetchMemberGallery,
+  fetchMemberFormDetails,
   fetchSmsPreference,
   saveProfileBirthday,
   saveBirthdayPhoto,
   saveProfilePhoto,
   saveSmsPreference,
+  updateMemberFormDetails,
   uploadSignedImage,
 } from '../services/api.js'
 import '../styles/photo-gallery.css'
@@ -57,6 +59,8 @@ export default function MemberProfilePage({
   const [smsPreferenceError, setSmsPreferenceError] = useState('')
   const [smsPreferenceReloadToken, setSmsPreferenceReloadToken] = useState(0)
   const [activeModal, setActiveModal] = useState('')
+  const [formDetails, setFormDetails] = useState(null)
+  const [formDetailsLoading, setFormDetailsLoading] = useState(false)
   const modalCloseRef = useRef(null)
   const profileItems = [
     { label: 'Full name', complete: Boolean(user.displayName) },
@@ -66,6 +70,7 @@ export default function MemberProfilePage({
   ]
   const completedProfileItems = profileItems.filter((item) => item.complete).length
   const activeModalTitle = {
+    'registration-details': 'Registration details',
     'profile-photo': 'Profile photo',
     'profile-birthday': 'Birthday reminders',
     'sms-preferences': 'Parish SMS preferences',
@@ -254,6 +259,13 @@ export default function MemberProfilePage({
     setNotice('')
     setSmsPreferenceError('')
     setActiveModal(modal)
+    if (modal === 'registration-details') {
+      setFormDetailsLoading(true)
+      fetchMemberFormDetails(accessToken)
+        .then((data) => setFormDetails(data.submission))
+        .catch((error) => setActionError(error.message))
+        .finally(() => setFormDetailsLoading(false))
+    }
   }
 
   function closeModal() {
@@ -261,6 +273,24 @@ export default function MemberProfilePage({
     setProfilePhoto(null)
     setBirthdayPhoto(null)
     setGalleryPhoto(null)
+  }
+
+  async function saveRegistrationDetails(event) {
+    event.preventDefault()
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      const details = Object.fromEntries(new FormData(event.currentTarget).entries())
+      const saved = await updateMemberFormDetails(details, accessToken)
+      setFormDetails(saved.submission)
+      setNotice('Profile details updated successfully.')
+      window.setTimeout(() => closeModal(), 700)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -348,6 +378,13 @@ export default function MemberProfilePage({
 
       <section className="settings-control-list" aria-label="Profile controls">
         {user.role !== 'admin' && (
+          <button className="settings-control-row" type="button" onClick={() => openModal('registration-details')}>
+            <span className="settings-control-icon"><Icon name="profile" size={19} /></span>
+            <span className="settings-control-copy"><strong>Registration details</strong><small>View and update the details submitted during registration</small></span>
+            <Icon name="chevron" size={18} />
+          </button>
+        )}
+        {user.role !== 'admin' && (
           <div className="settings-control-row profile-control-photo-row">
             <span className="settings-control-icon"><Icon name="profile" size={19} /></span>
             <span className="settings-control-copy"><strong>Profile photo</strong><small>Update the photo shown on your member profile</small></span>
@@ -412,6 +449,53 @@ export default function MemberProfilePage({
 
             {actionError && <p className="settings-error" role="alert">{actionError}</p>}
             {notice && <p className="settings-notice" role="status">{notice}</p>}
+
+            {activeModal === 'registration-details' && (
+              formDetailsLoading ? (
+                <p className="settings-modal-form">Loading registration details…</p>
+              ) : (
+                <form className="settings-modal-form profile-details-modal-form" onSubmit={saveRegistrationDetails}>
+                  <div className="admin-form-grid">
+                    <label className="admin-field"><span>Full name</span><input name="fullName" required maxLength={200} defaultValue={formDetails?.fullName || user.displayName || ''} /></label>
+                    <label className="admin-field"><span>Title</span><input name="title" maxLength={30} defaultValue={formDetails?.title || ''} /></label>
+                    <label className="admin-field"><span>Gender</span><input name="gender" maxLength={30} defaultValue={formDetails?.gender || ''} /></label>
+                    <label className="admin-field"><span>Date of birth</span><input name="birthDate" type="date" max={new Date().toISOString().slice(0,10)} defaultValue={formDetails?.birthDate || user.birthDate || ''} /></label>
+                    <label className="admin-field"><span>Place of birth</span><input name="placeOfBirth" maxLength={300} defaultValue={formDetails?.placeOfBirth || ''} /></label>
+                    <label className="admin-field"><span>SMS phone</span><input name="smsPhone" maxLength={30} defaultValue={formDetails?.smsPhone || user.phone || ''} /></label>
+                    <label className="admin-field"><span>WhatsApp number</span><input name="whatsappPhone" maxLength={30} defaultValue={formDetails?.whatsappPhone || ''} /></label>
+                    <label className="admin-field"><span>Email address</span><input name="email" type="email" maxLength={254} defaultValue={formDetails?.email || user.email || ''} /></label>
+                    <label className="admin-field admin-field-wide"><span>Residential address</span><input name="residentialAddress" maxLength={500} defaultValue={formDetails?.residentialAddress || ''} /></label>
+                    <label className="admin-field"><span>Nearest bus stop / landmark</span><input name="landmark" maxLength={300} defaultValue={formDetails?.landmark || ''} /></label>
+                    <label className="admin-field"><span>Hometown</span><input name="hometown" maxLength={300} defaultValue={formDetails?.hometown || ''} /></label>
+                    <label className="admin-field"><span>State of origin / LGA</span><input name="stateOfOrigin" maxLength={300} defaultValue={formDetails?.stateOfOrigin || ''} /></label>
+                    <label className="admin-field"><span>Country</span><input name="country" maxLength={100} defaultValue={formDetails?.country || ''} /></label>
+                    <label className="admin-field"><span>Occupation / profession</span><input name="occupation" maxLength={300} defaultValue={formDetails?.occupation || ''} /></label>
+                    <label className="admin-field"><span>Marital status</span><input name="maritalStatus" maxLength={100} defaultValue={formDetails?.maritalStatus || ''} /></label>
+                    <label className="admin-field"><span>Spouse name / contact</span><input name="spouseName" maxLength={300} defaultValue={formDetails?.spouseName || ''} /></label>
+                    <label className="admin-field"><span>Wedding anniversary</span><input name="weddingAnniversary" maxLength={100} defaultValue={formDetails?.weddingAnniversary || ''} /></label>
+                    <label className="admin-field admin-field-wide"><span>Children</span><textarea name="children" rows={3} maxLength={1000} defaultValue={formDetails?.children || ''} /></label>
+                    <label className="admin-field admin-field-wide"><span>Emergency contact</span><textarea name="emergencyContact" rows={3} maxLength={1000} defaultValue={formDetails?.emergencyContact || ''} /></label>
+                    <label className="admin-field admin-field-wide"><span>Spiritual milestones</span><textarea name="spiritualMilestones" rows={3} maxLength={1000} defaultValue={formDetails?.spiritualMilestones || ''} /></label>
+                    <label className="admin-field"><span>Joined RCCG / Daystar date</span><input name="joinedRccgDate" maxLength={100} defaultValue={formDetails?.joinedRccgDate || ''} /></label>
+                    <label className="admin-field"><span>Department / ministry</span><input name="departments" maxLength={500} defaultValue={formDetails?.departments || ''} /></label>
+                    <label className="admin-field admin-field-wide"><span>Employer and position</span><textarea name="employer" rows={3} maxLength={500} defaultValue={formDetails?.employer || ''} /></label>
+                    <label className="admin-field admin-field-wide"><span>Academic / professional qualifications</span><textarea name="qualifications" rows={3} maxLength={1000} defaultValue={formDetails?.qualifications || ''} /></label>
+                    <label className="admin-field"><span>Former religion / church</span><input name="formerReligion" maxLength={300} defaultValue={formDetails?.formerReligion || ''} /></label>
+                    <label className="admin-field admin-field-wide"><span>Bible college / discipleship school</span><textarea name="bibleCollege" rows={3} maxLength={1000} defaultValue={formDetails?.bibleCollege || ''} /></label>
+                    <label className="admin-field admin-field-wide"><span>WIT completion</span><textarea name="witCompletion" rows={2} maxLength={1000} defaultValue={formDetails?.witCompletion || ''} /></label>
+                    <label className="admin-field"><span>Ordination level</span><input name="ordinationLevel" maxLength={300} defaultValue={formDetails?.ordinationLevel || ''} /></label>
+                    <label className="admin-field"><span>Type of marriage</span><input name="marriageType" maxLength={300} defaultValue={formDetails?.marriageType || ''} /></label>
+                    <label className="admin-field admin-field-wide"><span>Previous marriage / children outside wedlock</span><textarea name="previousMarriage" rows={3} maxLength={1000} defaultValue={formDetails?.previousMarriage || ''} /></label>
+                    <label className="admin-field admin-field-wide"><span>Previous church service</span><textarea name="previousChurch" rows={3} maxLength={500} defaultValue={formDetails?.previousChurch || ''} /></label>
+                    <label className="admin-field admin-field-wide"><span>Reason for serving</span><textarea name="serviceReason" rows={4} maxLength={2000} defaultValue={formDetails?.serviceReason || ''} /></label>
+                    <label className="admin-field admin-field-wide"><span>Next of kin / relationship / contact</span><textarea name="nextOfKin" rows={3} maxLength={1000} defaultValue={formDetails?.nextOfKin || ''} /></label>
+                  </div>
+                  <button className="button button-primary" disabled={busy} type="submit">
+                    {busy ? 'Saving…' : 'Update profile'}
+                  </button>
+                </form>
+              )
+            )}
 
             {activeModal === 'profile-photo' && user.role !== 'admin' && (
               <form className="settings-modal-form" id="profile-photo" onSubmit={changeProfilePhoto}>
