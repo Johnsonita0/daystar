@@ -79,6 +79,15 @@ const slides = [
   },
 ]
 
+function shuffleSlides(items) {
+  const shuffled = [...items]
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1))
+    ;[shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]]
+  }
+  return shuffled
+}
+
 const joyToTheWorld = {
   title: 'Joy to the World!',
   verses: [
@@ -561,6 +570,7 @@ function ProgrammeContent({ item, translation, onTranslationChange }) {
 
 export default function CarolProgramPage() {
   const [activeTab, setActiveTab] = useState('home')
+  const [carouselSlides] = useState(() => shuffleSlides(slides))
   const [activeSlide, setActiveSlide] = useState(0)
   const [selectedItem, setSelectedItem] = useState(null)
   const [isPaused, setIsPaused] = useState(false)
@@ -569,13 +579,13 @@ export default function CarolProgramPage() {
   useEffect(() => {
     if (isPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
     const timer = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % slides.length)
+      setActiveSlide((current) => (current + 1) % carouselSlides.length)
     }, 5000)
     return () => window.clearInterval(timer)
-  }, [isPaused])
+  }, [isPaused, carouselSlides.length])
 
   function changeSlide(direction) {
-    setActiveSlide((current) => (current + direction + slides.length) % slides.length)
+    setActiveSlide((current) => (current + direction + carouselSlides.length) % carouselSlides.length)
   }
 
   function handleProgrammeSelect(item, index) {
@@ -606,7 +616,7 @@ export default function CarolProgramPage() {
         {activeTab === 'home' && (
           <section className="carol-home" aria-label="Cultural Carol home">
             <div className="carol-hero">
-              {slides.map((slide, index) => (
+              {carouselSlides.map((slide, index) => (
                 <img
                   key={slide.image}
                   className={`carol-hero-image${index === activeSlide ? ' is-active' : ''}`}
@@ -620,9 +630,9 @@ export default function CarolProgramPage() {
               <div className="carol-hero-copy" key={activeSlide}>
                 <span className="carol-eyebrow"><i /> RCCG DAYSTAR PARISH <i /></span>
                 <p className="carol-hero-kicker">CULTURAL CAROL 2026</p>
-                <span className="carol-hero-tag">{slides[activeSlide].tag}</span>
+                <span className="carol-hero-tag">{carouselSlides[activeSlide].tag}</span>
                 <h1>Good Tidings<br />of Great Joy</h1>
-                <p className="carol-hero-caption">{slides[activeSlide].label}</p>
+                <p className="carol-hero-caption">{carouselSlides[activeSlide].label}</p>
                 <p className="carol-hero-date">SUNDAY, 20 DECEMBER · 9:00 AM</p>
                 <button type="button" className="carol-hero-cta" onClick={() => setActiveTab('programme')}>
                   Explore the programme <span aria-hidden="true">→</span>
@@ -631,7 +641,7 @@ export default function CarolProgramPage() {
               <div className="carol-carousel-controls">
                 <button type="button" onClick={() => changeSlide(-1)} aria-label="Previous photo">‹</button>
                 <div className="carol-slide-dots" role="group" aria-label="Choose a photo">
-                  {slides.map((slide, index) => (
+                  {carouselSlides.map((slide, index) => (
                     <button
                       type="button"
                       key={slide.image}
@@ -643,7 +653,7 @@ export default function CarolProgramPage() {
                   ))}
                 </div>
                 <span className="carol-slide-count">
-                  {String(activeSlide + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
+                  {String(activeSlide + 1).padStart(2, '0')} / {String(carouselSlides.length).padStart(2, '0')}
                 </span>
                 <button
                   type="button"
