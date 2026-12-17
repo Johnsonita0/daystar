@@ -29,6 +29,7 @@ import MorePage from './pages/MorePage.jsx'
 import OfferingPage from './pages/OfferingPage.jsx'
 import SplashPage from './pages/SplashPage.jsx'
 import WorkerDashboard from './pages/WorkerDashboard.jsx'
+import PrayerRequestsPage from './pages/PrayerRequestsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import Icon from './components/Icon.jsx'
 import { notifyToast, ToastProvider, useNotifications } from './components/Toast.jsx'
@@ -119,6 +120,7 @@ const pageTitles = {
   Settings: 'Settings',
   Offering: 'Offering',
   'Department Management': 'Department management',
+  'Prayer Requests': 'Prayer requests',
   'Birthday Discussion': 'Birthday discussion',
 }
 
@@ -846,6 +848,8 @@ function AppContent() {
     page = <DepartmentManagementPage accessToken={accessToken} />
   } else if (activePage === 'Department Workspace' && ['member', 'worker'].includes(user.role)) {
     page = <DepartmentWorkspacePage accessToken={accessToken} onNavigate={onNavigate} />
+  } else if (activePage === 'Prayer Requests' && ['member', 'worker', 'admin'].includes(user.role)) {
+    page = <PrayerRequestsPage accessToken={accessToken} user={user} />
   } else if (activePage === 'Evangelism Report' && user.role === 'worker') {
     page = <WorkerEvangelismReport accessToken={accessToken} />
   } else if (activePage === 'My Profile') {

@@ -6,7 +6,20 @@
 .worker-next-phase > span { color: #287447; font-size: 9px; font-weight: 700; letter-spacing: .13em; }
 .worker-next-phase h2 { margin: 9px 0 6px; color: #2b3a4e; font: 700 17px 'Segoe UI',Arial,sans-serif; }
 .worker-next-phase p { margin: 0; color: #7d8999; font-size: 11px; line-height: 1.6; }
+.worker-department-overview { padding: 18px; border: 1px solid #e5ece6; border-radius: 8px; background: #fff; }
+.worker-department-overview > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.worker-department-overview header span { color: #287447; font-size: 9px; font-weight: 700; }
+.worker-department-overview h2 { margin: 4px 0 0; color: #2b3a4e; font-size: 17px; }
+.worker-department-overview > p { margin: 0; color: #7d8999; font-size: 11px; }
+.worker-department-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.worker-department-card { display: grid; min-height: 92px; align-content: start; gap: 5px; padding: 12px; border: 1px solid #edf1ee; border-radius: 8px; color: #34445a; background: #fbfcfb; text-align: left; cursor: pointer; }
+.worker-department-card:hover { border-color: #b9d7c2; background: #f5faf6; }
+.worker-department-card strong { font-size: 12px; }
+.worker-department-card span { color: #287447; font-size: 9px; text-transform: capitalize; }
+.worker-department-card small { color: #7d8999; font-size: 9px; line-height: 1.45; }
 @media (max-width: 620px) {
   .worker-welcome h1 { font-size: 21px; }
   .worker-next-phase { padding: 18px; }
+  .worker-department-grid { grid-template-columns: 1fr; }
+  .worker-department-overview { padding: 14px; }
 }

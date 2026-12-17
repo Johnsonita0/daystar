@@ -22,6 +22,7 @@ const navigationByRole = {
       { label: 'Workspace', icon: 'workspace', description: 'Your parish tools and saved activity' },
       { label: 'Department Workspace', icon: 'community', description: 'Operations menus for your departments' },
       { label: 'Community', icon: 'community', description: 'Parish community' },
+      { label: 'Prayer Requests', icon: 'community', description: 'Submit and manage prayer requests' },
       { label: 'Events', icon: 'events', description: 'Programmes and registration' },
       { label: 'Announcements', icon: 'announcements', description: 'Updates from the parish' },
       { label: 'Sermons', icon: 'bible', description: 'Read published sermons' },
@@ -62,6 +63,7 @@ const navigationByRole = {
     more: [
       { label: 'Department Workspace', icon: 'community', description: 'Operations menus for your departments' },
       { label: 'Community', icon: 'community', description: 'Parish community' },
+      { label: 'Prayer Requests', icon: 'community', description: 'Submit and manage prayer requests' },
       { label: 'Offering', icon: 'offering', description: 'View parish offering account details' },
       { label: 'Department Management', icon: 'community', description: 'Department controls for Heads of Department' },
       { label: 'Events', icon: 'events', description: 'Programmes and registration' },
@@ -94,6 +96,7 @@ const navigationByRole = {
       { label: 'Visit Planner', icon: 'events', description: 'Review prospective visitor requests' },
       { label: 'Departments', icon: 'community', description: 'Manage department members and leaders' },
       { label: 'Community', icon: 'community', description: 'Join birthday discussions and private group chats' },
+      { label: 'Prayer Requests', icon: 'community', description: 'Review and pray for member requests' },
       { label: 'Evangelism Reports', icon: 'community', description: 'Review weekly worker reports and follow up' },
       { label: 'Content', icon: 'bible', description: 'Publish sermons, lessons and devotionals' },
       { label: 'Announcements', icon: 'announcements', description: 'Publish parish updates' },

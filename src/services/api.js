@@ -313,6 +313,26 @@ export function fetchMyDepartmentWorkspaces(accessToken, { signal } = {}) {
   return request('/departments/mine', { accessToken, signal })
 }
 
+export function fetchPrayerRequests(accessToken, { signal } = {}) {
+  return request('/prayer-requests', { accessToken, signal })
+}
+
+export function createPrayerRequest(requestText, isAnonymous, accessToken) {
+  return request('/prayer-requests', {
+    method: 'POST',
+    body: { request: requestText, isAnonymous },
+    accessToken,
+  })
+}
+
+export function updatePrayerRequest(requestId, status, prayerNote, accessToken) {
+  return request(`/prayer-requests/${encodeURIComponent(requestId)}`, {
+    method: 'PATCH',
+    body: { status, prayerNote },
+    accessToken,
+  })
+}
+
 export function fetchMemberGallery(accessToken, { signal } = {}) {
   return request('/profile/gallery', { accessToken, signal })
 }
