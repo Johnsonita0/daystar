@@ -28,7 +28,7 @@ function getTagline(celebrant) {
   return celebrationMessages[messageIndex](celebrant.displayName)
 }
 
-export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant }) {
+export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant, communityMode = false }) {
   const realtimeRefresh = useAppDataRefresh(['user_profiles'])
   const [celebrants, setCelebrants] = useState([])
   const [activeIndex, setActiveIndex] = useState(0)
@@ -124,7 +124,7 @@ export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant
                     type="button"
                     onClick={() => onOpenCelebrant(celebrant.id)}
                   >
-                    Send birthday wishes <Icon name="chevron" size={14} />
+                    {communityMode ? 'View birthdays in Community' : 'Send birthday wishes'} <Icon name="chevron" size={14} />
                   </button>
                 )}
               </div>

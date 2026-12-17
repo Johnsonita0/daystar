@@ -141,7 +141,11 @@ export default function HomePage({
       <div className="lower-grid">
         <section className="events-section">
           <SectionHeading title="Upcoming programmes" action="All events" onClick={() => onNavigate('Events')} />
-          <TodayBirthdayCelebrations accessToken={accessToken} onOpenCelebrant={onOpenBirthdayDiscussion} />
+          <TodayBirthdayCelebrations
+            accessToken={accessToken}
+            onOpenCelebrant={() => onNavigate('Community')}
+            communityMode
+          />
           {dashboard.events.map((event, index) => (
             <button className={`event-card${index ? ' event-card-secondary' : ''}`} key={event.title} onClick={() => onNavigate('Events')}>
               <span className={`event-calendar${event.tone === 'teal' ? ' event-calendar-teal' : ''}`}>
