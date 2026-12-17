@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daystar-connect-shell-v11'
+const CACHE_NAME = 'daystar-connect-shell-v12'
 const PUBLIC_CONTENT_CACHE = 'daystar-connect-public-v1'
 const APP_SHELL = [
   '/',
@@ -14,6 +14,8 @@ const APP_SHELL = [
   '/logo/logo%202.png',
   '/logo/app-icon-192.png',
   '/logo/app-icon-512.png',
+  '/logo/carol-icon-192.png',
+  '/logo/carol-icon-512.png',
 ]
 const CAROL_IMAGES = [
   '/carol/im1.jpg',
@@ -26,6 +28,10 @@ const CAROL_IMAGES = [
   '/carol/im9.jpg',
   '/carol/im10.jpg',
   '/carol/um5.jpg',
+  '/carol/im11.png',
+  '/carol/im12.jpg',
+  '/carol/im13.jpg',
+  '/vid/vid1.mp4',
 ]
 
 async function precacheAppShell() {
@@ -52,12 +58,17 @@ self.addEventListener('push', (event) => {
     console.error('Device notification payload could not be read:', error)
   }
 
+  const targetUrl = typeof notification.url === 'string' ? notification.url : '/app/'
+  const isCarolNotification = /^\/carol(?:\/|$)/.test(targetUrl)
+  const icon = isCarolNotification ? '/logo/carol-icon-192.png' : '/logo/app-icon-192.png'
   event.waitUntil(self.registration.showNotification(
-    typeof notification.title === 'string' ? notification.title : 'Daystar Connect',
+    typeof notification.title === 'string'
+      ? notification.title
+      : (isCarolNotification ? 'Daystar Carol Service' : 'Daystar Connect'),
     {
       body: typeof notification.body === 'string' ? notification.body : 'You have a new Daystar update.',
-      icon: '/logo/app-icon-192.png',
-      badge: '/logo/app-icon-192.png',
+      icon,
+      badge: icon,
       tag: typeof notification.tag === 'string' ? notification.tag : 'daystar-update',
       data: { url: typeof notification.url === 'string' ? notification.url : '/app/' },
     },

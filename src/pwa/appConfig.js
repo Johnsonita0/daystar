@@ -45,6 +45,12 @@ function updateMeta(name, content, enabled) {
 
 export function applyPwaProfile(pathname) {
   const profile = getPwaProfile(pathname)
+  const appleTouchIcon = document.querySelector('link[rel="apple-touch-icon"]')
+  if (appleTouchIcon) {
+    appleTouchIcon.href = profile?.name === appProfiles.carol.name
+      ? '/logo/carol-icon-192.png'
+      : '/logo/app-icon-192.png'
+  }
   let manifestLink = document.querySelector('link[rel="manifest"]')
   if (!profile) {
     manifestLink?.remove()

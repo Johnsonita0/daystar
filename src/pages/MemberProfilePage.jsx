@@ -51,7 +51,7 @@ export default function MemberProfilePage({
   const [birthdayBusy, setBirthdayBusy] = useState(false)
   const [birthdayPhoto, setBirthdayPhoto] = useState(null)
   const [birthdayPhotoBusy, setBirthdayPhotoBusy] = useState(false)
-  const [smsOptIn, setSmsOptIn] = useState(false)
+  const [smsOptIn, setSmsOptIn] = useState(true)
   const [smsPreferenceBusy, setSmsPreferenceBusy] = useState(false)
   const [smsPreferenceLoaded, setSmsPreferenceLoaded] = useState(false)
   const [smsPreferenceError, setSmsPreferenceError] = useState('')

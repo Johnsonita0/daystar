@@ -456,18 +456,12 @@ export default function AdminMembers({ accessToken, user }) {
             ? `Would create worker/member account and assign: ${item.departments.join(', ') || 'no department'}.`
             : '',
       }))
-      const credentialRows = result.report.filter((item) => item.status === 'created').map((item) => ({
-        name: item.name,
-        identifier: item.departments.join(', ') || 'Member account',
-        phone: '',
-        password: item.temporaryPassword,
-      }))
       setImportResults({
         createdCount: result.createdCount,
         failedCount: result.total - result.createdCount,
         results: rows,
       })
-      setCredentials(credentialRows.length ? credentialRows : null)
+      setCredentials(null)
       setNotice(dryRun
         ? `Google Sheet preview: ${result.wouldCreateCount} would be created and ${result.existingCount} already exist.`
         : `Google Sheet import complete: ${result.createdCount} created and ${result.existingCount} already existed.`)
@@ -939,7 +933,7 @@ export default function AdminMembers({ accessToken, user }) {
           const selectedRole = roleSelections[member.id] ?? member.role
           const whatsappLink = getWhatsAppLink(
             member.phone,
-            `Hello ${member.displayName}, this is Daystar Parish administration. I'm contacting you regarding your parish account.`,
+            `Hello ${member.displayName}, welcome to RCCG Daystar Parish.\n\nUsername: ${member.email || member.phone || member.workerId || 'Daystar member'}${member.workerId ? `\nWorker ID: ${member.workerId}` : ''}\nLogin: ${window.location.origin}/app/signin\n\nIf you do not yet have a temporary password, please contact the parish administration securely.`,
           )
           const callLink = getCallLink(member.phone)
           return (

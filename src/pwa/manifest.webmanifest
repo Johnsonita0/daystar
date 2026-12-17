@@ -5,8 +5,8 @@
   "description": "Member workspace for RCCG Daystar Parish.",
   "start_url": "/app/",
   "scope": "/app/",
-  "display_override": ["fullscreen", "standalone"],
-  "display": "fullscreen",
+  "display_override": ["standalone", "minimal-ui"],
+  "display": "standalone",
   "background_color": "#f7f8fa",
   "theme_color": "#197746",
   "icons": [

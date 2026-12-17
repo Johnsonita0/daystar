@@ -29,6 +29,12 @@
         manifest.href = app.manifest
         document.head.appendChild(manifest)
         document.title = `${app.name} | RCCG Daystar Parish`
+        const appleTouchIcon = document.querySelector('link[rel="apple-touch-icon"]')
+        if (appleTouchIcon) {
+          appleTouchIcon.href = app.name === 'Daystar Carol Service'
+            ? '/logo/carol-icon-192.png'
+            : '/logo/app-icon-192.png'
+        }
         const appleMeta = (name, content) => {
           const meta = document.createElement('meta')
           meta.name = name
