@@ -2,7 +2,6 @@ import AdsBoard from '../components/AdsBoard.jsx'
 import BirthdayGreeting from '../components/BirthdayGreeting.jsx'
 import TodayBirthdayCelebrations from '../components/TodayBirthdayCelebrations.jsx'
 import RecentBirthdayComments from '../components/RecentBirthdayComments.jsx'
-import DashboardUpdatesCarousel from '../components/DashboardUpdatesCarousel.jsx'
 import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import { getDisplayName, getTimeGreeting } from '../utils/greeting.js'
 import '../styles/worker-dashboard.css'
@@ -20,12 +19,6 @@ export default function WorkerDashboard({ user, accessToken, menuItems, onNaviga
       <BirthdayGreeting user={user} destination="Workspace" />
       <TodayBirthdayCelebrations accessToken={accessToken} onOpenCelebrant={onOpenBirthdayDiscussion} />
       <RecentBirthdayComments accessToken={accessToken} onOpenCelebrant={onOpenBirthdayDiscussion} />
-      <DashboardUpdatesCarousel
-        role={user.role}
-        accessToken={accessToken}
-        menuItems={menuItems}
-        onNavigate={onNavigate}
-      />
       <section className="worker-next-phase">
         <span>WORKER TOOLS</span>
         <h2>Your department dashboard is next</h2>

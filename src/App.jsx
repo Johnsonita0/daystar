@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Component, useEffect, useState } from 'react'
 import AppShell, { getNavigationForRole } from './layouts/AppShell.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 import BusinessBoard from './pages/BusinessBoard.jsx'
@@ -58,6 +58,37 @@ import { applyPwaProfile } from './pwa/appConfig.js'
 
 const MINIMUM_SPLASH_DURATION_MS = 6500
 const IDLE_LOCK_TIMEOUT_MS = 10 * 60 * 1000
+
+class AppErrorBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { failed: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidCatch(error) {
+    console.error('Daystar dashboard UI failed:', error)
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <main className="coming-soon" role="alert">
+        <div className="coming-soon-copy">
+          <span className="eyebrow">DAYSTAR CONNECT</span>
+          <h1>This page could not be opened</h1>
+          <p>Your account is safe. Refresh Daystar to reopen your dashboard.</p>
+          <button className="button button-primary" type="button" onClick={() => window.location.reload()}>
+            Refresh page
+          </button>
+        </div>
+      </main>
+    )
+  }
+}
 
 const pageTitles = {
   Bible: 'Bible',
@@ -192,7 +223,9 @@ export default function App() {
 
   return (
     <ToastProvider>
-      <AppContent />
+      <AppErrorBoundary>
+        <AppContent />
+      </AppErrorBoundary>
       <PwaInstallPrompt />
     </ToastProvider>
   )

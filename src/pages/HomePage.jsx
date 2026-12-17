@@ -4,7 +4,6 @@ import AdsBoard from '../components/AdsBoard.jsx'
 import BirthdayGreeting from '../components/BirthdayGreeting.jsx'
 import TodayBirthdayCelebrations from '../components/TodayBirthdayCelebrations.jsx'
 import RecentBirthdayComments from '../components/RecentBirthdayComments.jsx'
-import DashboardUpdatesCarousel from '../components/DashboardUpdatesCarousel.jsx'
 import ParishAnnouncement from '../components/ParishAnnouncement.jsx'
 import SavedPhotoCarousel from '../components/SavedPhotoCarousel.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
@@ -100,13 +99,6 @@ export default function HomePage({
         accessToken={accessToken}
         onOpenCelebrant={onOpenBirthdayDiscussion}
         maxAgeDays={4}
-      />
-      <DashboardUpdatesCarousel
-        role={user.role}
-        accessToken={accessToken}
-        menuItems={menuItems}
-        onNavigate={onNavigate}
-        initialDashboard={dashboard}
       />
       <SavedPhotoCarousel accessToken={accessToken} onNavigate={onNavigate} />
 
