@@ -5,54 +5,19 @@ import '../styles/carol-program.css'
 
 const slides = [
   {
-    image: '/cultural-carol-2026.png',
-    alt: 'Cultural Carol programme poster',
-    label: 'Good Tidings of Great Joy',
+    image: '/carol/im1.jpg',
+    alt: 'Woman wearing a red Christmas outfit and Santa hat',
+    label: 'Christmas joy',
   },
   {
-    image: 'photo-1504052434569-70ad5836ab65',
-    alt: 'An open Bible in a quiet moment',
-    label: 'A celebration of faith',
+    image: '/carol/im2.jpg',
+    alt: 'Man wearing a red Christmas suit and Santa hat',
+    label: 'A season of celebration',
   },
   {
-    image: 'photo-1511632765486-a01980e01a18',
-    alt: 'Friends sharing a joyful moment',
-    label: 'Faith and fellowship',
-  },
-  {
-    image: 'photo-1470252649378-9c29740c9fa8',
-    alt: 'Warm morning light across a landscape',
-    label: 'A season of hope',
-  },
-  {
-    image: 'photo-1527529482837-4698179dc6ce',
-    alt: 'A community celebrating together',
-    label: 'Together in celebration',
-  },
-  {
-    image: 'photo-1438232992991-995b7058bbb3',
-    alt: 'A church sanctuary prepared for worship',
-    label: 'Join us in worship',
-  },
-  {
-    image: 'photo-1507692049790-de58290a4334',
-    alt: 'A church interior filled with warm light',
-    label: 'An evening of praise',
-  },
-  {
-    image: 'photo-1511795409834-ef04bbd61622',
-    alt: 'A gathering space decorated for a celebration',
-    label: 'Music, culture and joy',
-  },
-  {
-    image: 'photo-1517248135467-4c7edcad34c4',
-    alt: 'A warmly lit gathering place',
-    label: 'A place for everyone',
-  },
-  {
-    image: 'photo-1516589178581-6cd7833ae3b2',
-    alt: 'A group sharing a meaningful moment',
-    label: 'Celebrate with the Daystar family',
+    image: '/carol/im3.jpg',
+    alt: 'Couple wearing coordinated red Christmas outfits',
+    label: 'Celebrating together',
   },
 ]
 
@@ -239,11 +204,6 @@ const tabs = [
   { id: 'content', label: 'Content', icon: '♫' },
 ]
 
-function slideUrl(image) {
-  if (image.startsWith('/')) return image
-  return `https://images.unsplash.com/${image}?auto=format&fit=crop&w=1800&q=85`
-}
-
 function durationLabel(item) {
   return item.duration
 }
@@ -420,7 +380,7 @@ export default function CarolProgramPage() {
                 <img
                   key={slide.image}
                   className={`carol-hero-image${index === activeSlide ? ' is-active' : ''}`}
-                  src={slideUrl(slide.image)}
+                  src={slide.image}
                   alt={slide.alt}
                   fetchPriority={index === 0 ? 'high' : 'auto'}
                   aria-hidden={index !== activeSlide}
@@ -451,7 +411,9 @@ export default function CarolProgramPage() {
                     />
                   ))}
                 </div>
-                <span className="carol-slide-count">{String(activeSlide + 1).padStart(2, '0')} / 10</span>
+                <span className="carol-slide-count">
+                  {String(activeSlide + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
+                </span>
                 <button
                   type="button"
                   onClick={() => setIsPaused((paused) => !paused)}
