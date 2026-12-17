@@ -77,6 +77,12 @@ const slides = [
     tag: 'Celebration moment',
     label: 'A joyful memory from the cultural gathering',
   },
+  {
+    image: '/carol/im13.jpg',
+    alt: 'Daystar parish community celebrating the Cultural Carol',
+    tag: 'Cultural Carol moment',
+    label: 'Celebrating faith, culture and fellowship',
+  },
 ]
 
 function shuffleSlides(items) {
