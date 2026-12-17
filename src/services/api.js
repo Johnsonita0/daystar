@@ -333,6 +333,21 @@ export function updatePrayerRequest(requestId, status, prayerNote, accessToken) 
   })
 }
 
+export function editPrayerRequest(requestId, requestText, isAnonymous, accessToken) {
+  return request(`/prayer-requests/${encodeURIComponent(requestId)}`, {
+    method: 'PATCH',
+    body: { request: requestText, isAnonymous },
+    accessToken,
+  })
+}
+
+export function deletePrayerRequest(requestId, accessToken) {
+  return request(`/prayer-requests/${encodeURIComponent(requestId)}`, {
+    method: 'DELETE',
+    accessToken,
+  })
+}
+
 export function fetchMemberGallery(accessToken, { signal } = {}) {
   return request('/profile/gallery', { accessToken, signal })
 }

@@ -125,6 +125,8 @@
 .admin-application-card .admin-application-message { color: #526174; line-height: 1.5; white-space: pre-wrap; }
 .admin-application-card time { color: #9aa4b2; font-size: 9px; }
 .admin-application-actions { display: flex; flex: 0 0 auto; align-items: end; gap: 8px; }
+.prayer-request-delete { border-color: #efcccc; color: #a63d42; }
+.prayer-request-delete:hover { border-color: #dda9a9; background: #fff5f5; }
 .admin-application-actions .admin-field { width: 120px; }
 .admin-application-actions .button { min-height: 35px; white-space: nowrap; }
 .admin-post-media { color: #34734a !important; font-size: 9px !important; font-weight: 600; }

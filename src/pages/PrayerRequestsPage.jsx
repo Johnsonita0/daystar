@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import {
   createPrayerRequest,
+  deletePrayerRequest,
+  editPrayerRequest,
   fetchPrayerRequests,
   updatePrayerRequest,
 } from '../services/api.js'
@@ -22,13 +24,18 @@ export default function PrayerRequestsPage({ accessToken, user }) {
   const [notice, setNotice] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [busyId, setBusyId] = useState('')
-  const canManage = user.role === 'admin' || user.role === 'worker'
+  const [editingId, setEditingId] = useState('')
+  const [editText, setEditText] = useState('')
+  const [editAnonymous, setEditAnonymous] = useState(false)
+  const [canManage, setCanManage] = useState(user.role === 'admin')
 
   async function loadRequests(controller) {
     setLoading(true)
     setError('')
     try {
-      setRequests(await fetchPrayerRequests(accessToken, { signal: controller?.signal }))
+      const loaded = await fetchPrayerRequests(accessToken, { signal: controller?.signal })
+      setRequests(Array.isArray(loaded) ? loaded : loaded.requests || [])
+      if (!Array.isArray(loaded)) setCanManage(Boolean(loaded.canManage))
     } catch (requestError) {
       if (requestError.name !== 'AbortError') setError(requestError.message)
     } finally {
@@ -57,6 +64,47 @@ export default function PrayerRequestsPage({ accessToken, user }) {
       setError(requestError.message)
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  function startEdit(request) {
+    setEditingId(request.id)
+    setEditText(request.request)
+    setEditAnonymous(Boolean(request.isAnonymous))
+  }
+
+  async function saveEdit(request) {
+    setBusyId(request.id)
+    setError('')
+    setNotice('')
+    try {
+      const saved = await editPrayerRequest(request.id, editText, editAnonymous, accessToken)
+      setRequests((current) => current.map((item) => item.id === saved.id
+        ? { ...item, ...saved, profile: item.profile }
+        : item))
+      setEditingId('')
+      setNotice('Your prayer request was updated.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusyId('')
+    }
+  }
+
+  async function removeRequest(request) {
+    if (!window.confirm('Delete this prayer request?')) return
+    setBusyId(request.id)
+    setError('')
+    setNotice('')
+    try {
+      await deletePrayerRequest(request.id, accessToken)
+      setRequests((current) => current.filter((item) => item.id !== request.id))
+      setEditingId('')
+      setNotice('The prayer request was deleted.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusyId('')
     }
   }
 
@@ -135,10 +183,61 @@ export default function PrayerRequestsPage({ accessToken, user }) {
                 {request.status}
               </span>
             </header>
-            <p className="admin-muted" style={{ whiteSpace: 'pre-wrap', lineHeight: 1.7 }}>{request.request}</p>
-            {canManage && (
+            {editingId === request.id ? (
+              <div className="admin-form-card" style={{ margin: '12px 0 0', padding: 12 }}>
+                <label className="admin-field">
+                  <span>Edit prayer request</span>
+                  <textarea
+                    rows="4"
+                    maxLength="2000"
+                    value={editText}
+                    onChange={(event) => setEditText(event.target.value)}
+                  />
+                </label>
+                <label className="admin-field admin-checkbox-field">
+                  <input
+                    type="checkbox"
+                    checked={editAnonymous}
+                    onChange={(event) => setEditAnonymous(event.target.checked)}
+                  />
+                  <span>Submit anonymously</span>
+                </label>
+              </div>
+            ) : (
+              <p className="admin-muted" style={{ whiteSpace: 'pre-wrap', lineHeight: 1.7 }}>{request.request}</p>
+            )}
+            {(canManage || request.profileId === user.id) && (
               <div className="admin-application-actions">
-                {request.status !== 'prayed' && (
+                {editingId === request.id ? (
+                  <>
+                    <button
+                      className="button button-primary"
+                      type="button"
+                      disabled={Boolean(busyId) || editText.trim().length < 3}
+                      onClick={() => saveEdit(request)}
+                    >
+                      {busyId === request.id ? 'Saving…' : 'Save'}
+                    </button>
+                    <button
+                      className="button button-outline"
+                      type="button"
+                      disabled={Boolean(busyId)}
+                      onClick={() => setEditingId('')}
+                    >
+                      Cancel
+                    </button>
+                  </>
+                ) : request.profileId === user.id && (
+                  <button
+                    className="button button-outline"
+                    type="button"
+                    disabled={Boolean(busyId)}
+                    onClick={() => startEdit(request)}
+                  >
+                    Edit
+                  </button>
+                )}
+                {canManage && request.status !== 'prayed' && (
                   <button
                     className="button button-primary"
                     type="button"
@@ -148,7 +247,7 @@ export default function PrayerRequestsPage({ accessToken, user }) {
                     {busyId === request.id ? 'Saving…' : 'Mark as prayed'}
                   </button>
                 )}
-                {request.status !== 'closed' && (
+                {canManage && request.status !== 'closed' && (
                   <button
                     className="button button-outline"
                     type="button"
@@ -158,6 +257,14 @@ export default function PrayerRequestsPage({ accessToken, user }) {
                     Close
                   </button>
                 )}
+                <button
+                  className="button button-outline prayer-request-delete"
+                  type="button"
+                  disabled={Boolean(busyId)}
+                  onClick={() => removeRequest(request)}
+                >
+                  Delete
+                </button>
               </div>
             )}
           </article>
