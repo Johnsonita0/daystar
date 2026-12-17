@@ -127,7 +127,7 @@ const programme = [
   { title: 'Opening prayer', duration: '5 mins', illustration: '🙏' },
   { title: 'Praise & worship', duration: '10 mins', illustration: '🎼' },
   {
-    title: '1st Bible Reading',
+    title: '1st Bible Lesson',
     duration: '5 mins',
     scripture: 'Isaiah 9:6–7',
     scriptureVersion: 'KJV',
@@ -150,7 +150,7 @@ const programme = [
   { title: 'Joy to the World!', duration: '8 mins', hymns: [joyToTheWorld], hymnLabel: 'Hymn One', illustration: '🎵' },
   { title: 'Breakthrough prayer', duration: '5 mins', illustration: '✨' },
   {
-    title: '2nd Bible Reading',
+    title: '2nd Bible Lesson',
     duration: '5 mins',
     scripture: 'Luke 2:8–14',
     scriptureVersion: 'KJV',
@@ -194,7 +194,7 @@ const programme = [
   { title: 'Cultural Carol Group 2 & 4', duration: '15 mins', illustration: '🥁' },
   { title: 'While Shepherds Watched Their Flocks by Night', duration: '10 mins', hymns: [whileShepherdsWatched], hymnLabel: 'Hymn Three', illustration: '🎶' },
   {
-    title: '3rd Bible Reading',
+    title: '3rd Bible Lesson',
     duration: '5 mins',
     scripture: '3 John 1:1–14',
     scriptureVersion: 'KJV',
@@ -215,13 +215,45 @@ const programme = [
         { number: 13, text: 'I had many things to write, but I will not with ink and pen write unto thee:' },
         { number: 14, text: 'But I trust I shall shortly see thee, and we shall speak face to face. Peace be to thee. Our friends salute thee. Greet the friends by name.' },
       ],
+      ASV: [
+        { number: 1, text: 'The elder unto Gaius the beloved, whom I love in truth.' },
+        { number: 2, text: 'Beloved, I pray that in all things thou mayest prosper and be in health, even as thy soul prospereth.' },
+        { number: 3, text: 'For I rejoiced greatly, when brethren came and bare witness unto thy truth, even as thou walkest in truth.' },
+        { number: 4, text: 'Greater joy have I none than this, to hear of my children walking in the truth.' },
+        { number: 5, text: 'Beloved, thou doest a faithful work in whatsoever thou doest toward them that are brethren and strangers withal;' },
+        { number: 6, text: 'who bare witness to thy love before the church: whom thou wilt do well to set forward on their journey worthily of God:' },
+        { number: 7, text: 'because that for the sake of the Name they went forth, taking nothing of the Gentiles.' },
+        { number: 8, text: 'We therefore ought to welcome such, that we may be fellow-workers for the truth.' },
+        { number: 9, text: 'I wrote somewhat unto the church: but Diotrephes, who loveth to have the preeminence among them, receiveth us not.' },
+        { number: 10, text: 'Therefore, if I come, I will bring to remembrance his works which he doeth, prating against us with wicked words: and not content therewith, neither doth he himself receive the brethren, and them that would he forbiddeth and casteth them out of the church.' },
+        { number: 11, text: 'Beloved, imitate not that which is evil, but that which is good. He that doeth good is of God: he that doeth evil hath not seen God.' },
+        { number: 12, text: 'Demetrius hath the witness of all men, and of the truth itself: yea, we also bear witness; and thou knowest that our witness is true.' },
+        { number: 13, text: 'I had many things to write unto thee, but I am unwilling to write them to thee with ink and pen:' },
+        { number: 14, text: 'but I hope shortly to see thee, and we shall speak face to face. Peace be unto thee. The friends salute thee. Salute the friends by name.' },
+      ],
+      WEB: [
+        { number: 1, text: 'The elder to Gaius the beloved, whom I love in truth.' },
+        { number: 2, text: 'Beloved, I pray that you may prosper in all things and be healthy, even as your soul prospers.' },
+        { number: 3, text: 'For I rejoiced greatly when brothers came and testified about your truth, even as you walk in truth.' },
+        { number: 4, text: 'I have no greater joy than this: to hear about my children walking in truth.' },
+        { number: 5, text: 'Beloved, you do a faithful work in whatever you accomplish for those who are brothers and strangers.' },
+        { number: 6, text: 'They have testified about your love before the assembly. You will do well to send them forward on their journey in a way worthy of God,' },
+        { number: 7, text: 'because for the sake of the Name they went out, taking nothing from the Gentiles.' },
+        { number: 8, text: 'We therefore ought to receive such, that we may be fellow workers for the truth.' },
+        { number: 9, text: 'I wrote to the assembly, but Diotrephes, who loves to be first among them, doesn’t accept what we say.' },
+        { number: 10, text: 'Therefore, if I come, I will call attention to his deeds which he does, unjustly accusing us with wicked words. Not content with this, he doesn’t receive the brothers himself, and those who would, he forbids and throws out of the assembly.' },
+        { number: 11, text: 'Beloved, don’t imitate that which is evil, but that which is good. He who does good is of God. He who does evil hasn’t seen God.' },
+        { number: 12, text: 'Demetrius has the testimony of all, and of the truth itself; yes, we also testify, and you know that our testimony is true.' },
+        { number: 13, text: 'I had many things to write to you, but I am unwilling to write to you with ink and pen;' },
+        { number: 14, text: 'but I hope to see you soon. Then we will speak face to face. Peace be to you. The friends greet you. Greet the friends by name.' },
+      ],
     },
     illustration: '📖',
   },
   { title: 'Daystar Choir', duration: '15 mins', illustration: '🎶' },
   { title: 'Announcement', duration: '5 mins', illustration: '📣' },
   {
-    title: '4th Bible Reading',
+    title: '4th Bible Lesson',
     duration: '4 mins',
     scripture: 'Luke 2:25–32',
     scriptureVersion: 'KJV',
@@ -235,6 +267,26 @@ const programme = [
         { number: 30, text: 'For mine eyes have seen thy salvation,' },
         { number: 31, text: 'Which thou hast prepared before the face of all people;' },
         { number: 32, text: 'A light to lighten the Gentiles, and the glory of thy people Israel.' },
+      ],
+      ASV: [
+        { number: 25, text: 'And behold, there was a man in Jerusalem, whose name was Simeon; and this man was righteous and devout, looking for the consolation of Israel: and the Holy Spirit was upon him.' },
+        { number: 26, text: 'And it had been revealed unto him by the Holy Spirit, that he should not see death, before he had seen the Lord’s Christ.' },
+        { number: 27, text: 'And he came in the Spirit into the temple: and when the parents brought in the child Jesus, that they might do concerning him after the custom of the law,' },
+        { number: 28, text: 'then he received him into his arms, and blessed God, and said,' },
+        { number: 29, text: 'Now lettest thou thy servant depart, Lord, according to thy word, in peace;' },
+        { number: 30, text: 'For mine eyes have seen thy salvation,' },
+        { number: 31, text: 'Which thou hast prepared before the face of all peoples;' },
+        { number: 32, text: 'A light for revelation to the Gentiles, and the glory of thy people Israel.' },
+      ],
+      WEB: [
+        { number: 25, text: 'Behold, there was a man in Jerusalem whose name was Simeon. This man was righteous and devout, looking for the consolation of Israel, and the Holy Spirit was on him.' },
+        { number: 26, text: 'It had been revealed to him by the Holy Spirit that he should not see death before he had seen the Lord’s Christ.' },
+        { number: 27, text: 'He came in the Spirit into the temple. When the parents brought in the child, Jesus, that they might do concerning him according to the custom of the law,' },
+        { number: 28, text: 'then he received him into his arms and blessed God, and said,' },
+        { number: 29, text: '“Now you are releasing your servant, Master, according to your word, in peace;' },
+        { number: 30, text: 'for my eyes have seen your salvation,' },
+        { number: 31, text: 'which you have prepared before the face of all peoples;' },
+        { number: 32, text: 'a light for revelation to the nations, and the glory of your people Israel.”' },
       ],
     },
     illustration: '📖',
@@ -325,7 +377,7 @@ function ProgrammeContent({ item, translation, onTranslationChange }) {
       <h2 id="carol-content-title">{item.title}</h2>
       {item.scriptureVersion && (
         <div className="carol-scripture-reference">
-          <span>BIBLE READING · {activeTranslation}</span>
+          <span>BIBLE LESSON · {activeTranslation}</span>
           {item.scripture && <strong>{item.scripture}</strong>}
           {availableTranslations.length > 1 && (
             <div className="carol-scripture-translation">
