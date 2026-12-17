@@ -135,6 +135,8 @@ function AdminOverview({
   const [carolQrCode, setCarolQrCode] = useState('')
   const [carolQrError, setCarolQrError] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
+  const [period, setPeriod] = useState('month')
+  const [periodMenuOpen, setPeriodMenuOpen] = useState(false)
   useToastMessages([
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
@@ -166,13 +168,13 @@ function AdminOverview({
   useEffect(() => {
     const controller = new AbortController()
     setLoadError('')
-    fetchAdminDashboard(accessToken, { signal: controller.signal })
+    fetchAdminDashboard(accessToken, { signal: controller.signal, period })
       .then(setDashboard)
       .catch((error) => {
         if (error.name !== 'AbortError') setLoadError(error.message)
       })
     return () => controller.abort()
-  }, [accessToken, realtimeRefresh, reloadToken])
+  }, [accessToken, period, realtimeRefresh, reloadToken])
 
   async function handleReview(advertId, status) {
     setBusyId(advertId)
@@ -239,9 +241,28 @@ function AdminOverview({
           <p>{section === 'Overview' ? `Welcome back, ${getDisplayName(user)}. Manage, monitor and grow the parish.` : 'Review member submissions before they appear on the Ads Board.'}</p>
         </div>
         {section === 'Overview' && (
-          <select className="admin-dashboard-period" aria-label="Dashboard period" defaultValue="month">
-            <option value="month">This month</option>
-          </select>
+          <div className="admin-dashboard-period-menu">
+            <button type="button" className="admin-dashboard-period" aria-haspopup="menu" aria-expanded={periodMenuOpen} onClick={() => setPeriodMenuOpen((open) => !open)}>
+              {period === 'week' ? 'This week' : period === 'year' ? 'This year' : 'This month'} <span aria-hidden="true">⌄</span>
+            </button>
+            {periodMenuOpen && (
+              <div className="admin-dashboard-period-options" role="menu">
+                {[['week', 'This week'], ['month', 'This month'], ['year', 'This year']].map(([value, label]) => (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    key={value}
+                    onClick={() => {
+                      setPeriod(value)
+                      setPeriodMenuOpen(false)
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
       </header>
 
@@ -266,25 +287,25 @@ function AdminOverview({
         <article className="admin-metric-card">
           <span className="admin-metric-icon admin-metric-icon-gold"><Icon name="profile" size={19} /></span>
           <span className="admin-metric-value">{dashboard.metrics.workers.toLocaleString()}</span>
-          <span className="admin-metric-label">Active workers</span>
+          <span className="admin-metric-label">Active attendance</span>
         </article>
         <article className="admin-metric-card">
           <span className="admin-metric-icon admin-metric-icon-red"><Icon name="business" size={19} /></span>
-          <span className="admin-metric-value">{dashboard.metrics.pendingAds.toLocaleString()}</span>
-          <span className="admin-metric-label">Pending adverts</span>
+          <span className="admin-metric-value">{dashboard.metrics.departments.toLocaleString()}</span>
+          <span className="admin-metric-label">Departments</span>
         </article>
         <article className="admin-metric-card">
           <span className="admin-metric-icon admin-metric-icon-gold"><Icon name="community" size={19} /></span>
-          <span className="admin-metric-value">{dashboard.metrics.departments.toLocaleString()}</span>
-          <span className="admin-metric-label">Departments</span>
+          <span className="admin-metric-value">{dashboard.metrics.newMembers.toLocaleString()}</span>
+          <span className="admin-metric-label">New members</span>
         </article>
       </section>}
 
       {section === 'Overview' && (
         <section className="admin-overview-chart" aria-labelledby="admin-growth-chart-title">
           <header className="admin-section-heading">
-            <div><span className="eyebrow">PARISH OVERVIEW</span><h2 id="admin-growth-chart-title">Member distribution</h2></div>
-            <span className="admin-feature-count">This month</span>
+            <div><span className="eyebrow">PARISH OVERVIEW</span><h2 id="admin-growth-chart-title">Attendance trend</h2></div>
+            <span className="admin-feature-count">{period === 'week' ? 'This week' : period === 'year' ? 'This year' : 'This month'}</span>
           </header>
           <div className="admin-overview-chart-bars">
             {[

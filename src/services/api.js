@@ -487,8 +487,8 @@ export function submitBusinessListing({ name, category, description, accessToken
   })
 }
 
-export function fetchAdminDashboard(accessToken, { signal } = {}) {
-  return request('/admin/dashboard', { accessToken, signal })
+export function fetchAdminDashboard(accessToken, { signal, period = 'month' } = {}) {
+  return request(`/admin/dashboard?period=${encodeURIComponent(period)}`, { accessToken, signal })
 }
 
 export function fetchAdminBirthdays(accessToken, { signal } = {}) {
