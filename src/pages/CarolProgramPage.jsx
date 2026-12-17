@@ -23,6 +23,18 @@ const slides = [
     label: 'Celebrating together',
   },
   {
+    image: '/carol/im9.jpg',
+    alt: 'Man wearing a red Christmas suit and Santa hat, smiling outdoors',
+    tag: 'Christmas portrait',
+    label: 'A warm Christmas greeting',
+  },
+  {
+    image: '/carol/im10.jpg',
+    alt: 'Woman wearing a red Christmas dress and festive headpiece',
+    tag: 'Christmas style',
+    label: 'Festive spirit and joy',
+  },
+  {
     image: '/carol/im4.jpg',
     alt: 'Two women celebrating beside a cake at a parish event',
     tag: 'Anniversary celebration',
