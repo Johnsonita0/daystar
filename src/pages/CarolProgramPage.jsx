@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import { parishBrand } from '../data/parishBrand.js'
+import { fetchBibleChapter } from '../services/api.js'
 import '../styles/carol-program.css'
 
 const slides = [
@@ -121,6 +122,7 @@ const scriptureTranslations = [
   { id: 'KJV', label: 'King James Version' },
   { id: 'ASV', label: 'American Standard Version (1901)' },
   { id: 'WEB', label: 'World English Bible' },
+  { id: 'yor', label: 'Yoruba · OYCB' },
 ]
 
 const programme = [
@@ -130,6 +132,9 @@ const programme = [
     title: '1st Bible Lesson',
     duration: '5 mins',
     scripture: 'Isaiah 9:6–7',
+    scriptureBook: 'ISA',
+    scriptureChapter: 'ISA09',
+    scriptureVerseRange: [6, 7],
     scriptureVersion: 'KJV',
     scriptureVerses: {
       KJV: [
@@ -153,6 +158,9 @@ const programme = [
     title: '2nd Bible Lesson',
     duration: '5 mins',
     scripture: 'Luke 2:8–14',
+    scriptureBook: 'LUK',
+    scriptureChapter: 'LUK02',
+    scriptureVerseRange: [8, 14],
     scriptureVersion: 'KJV',
     scriptureVerses: {
       KJV: [
@@ -197,6 +205,9 @@ const programme = [
     title: '3rd Bible Lesson',
     duration: '5 mins',
     scripture: '3 John 1:1–14',
+    scriptureBook: '3JN',
+    scriptureChapter: '3JN01',
+    scriptureVerseRange: [1, 14],
     scriptureVersion: 'KJV',
     scriptureVerses: {
       KJV: [
@@ -256,6 +267,9 @@ const programme = [
     title: '4th Bible Lesson',
     duration: '4 mins',
     scripture: 'Luke 2:25–32',
+    scriptureBook: 'LUK',
+    scriptureChapter: 'LUK02',
+    scriptureVerseRange: [25, 32],
     scriptureVersion: 'KJV',
     scriptureVerses: {
       KJV: [
@@ -326,6 +340,34 @@ function timeRange(index) {
   return `${formatClockTime(startMinutes)} - ${formatClockTime(endMinutes)}`
 }
 
+function parseScriptureVerses(html, [firstVerse, lastVerse]) {
+  if (!html || typeof DOMParser === 'undefined') return []
+
+  const parsed = new DOMParser().parseFromString(html, 'text/html')
+  const main = parsed.querySelector('.main')
+  if (!main) return []
+
+  const markers = Array.from(main.querySelectorAll('.verse[id^="V"]'))
+  return markers.flatMap((marker, index) => {
+    const number = Number(marker.id.slice(1))
+    if (!Number.isInteger(number) || number < firstVerse || number > lastVerse) return []
+
+    const range = parsed.createRange()
+    range.setStartAfter(marker)
+    if (markers[index + 1]) {
+      range.setEndBefore(markers[index + 1])
+    } else {
+      range.selectNodeContents(main)
+      range.setStartAfter(marker)
+    }
+
+    return [{
+      number,
+      text: range.toString().replace(/\s+/g, ' ').trim(),
+    }]
+  })
+}
+
 function ProgrammeList({ onSelect, compact = false, selectedIndex = null }) {
   return (
     <ol className={`carol-programme-list${compact ? ' is-compact' : ''}`}>
@@ -354,6 +396,41 @@ function ProgrammeList({ onSelect, compact = false, selectedIndex = null }) {
 }
 
 function ProgrammeContent({ item, translation, onTranslationChange }) {
+  const [yorubaChapter, setYorubaChapter] = useState(null)
+  const [yorubaError, setYorubaError] = useState('')
+  const [loadingYoruba, setLoadingYoruba] = useState(false)
+
+  useEffect(() => {
+    if (translation !== 'yor' || !item?.scriptureBook || !item?.scriptureChapter) {
+      setYorubaChapter(null)
+      setYorubaError('')
+      setLoadingYoruba(false)
+      return undefined
+    }
+
+    const controller = new AbortController()
+    setYorubaChapter(null)
+    setYorubaError('')
+    setLoadingYoruba(true)
+    fetchBibleChapter('yor', item.scriptureBook, item.scriptureChapter, { signal: controller.signal })
+      .then((chapter) => {
+        const verses = parseScriptureVerses(chapter.html, item.scriptureVerseRange)
+        const [firstVerse, lastVerse] = item.scriptureVerseRange
+        if (verses.length !== lastVerse - firstVerse + 1) {
+          throw new Error('The Yoruba Bible source did not return every verse in this lesson.')
+        }
+        setYorubaChapter({ ...chapter, verses })
+      })
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setYorubaError(requestError.message)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingYoruba(false)
+      })
+
+    return () => controller.abort()
+  }, [item?.scriptureBook, item?.scriptureChapter, item?.scriptureVerseRange, translation])
+
   if (!item) {
     return (
       <p className="carol-content-empty">
@@ -363,10 +440,18 @@ function ProgrammeContent({ item, translation, onTranslationChange }) {
   }
 
   const availableTranslations = scriptureTranslations
-    .filter(({ id }) => item.scriptureVerses?.[id])
+    .filter(({ id }) => id === 'yor'
+      ? Boolean(item.scriptureBook && item.scriptureChapter)
+      : item.scriptureVerses?.[id])
     .map(({ id, label }) => ({ value: id, label }))
-  const activeTranslation = item.scriptureVerses?.[translation] ? translation : item.scriptureVersion
-  const activeVerses = item.scriptureVerses?.[activeTranslation]
+  const activeTranslation = item.scriptureVerses?.[translation]
+    || (translation === 'yor' && item.scriptureBook)
+    ? translation
+    : item.scriptureVersion
+  const activeVerses = activeTranslation === 'yor'
+    ? yorubaChapter?.verses
+    : item.scriptureVerses?.[activeTranslation]
+  const activeTranslationLabel = activeTranslation === 'yor' ? 'OYCB' : activeTranslation
 
   return (
     <article className="carol-content-panel" aria-labelledby="carol-content-title">
@@ -377,7 +462,7 @@ function ProgrammeContent({ item, translation, onTranslationChange }) {
       <h2 id="carol-content-title">{item.title}</h2>
       {item.scriptureVersion && (
         <div className="carol-scripture-reference">
-          <span>BIBLE LESSON · {activeTranslation}</span>
+          <span>BIBLE LESSON · {activeTranslationLabel}</span>
           {item.scripture && <strong>{item.scripture}</strong>}
           {availableTranslations.length > 1 && (
             <div className="carol-scripture-translation">
@@ -402,6 +487,20 @@ function ProgrammeContent({ item, translation, onTranslationChange }) {
             </p>
           ))}
         </div>
+      )}
+      {activeTranslation === 'yor' && loadingYoruba && (
+        <p className="carol-scripture-status" role="status">Loading Yoruba Bible lesson…</p>
+      )}
+      {activeTranslation === 'yor' && yorubaError && (
+        <p className="carol-scripture-status is-error" role="alert">{yorubaError}</p>
+      )}
+      {activeTranslation === 'yor' && yorubaChapter && (
+        <p className="carol-scripture-attribution">
+          {yorubaChapter.translationName} · {yorubaChapter.copyright}.{' '}
+          <a href={yorubaChapter.sourceUrl} target="_blank" rel="noreferrer">Source text</a>
+          {' · '}
+          <a href={yorubaChapter.licenseUrl} target="_blank" rel="noreferrer">{yorubaChapter.license}</a>
+        </p>
       )}
       {!activeVerses && !item.hymns && (
         <div className="carol-content-illustration" aria-hidden="true">

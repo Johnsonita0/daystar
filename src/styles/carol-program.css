@@ -115,6 +115,9 @@
 .carol-scripture-text p { margin: 0 0 14px; color: #263d30; font: 400 18px/1.8 Georgia, 'Times New Roman', serif; }
 .carol-scripture-text p:last-child { margin-bottom: 0; }
 .carol-scripture-verse-number { margin-right: 7px; color: #715b2c; font: 700 13px/1 Arial, sans-serif; vertical-align: super; }
+.carol-scripture-status, .carol-scripture-attribution { margin: 12px 0 0; color: #59685b; font-size: 13px; line-height: 1.6; }
+.carol-scripture-status.is-error { color: #9b2c2c; }
+.carol-scripture-attribution a { color: #245c3b; text-decoration: underline; }
 .carol-hymn-verse { margin-top: 12px; }
 .carol-hymn-verse strong { display: block; margin-bottom: 6px; color: #715b2c; font-size: 13px; text-transform: uppercase; }
 .carol-hymn-verse p { font-size: 16px; line-height: 1.8; }
