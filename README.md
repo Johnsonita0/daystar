@@ -26,6 +26,19 @@ npm run build
 npm run preview
 ```
 
+## Playground and production releases
+
+Push changes to the `playground` branch to test a Vercel Preview deployment at
+the stable URL [daystar-git-playground-pazthrivingtribe.vercel.app](https://daystar-git-playground-pazthrivingtribe.vercel.app).
+The Vercel project is connected to this GitHub repository, and the production
+branch remains `main`. Once a playground change is tested and approved, merge
+it into `main` to deploy it to the live parish domain.
+
+The playground's `VITE_API_BASE_URL` Preview variable mirrors Production. The
+frontend's `/api/v1` routes also reach the production backend, so write
+operations made while testing can change live data. Avoid creating or editing
+real member records from the playground.
+
 The PWA manifest and service-worker source are kept in `src/pwa/`; the Vite
 plugin serves and emits them at the root URLs required by browsers.
 
