@@ -623,6 +623,11 @@ export default function CarolProgramPage() {
     setActiveSlide(0)
   }
 
+  function handleVideoError() {
+    setCarouselSlides(shuffleSlides(slides))
+    setActiveSlide(0)
+  }
+
   useEffect(() => {
     const video = carolVideoRef.current
     if (activeTab !== 'home' || activeSlide !== -1 || !video) return undefined
@@ -633,12 +638,12 @@ export default function CarolProgramPage() {
     }
 
     video.currentTime = 0
-    video.play().catch(() => {})
+    video.play().catch(handleVideoError)
 
     const fallbackTimer = window.setTimeout(() => {
       setCarouselSlides(shuffleSlides(slides))
       setActiveSlide(0)
-    }, 12000)
+    }, 5000)
 
     return () => window.clearTimeout(fallbackTimer)
   }, [activeTab, activeSlide, isPaused])
@@ -680,6 +685,8 @@ export default function CarolProgramPage() {
                 playsInline
                 preload="metadata"
                 onEnded={handleVideoEnded}
+                onError={handleVideoError}
+                onStalled={handleVideoError}
                 aria-label="Cultural Carol opening video"
               />
               {carouselSlides.map((slide, index) => (
