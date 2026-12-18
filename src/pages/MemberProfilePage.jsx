@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Country, State } from 'country-state-city'
+import { City, Country, State } from 'country-state-city'
 import { getLgas, getStates as getNigeriaStates } from 'nigeria-states-lga-select'
 import FileDropzone from '../components/FileDropzone.jsx'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
@@ -75,6 +75,12 @@ export default function MemberProfilePage({
     : []
   const stateOptions = selectedCountry === 'Nigeria' ? getNigeriaStates() : otherCountryStates.map((state) => state.name)
   const lgaOptions = selectedCountry === 'Nigeria' ? getLgas(selectedState) : []
+  const selectedStateRecord = otherCountryStates.find((state) => state.name === selectedState)
+  const localityOptions = selectedCountry === 'Nigeria'
+    ? lgaOptions
+    : selectedCountryRecord && selectedStateRecord
+      ? City.getCitiesOfState(selectedCountryRecord.isoCode, selectedStateRecord.isoCode).map((city) => city.name)
+      : []
   const modalCloseRef = useRef(null)
   const profileItems = [
     { label: 'Full name', complete: Boolean(formDetails?.fullName || user.displayName) },
@@ -414,15 +420,15 @@ export default function MemberProfilePage({
                   />
                 </label>
                 <label className="admin-field">
-                  <span>LGA / local government area</span>
+                  <span>{selectedCountry === 'Nigeria' ? 'LGA / local government area' : 'City / locality'}</span>
                   <SearchableSelect
                     name="lgaOfOrigin"
-                    ariaLabel="LGA or local government area"
-                    placeholder={selectedCountry === 'Nigeria' && selectedState ? 'Select LGA' : 'Select a state first'}
+                    ariaLabel={selectedCountry === 'Nigeria' ? 'LGA or local government area' : 'City or locality'}
+                    placeholder={selectedState ? (selectedCountry === 'Nigeria' ? 'Select LGA' : 'Select city / locality') : 'Select a state first'}
                     value={selectedLga}
-                    disabled={selectedCountry !== 'Nigeria' || !selectedState}
+                    disabled={!selectedState}
                     onChange={setSelectedLga}
-                    options={lgaOptions.map((lga) => ({ value: lga, label: lga }))}
+                    options={localityOptions.map((locality) => ({ value: locality, label: locality }))}
                   />
                 </label>
                 <label className="admin-field"><span>Occupation / profession</span><input name="occupation" maxLength={300} defaultValue={formDetails?.occupation || ''} /></label>
