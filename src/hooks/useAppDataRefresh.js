@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 export const APP_DATA_CHANGED_EVENT = 'daystar:data-changed'
+export const FORCE_APP_REFRESH_EVENT = 'daystar:force-refresh'
 let refreshTimer
 let pendingTables = new Set()
 let refreshAll = false
@@ -19,6 +20,11 @@ export function notifyAppDataChanged(detail) {
   }, 100)
 }
 
+export function forceAppDataRefresh() {
+  window.dispatchEvent(new CustomEvent(FORCE_APP_REFRESH_EVENT))
+  notifyAppDataChanged()
+}
+
 export default function useAppDataRefresh(tables = []) {
   const [revision, setRevision] = useState(0)
   const tablesKey = tables.join(',')
@@ -35,7 +41,11 @@ export default function useAppDataRefresh(tables = []) {
     }
 
     window.addEventListener(APP_DATA_CHANGED_EVENT, refresh)
-    return () => window.removeEventListener(APP_DATA_CHANGED_EVENT, refresh)
+    window.addEventListener(FORCE_APP_REFRESH_EVENT, refresh)
+    return () => {
+      window.removeEventListener(APP_DATA_CHANGED_EVENT, refresh)
+      window.removeEventListener(FORCE_APP_REFRESH_EVENT, refresh)
+    }
   }, [tablesKey])
 
   return revision

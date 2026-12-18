@@ -22,6 +22,7 @@ import {
 } from '../services/api.js'
 import { MAX_MEMBER_IMPORT_BYTES, parseMemberCsv } from '../utils/memberCsv.js'
 import { NEW_PASSWORD_PATTERN, NEW_PASSWORD_REQUIREMENTS } from '../utils/passwordPolicy.js'
+import { cleanDisplayName } from '../utils/displayName.js'
 import '../styles/admin-management.css'
 
 const registrationMethods = ['create', 'application', 'csv']
@@ -946,7 +947,7 @@ export default function AdminMembers({ accessToken, user }) {
           const selectedRole = roleSelections[member.id] ?? member.role
           const whatsappLink = getWhatsAppLink(
             member.phone,
-            `Hello ${member.displayName}, welcome to RCCG Daystar Parish.\n\nUsername: ${member.email || member.phone || member.workerId || 'Daystar member'}${member.workerId ? `\nWorker ID: ${member.workerId}` : ''}\nLogin: ${window.location.origin}/app/signin\n\nIf you do not yet have a temporary password, please contact the parish administration securely.`,
+            `Hello ${cleanDisplayName(member.displayName)}, welcome to RCCG Daystar Parish.\n\nUsername: ${member.email || member.phone || member.workerId || 'Daystar member'}${member.workerId ? `\nWorker ID: ${member.workerId}` : ''}\nLogin: ${window.location.origin}/app/signin\n\nIf you do not yet have a temporary password, please contact the parish administration securely.`,
           )
           const callLink = getCallLink(member.phone)
           return (
@@ -956,10 +957,10 @@ export default function AdminMembers({ accessToken, user }) {
                   <span className="admin-member-avatar">
                     {member.avatarUrl
                       ? <img src={member.avatarUrl} alt="" />
-                      : member.displayName?.[0]?.toUpperCase() || 'M'}
+                      : cleanDisplayName(member.displayName)?.[0]?.toUpperCase() || 'M'}
                   </span>
                   <div>
-                    <h2>{member.displayName}</h2>
+                    <h2>{cleanDisplayName(member.displayName)}</h2>
                     <p>{member.email || 'No email on file'} <span>·</span> {member.phone || 'No phone on file'}</p>
                     {member.workerId && <p className="admin-worker-id">Worker ID <code>{member.workerId}</code></p>}
                     <span className={`admin-status-pill admin-status-${member.status}`}>{member.status}</span>
@@ -967,7 +968,7 @@ export default function AdminMembers({ accessToken, user }) {
                 </div>
                 <span className="admin-member-manage-label">{protectedAccount ? 'View profile' : 'Manage profile'}</span>
               </summary>
-              <div className="admin-member-contact-actions" aria-label={`Contact ${member.displayName}`}>
+              <div className="admin-member-contact-actions" aria-label={`Contact ${cleanDisplayName(member.displayName)}`}>
                 {whatsappLink ? (
                   <a
                     className="button button-whatsapp"
@@ -1010,7 +1011,7 @@ export default function AdminMembers({ accessToken, user }) {
                 <form className="admin-member-edit" onSubmit={(event) => saveMember(event, member)}>
                   <label className="admin-field">
                     <span>Display name</span>
-                    <input name="displayName" required minLength={2} maxLength={80} defaultValue={member.displayName} />
+                    <input name="displayName" required minLength={2} maxLength={80} defaultValue={cleanDisplayName(member.displayName)} />
                   </label>
                   <label className="admin-field">
                     <span>Account role</span>

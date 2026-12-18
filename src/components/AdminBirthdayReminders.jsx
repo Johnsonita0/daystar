@@ -3,19 +3,12 @@ import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import { fetchAdminBirthdays } from '../services/api.js'
 import { useNotifications } from './Toast.jsx'
 import { formatBirthdayDate, getDaysUntilBirthday, getLocalDateKey } from '../utils/birthdays.js'
+import { cleanDisplayName } from '../utils/displayName.js'
 
 function millisecondsUntilTomorrow() {
   const now = new Date()
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
   return tomorrow.getTime() - now.getTime()
-}
-
-function cleanBirthdayName(displayName) {
-  let name = String(displayName || '').trim()
-  name = name.replace(/^E{2,}(?=[A-Za-z])/i, 'E')
-  name = name.replace(/\s+(worker|member)$/i, '')
-  name = name.replace(/\s{2,}/g, ' ')
-  return name
 }
 
 export default function AdminBirthdayReminders({ accessToken, onNavigate }) {
@@ -90,10 +83,10 @@ export default function AdminBirthdayReminders({ accessToken, onNavigate }) {
           {birthdays.map((member) => (
             <li key={member.id}>
               <span className="birthday-reminder-avatar" aria-hidden="true">
-                {cleanBirthdayName(member.displayName)?.[0]?.toUpperCase() || 'D'}
+                {cleanDisplayName(member.displayName)?.[0]?.toUpperCase() || 'D'}
               </span>
               <span className="birthday-reminder-name">
-                <strong>{cleanBirthdayName(member.displayName)}</strong>
+                <strong>{cleanDisplayName(member.displayName)}</strong>
                 <small>{member.role === 'worker' ? 'Worker' : 'Member'}</small>
               </span>
               <span className="birthday-reminder-date" aria-label={

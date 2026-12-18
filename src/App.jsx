@@ -37,6 +37,8 @@ import { notifyToast, ToastProvider, useNotifications } from './components/Toast
 import useToastMessages from './hooks/useToastMessages.js'
 import {
   APP_DATA_CHANGED_EVENT,
+  FORCE_APP_REFRESH_EVENT,
+  forceAppDataRefresh,
   notifyAppDataChanged,
 } from './hooks/useAppDataRefresh.js'
 import {
@@ -277,10 +279,12 @@ function AppContent() {
 
     refreshNotifications()
     window.addEventListener(APP_DATA_CHANGED_EVENT, handleDataChanged)
+    window.addEventListener(FORCE_APP_REFRESH_EVENT, refreshNotifications)
     return () => {
       active = false
       controller.abort()
       window.removeEventListener(APP_DATA_CHANGED_EVENT, handleDataChanged)
+      window.removeEventListener(FORCE_APP_REFRESH_EVENT, refreshNotifications)
     }
   }, [
     session?.user?.id,
@@ -906,7 +910,7 @@ function AppContent() {
         accessToken={accessToken}
         onNavigate={onNavigate}
         onSignOut={handleSignOut}
-        onRefresh={notifyAppDataChanged}
+        onRefresh={forceAppDataRefresh}
         realtimeStatus={realtimeStatus}
         user={user}
       >
