@@ -22,7 +22,8 @@ const appProfiles = {
 }
 
 function isChristmasSeason(date = new Date()) {
-  return date.getMonth() === 11
+  return (date.getMonth() === 11)
+    || (date.getMonth() === 0 && date.getDate() === 1)
 }
 
 function seasonalManifest(profile) {
@@ -60,7 +61,7 @@ export function applyPwaProfile(pathname) {
   const profile = getPwaProfile(pathname)
   const manifest = profile ? seasonalManifest(profile) : null
   const appleIcon = isChristmasSeason()
-    ? '/logo/christmas-app-icon-192.png'
+    ? '/logo/christmas-app-icon-2026-192.png'
     : profile?.name === appProfiles.carol.name
       ? '/logo/carol-icon-192.png'
       : '/logo/app-icon-192.png'

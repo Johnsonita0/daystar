@@ -584,7 +584,13 @@ export default function CarolProgramPage() {
   const carolVideoRef = useRef(null)
 
   useEffect(() => {
-    if (activeSlide < 0 || isPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    if (
+      activeTab !== 'home'
+      || activeSlide < 0
+      || isPaused
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) return undefined
+
     const timer = window.setInterval(() => {
       setActiveSlide((current) => {
         if (current >= carouselSlides.length - 1) {
@@ -594,8 +600,9 @@ export default function CarolProgramPage() {
         return current + 1
       })
     }, 5000)
+
     return () => window.clearInterval(timer)
-  }, [isPaused, activeSlide, carouselSlides.length])
+  }, [activeTab, isPaused, activeSlide, carouselSlides.length])
 
   function changeSlide(direction) {
     setActiveSlide((current) => {
@@ -617,13 +624,21 @@ export default function CarolProgramPage() {
   useEffect(() => {
     const video = carolVideoRef.current
     if (activeTab !== 'home' || activeSlide !== -1 || !video) return undefined
+
     if (isPaused) {
       video.pause()
       return undefined
     }
+
     video.currentTime = 0
     video.play().catch(() => {})
-    return undefined
+
+    const fallbackTimer = window.setTimeout(() => {
+      setCarouselSlides(shuffleSlides(slides))
+      setActiveSlide(0)
+    }, 12000)
+
+    return () => window.clearTimeout(fallbackTimer)
   }, [activeTab, activeSlide, isPaused])
 
   function handleProgrammeSelect(item, index) {

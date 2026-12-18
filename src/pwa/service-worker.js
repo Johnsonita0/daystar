@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daystar-connect-shell-v15'
+const CACHE_NAME = 'daystar-connect-shell-v16'
 const PUBLIC_CONTENT_CACHE = 'daystar-connect-public-v1'
 const APP_SHELL = [
   '/',
@@ -20,8 +20,8 @@ const APP_SHELL = [
   '/logo/app-icon-512.png',
   '/logo/carol-icon-192.png',
   '/logo/carol-icon-512.png',
-  '/logo/christmas-app-icon-192.png',
-  '/logo/christmas-app-icon-512.png',
+  '/logo/christmas-app-icon-2026-192.png',
+  '/logo/christmas-app-icon-2026-512.png',
 ]
 const CAROL_IMAGES = [
   '/carol/im1.jpg',
@@ -68,8 +68,9 @@ self.addEventListener('push', (event) => {
   const isCarolNotification = /^\/carol(?:\/|$)/.test(targetUrl)
   const now = new Date()
   const isChristmasSeason = now.getMonth() === 11
+    || (now.getMonth() === 0 && now.getDate() === 1)
   const icon = isChristmasSeason
-    ? '/logo/christmas-app-icon-192.png'
+    ? '/logo/christmas-app-icon-2026-192.png'
     : (isCarolNotification ? '/logo/carol-icon-192.png' : '/logo/app-icon-192.png')
   event.waitUntil(self.registration.showNotification(
     typeof notification.title === 'string'
