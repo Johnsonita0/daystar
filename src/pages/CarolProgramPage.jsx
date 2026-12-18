@@ -157,7 +157,7 @@ const programme = [
   { title: 'Opening prayer', duration: '5 mins', illustration: '🙏' },
   { title: 'Praise & worship', duration: '10 mins', illustration: '🎼' },
   {
-    title: '1st Bible Lesson · Igbo',
+    title: '1st Bible Lesson',
     duration: '5 mins',
     scripture: 'Isaiah 9:6–7',
     scriptureBook: 'ISA',
@@ -184,7 +184,7 @@ const programme = [
   { title: 'Joy to the World!', duration: '8 mins', hymns: [joyToTheWorld], hymnLabel: 'Hymn One', illustration: '🎵' },
   { title: 'Breakthrough prayer', duration: '5 mins', illustration: '✨' },
   {
-    title: '2nd Bible Lesson · Igbo',
+    title: '2nd Bible Lesson',
     duration: '5 mins',
     scripture: 'Luke 2:8–14',
     scriptureBook: 'LUK',
@@ -224,15 +224,15 @@ const programme = [
     illustration: '📖',
   },
   { title: 'Angels from the Realms of Glory', duration: '10 mins', hymns: [angelsFromTheRealms], hymnLabel: 'Hymn Two', illustration: '🎭' },
-  { title: 'Cultural Carol · Hausa / Igbo · Group 1 & 3', duration: '15 mins', illustration: '🎭' },
+  { title: 'Cultural Carol · Hausa / Igbo · Group 1 & 3', duration: '20 mins', illustration: '🎭' },
   { title: 'Teens performance', duration: '10 mins', illustration: '🎤' },
   { title: 'Covenant offering', duration: '5 mins', illustration: '💛' },
-  { title: 'Word', duration: '35 mins', illustration: '📜' },
+  { title: 'Word', duration: '20 mins', illustration: '📜' },
   { title: 'Tithe & offering', duration: '5 mins', illustration: '🎁' },
-  { title: 'Cultural Carol · South South / Yoruba · Group 2 & 4', duration: '15 mins', illustration: '🥁' },
+  { title: 'Cultural Carol · South South / Yoruba · Group 2 & 4', duration: '20 mins', illustration: '🥁' },
   { title: 'While Shepherds Watched Their Flocks by Night', duration: '10 mins', hymns: [whileShepherdsWatched], hymnLabel: 'Hymn Three', illustration: '🎶' },
   {
-    title: '3rd Bible Lesson · Yoruba',
+    title: '3rd Bible Lesson',
     duration: '5 mins',
     scripture: '3 John 1:1–14',
     scriptureBook: '3JN',
@@ -292,10 +292,10 @@ const programme = [
     },
     illustration: '📖',
   },
-  { title: 'Daystar Choir', duration: '15 mins', illustration: '🎶' },
+  { title: 'Daystar Choir', duration: '25 mins', illustration: '🎶' },
   { title: 'Announcement', duration: '5 mins', illustration: '📣' },
   {
-    title: '4th Bible Lesson · Yoruba',
+    title: '4th Bible Lesson',
     duration: '4 mins',
     scripture: 'Luke 2:25–32',
     scriptureBook: 'LUK',
@@ -419,7 +419,7 @@ function ProgrammeList({ onSelect, compact = false, selectedIndex = null }) {
               {item.hymnLabel && `${item.hymnLabel}: `}{item.title}
             </span>
             <span className="carol-programme-duration">{timeRange(index)} · {durationLabel(item)}</span>
-            {compact && <span className="carol-programme-arrow" aria-hidden="true">›</span>}
+
           </button>
         </li>
       ))}
@@ -647,7 +647,7 @@ export default function CarolProgramPage() {
           <img src={parishBrand.logoPath} alt="" />
           <span><strong>DAYSTAR</strong><small>CAROL SERVICE</small></span>
         </a>
-        <a className="carol-back-link" href="/">Daystar Parish <span aria-hidden="true">↗</span></a>
+        <a className="carol-back-link" href="/">Daystar Parish</a>
       </header>
 
       <div className="carol-page-content">
@@ -684,11 +684,11 @@ export default function CarolProgramPage() {
                 <p className="carol-hero-caption">{activeSlide === -1 ? 'A joyful welcome to the Carol celebration' : carouselSlides[activeSlide].label}</p>
                 <p className="carol-hero-date">SUNDAY, 20 DECEMBER · 9:00 AM</p>
                 <button type="button" className="carol-hero-cta" onClick={() => setActiveTab('programme')}>
-                  Explore the programme <span aria-hidden="true">→</span>
+                  Explore the programme
                 </button>
               </div>
               <div className="carol-carousel-controls">
-                <button type="button" onClick={() => changeSlide(-1)} aria-label="Previous photo">‹</button>
+                <button type="button" onClick={() => changeSlide(-1)} aria-label="Previous photo">PREV</button>
                 <div className="carol-slide-dots" role="group" aria-label="Choose a photo">
                   <button
                     type="button"
@@ -716,7 +716,7 @@ export default function CarolProgramPage() {
                   onClick={() => setIsPaused((paused) => !paused)}
                   aria-label={isPaused ? 'Play photo slider' : 'Pause photo slider'}
                 >{isPaused ? '▶' : 'Ⅱ'}</button>
-                <button type="button" onClick={() => changeSlide(1)} aria-label="Next photo">›</button>
+                <button type="button" onClick={() => changeSlide(1)} aria-label="Next photo">NEXT</button>
               </div>
             </div>
           </section>
@@ -766,7 +766,7 @@ export default function CarolProgramPage() {
                       type="button"
                       onClick={() => handleProgrammeSelect(nextProgrammeItem, nextProgrammeIndex)}
                     >
-                      Open next content <span aria-hidden="true">→</span>
+                      Open next content
                     </button>
                   </>
                 ) : (
@@ -780,7 +780,7 @@ export default function CarolProgramPage() {
                       type="button"
                       onClick={() => handleTabSelect('programme')}
                     >
-                      Return to programme list <span aria-hidden="true">↗</span>
+                      Return to programme list
                     </button>
                   </>
                 )}
@@ -793,7 +793,7 @@ export default function CarolProgramPage() {
       {activeTab === 'content' && (
         <div className="carol-content-return-bar">
           <button type="button" onClick={() => handleTabSelect('programme')}>
-            <span aria-hidden="true">←</span> Return to programme list
+            Return to programme list
           </button>
         </div>
       )}
