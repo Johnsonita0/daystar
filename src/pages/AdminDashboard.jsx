@@ -3,6 +3,7 @@ import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import Icon from '../components/Icon.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
 import TodayBirthdayCelebrations from '../components/TodayBirthdayCelebrations.jsx'
+import AdminBirthdayReminders from '../components/AdminBirthdayReminders.jsx'
 import RecentBirthdayComments from '../components/RecentBirthdayComments.jsx'
 import AdminEvangelismReports from './AdminEvangelismReports.jsx'
 import { fetchAdminDashboard, reviewBusinessAd } from '../services/api.js'
@@ -418,6 +419,7 @@ function AdminOverview({
             accessToken={accessToken}
             onOpenCelebrant={onOpenBirthdayDiscussion}
           />
+          <AdminBirthdayReminders accessToken={accessToken} onNavigate={onNavigate} />
         </>
       )}
 
