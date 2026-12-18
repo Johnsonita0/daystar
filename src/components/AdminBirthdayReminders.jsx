@@ -11,8 +11,11 @@ function millisecondsUntilTomorrow() {
 }
 
 function cleanBirthdayName(displayName) {
-  const name = String(displayName || '').trim()
-  return name.replace(/^EE(?=[a-z])/i, 'E')
+  let name = String(displayName || '').trim()
+  name = name.replace(/^E{2,}(?=[A-Za-z])/i, 'E')
+  name = name.replace(/\s+(worker|member)$/i, '')
+  name = name.replace(/\s{2,}/g, ' ')
+  return name
 }
 
 export default function AdminBirthdayReminders({ accessToken, onNavigate }) {
