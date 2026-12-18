@@ -235,6 +235,10 @@ function AppContent() {
   const [birthdayReturnPage, setBirthdayReturnPage] = useState(null)
   const [isGuest, setIsGuest] = useState(() => isGuestPath(window.location.pathname))
   const [openBusinessRequest, setOpenBusinessRequest] = useState(false)
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [activePage])
   const {
     setCurrentDestination,
     replaceServerNotifications,

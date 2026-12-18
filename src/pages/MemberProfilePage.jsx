@@ -5,6 +5,7 @@ import FileDropzone from '../components/FileDropzone.jsx'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import Icon from '../components/Icon.jsx'
 import ProfilePhotoCropper from '../components/ProfilePhotoCropper.jsx'
+import SearchableSelect from '../components/SearchableSelect.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
@@ -66,6 +67,7 @@ export default function MemberProfilePage({
   const [registrationDetailsPage, setRegistrationDetailsPage] = useState(false)
   const [selectedCountry, setSelectedCountry] = useState('')
   const [selectedState, setSelectedState] = useState('')
+  const [selectedLga, setSelectedLga] = useState('')
   const countries = Country.getAllCountries()
   const selectedCountryRecord = countries.find((country) => country.name === selectedCountry)
   const otherCountryStates = selectedCountryRecord
@@ -157,6 +159,8 @@ export default function MemberProfilePage({
         setFormDetails(data.submission)
         setSelectedCountry(data.submission?.country || '')
         setSelectedState(data.submission?.stateOfOrigin || '')
+        setSelectedLga(data.submission?.lgaOfOrigin || '')
+        setSelectedLga(data.submission?.lgaOfOrigin || '')
       })
       .catch((error) => {
         if (error.name !== 'AbortError') setLoadError(error.message)
@@ -300,6 +304,7 @@ export default function MemberProfilePage({
     setNotice('')
     setRegistrationDetailsPage(true)
     setFormDetailsLoading(true)
+    window.scrollTo({ top: 0, behavior: 'auto' })
     fetchMemberFormDetails(accessToken)
       .then((data) => {
         setFormDetails(data.submission)
@@ -338,7 +343,10 @@ export default function MemberProfilePage({
     <section className="photo-gallery-page">
       {registrationDetailsPage ? (
         <section className="registration-details-page" aria-label="Registration details">
-          <button className="admin-department-back" type="button" onClick={() => setRegistrationDetailsPage(false)}>
+          <button className="admin-department-back" type="button" onClick={() => {
+            setRegistrationDetailsPage(false)
+            window.scrollTo({ top: 0, behavior: 'auto' })
+          }}>
             <span aria-hidden="true">←</span> Back to profile
           </button>
           <header className="admin-feature-header">
@@ -355,12 +363,17 @@ export default function MemberProfilePage({
                 <label className="admin-field"><span>Title</span><input name="title" maxLength={30} defaultValue={formDetails?.title || ''} /></label>
                 <label className="admin-field">
                   <span>Gender</span>
-                  <select name="gender" defaultValue={formDetails?.gender || ''}>
-                    <option value="">Select gender</option>
-                    <option value="Female">Female</option>
-                    <option value="Male">Male</option>
-                    <option value="Prefer not to say">Prefer not to say</option>
-                  </select>
+                  <SearchableSelect
+                    name="gender"
+                    ariaLabel="Gender"
+                    placeholder="Select gender"
+                    defaultValue={formDetails?.gender || ''}
+                    options={[
+                      { value: 'Female', label: 'Female' },
+                      { value: 'Male', label: 'Male' },
+                      { value: 'Prefer not to say', label: 'Prefer not to say' },
+                    ]}
+                  />
                 </label>
                 <label className="admin-field"><span>Date of birth</span><input name="birthDate" type="date" max={new Date().toISOString().slice(0,10)} defaultValue={formDetails?.birthDate || user.birthDate || ''} /></label>
                 <label className="admin-field"><span>Place of birth</span><input name="placeOfBirth" maxLength={300} defaultValue={formDetails?.placeOfBirth || ''} /></label>
@@ -372,49 +385,45 @@ export default function MemberProfilePage({
                 <label className="admin-field"><span>Hometown</span><input name="hometown" maxLength={300} defaultValue={formDetails?.hometown || ''} /></label>
                 <label className="admin-field">
                   <span>Country</span>
-                  <select
+                  <SearchableSelect
                     name="country"
+                    ariaLabel="Country"
+                    placeholder="Select country"
                     value={selectedCountry}
-                    onChange={(event) => {
-                      setSelectedCountry(event.target.value)
+                    onChange={(country) => {
+                      setSelectedCountry(country)
                       setSelectedState('')
+                      setSelectedLga('')
                     }}
-                  >
-                    <option value="">Select country</option>
-                    {countries.map((country) => (
-                      <option key={country.isoCode} value={country.name}>{country.name}</option>
-                    ))}
-                  </select>
+                    options={countries.map((country) => ({ value: country.name, label: country.name }))}
+                  />
                 </label>
                 <label className="admin-field">
                   <span>State / province of origin</span>
-                  {stateOptions.length ? (
-                    <select
-                      name="stateOfOrigin"
-                      value={selectedState}
-                      onChange={(event) => setSelectedState(event.target.value)}
-                    >
-                      <option value="">Select state / province</option>
-                      {stateOptions.map((state) => (
-                        <option key={state} value={state}>{state}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input name="stateOfOrigin" maxLength={300} defaultValue={formDetails?.stateOfOrigin || ''} />
-                  )}
+                  <SearchableSelect
+                    name="stateOfOrigin"
+                    ariaLabel="State or province"
+                    placeholder={selectedCountry ? 'Select state / province' : 'Select a country first'}
+                    value={selectedState}
+                    disabled={!selectedCountry}
+                    onChange={(state) => {
+                      setSelectedState(state)
+                      setSelectedLga('')
+                    }}
+                    options={stateOptions.map((state) => ({ value: state, label: state }))}
+                  />
                 </label>
                 <label className="admin-field">
                   <span>LGA / local government area</span>
-                  {lgaOptions.length ? (
-                    <select name="lgaOfOrigin" defaultValue={formDetails?.lgaOfOrigin || ''}>
-                      <option value="">Select LGA</option>
-                      {lgaOptions.map((lga) => (
-                        <option key={lga} value={lga}>{lga}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input name="lgaOfOrigin" maxLength={300} defaultValue={formDetails?.lgaOfOrigin || ''} />
-                  )}
+                  <SearchableSelect
+                    name="lgaOfOrigin"
+                    ariaLabel="LGA or local government area"
+                    placeholder={selectedCountry === 'Nigeria' && selectedState ? 'Select LGA' : 'Select a state first'}
+                    value={selectedLga}
+                    disabled={selectedCountry !== 'Nigeria' || !selectedState}
+                    onChange={setSelectedLga}
+                    options={lgaOptions.map((lga) => ({ value: lga, label: lga }))}
+                  />
                 </label>
                 <label className="admin-field"><span>Occupation / profession</span><input name="occupation" maxLength={300} defaultValue={formDetails?.occupation || ''} /></label>
                 <label className="admin-field"><span>Marital status</span><input name="maritalStatus" maxLength={100} defaultValue={formDetails?.maritalStatus || ''} /></label>
