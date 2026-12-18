@@ -70,5 +70,5 @@
     background: #edf6ef;
   }
   .birthday-reminder-date strong { font-size: 10px; white-space: nowrap; }
-  .birthday-reminder-date small { max-width: 70px; font-size: 9px; white-space: normal; line-height: 1.25; }
+  .birthday-reminder-date small { display: block; width: 70px; max-width: 70px; margin-top: 2px; font-size: 9px; white-space: normal; line-height: 1.25; }
 }
