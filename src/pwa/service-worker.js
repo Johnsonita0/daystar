@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daystar-connect-shell-v24'
+const CACHE_NAME = 'daystar-connect-shell-v25'
 const PUBLIC_CONTENT_CACHE = 'daystar-connect-public-v1'
 const APP_SHELL = [
   '/',
