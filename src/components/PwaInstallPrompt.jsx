@@ -86,11 +86,7 @@ export default function PwaInstallPrompt() {
 
   async function handleInstall() {
     if (!installEvent) {
-      if (isIosDevice()) {
-        setHelpOpen(true)
-      } else {
-        setInstallError('The install prompt is unavailable in this browser right now.')
-      }
+      setHelpOpen(true)
       return
     }
 
@@ -105,7 +101,8 @@ export default function PwaInstallPrompt() {
     }
   }
 
-  if (!profile || installed || dismissed || (!installEvent && !isIosDevice() && !installError)) return null
+  if (!profile || installed || dismissed) return null
+  if (profile.name !== 'Daystar Carol Service' && !installEvent && !isIosDevice() && !installError) return null
 
   return (
     <>
@@ -121,11 +118,10 @@ export default function PwaInstallPrompt() {
         </div>
         <button
           className="pwa-install-action"
-          disabled={!installEvent && !isIosDevice()}
           onClick={handleInstall}
           type="button"
         >
-          {installEvent || !isIosDevice() ? 'Install app' : 'How to install'}
+          {installEvent ? 'Install app' : 'How to install'}
         </button>
         <button
           className="pwa-install-dismiss"
@@ -150,7 +146,9 @@ export default function PwaInstallPrompt() {
             </button>
             <h2 id="pwa-install-help-title">Install {profile.name}</h2>
             <p>
-              Open this page in Safari, tap Share, choose Add to Home Screen, then tap Add.
+              {isIosDevice()
+                ? 'Open this page in Safari, tap Share, choose Add to Home Screen, then tap Add.'
+                : 'Open Chrome’s menu (⋮), choose Install app or Add to Home screen, then confirm.'}
             </p>
           </section>
         </div>
