@@ -102,7 +102,6 @@ export default function PwaInstallPrompt() {
   }
 
   if (!profile || installed || dismissed) return null
-  if (profile.name !== 'Daystar Carol Service' && !installEvent && !isIosDevice() && !installError) return null
 
   return (
     <>

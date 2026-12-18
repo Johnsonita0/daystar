@@ -217,6 +217,7 @@ export default function App() {
       <AppErrorBoundary>
         <AppContent />
       </AppErrorBoundary>
+      <PwaInstallPrompt />
     </ToastProvider>
   )
 }
