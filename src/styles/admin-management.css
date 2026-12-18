@@ -58,6 +58,12 @@
 .admin-member-details .admin-worker-id { color: #34734a; font-weight: 600; }
 .admin-worker-id code { color: #244b30; user-select: all; }
 .admin-member-manage-label { flex: 0 0 auto; padding: 6px 9px; border: 1px solid #dfeae1; border-radius: 16px; color: #287447; background: #f5faf5; font-size: 9px; font-weight: 700; }
+.admin-member-summary-actions { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 8px; }
+.admin-member-birthday { display: grid; min-width: 82px; gap: 2px; padding: 6px 8px; border: 1px solid #d9eadc; border-radius: 8px; background: #f3f8f4; text-align: right; }
+.admin-member-birthday strong { color: #287447; font-size: 9px; line-height: 1.25; }
+.admin-member-birthday small { color: #7b887f; font-size: 8px; line-height: 1.25; }
+.admin-member-birthday.is-today { border-color: #e4c985; background: #fff7df; }
+.admin-member-birthday.is-today strong { color: #9a741f; }
 .admin-member-contact-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0 0 12px; padding: 11px 0; border-top: 1px solid #edf0f2; border-bottom: 1px solid #edf0f2; }
 .admin-member-contact-actions .button { min-height: 34px; padding: 7px 11px; text-decoration: none; }
 .admin-member-contact-actions .button-whatsapp { border-color: #168e4d; color: #fff; background: #168e4d; }
@@ -255,6 +261,13 @@
   .admin-member-edit { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .admin-member-edit .button { grid-column: 1 / -1; }
   .admin-member-credentials { grid-template-columns: 1fr; }
+  .admin-member-card { padding: 11px; }
+  .admin-member-summary { align-items: flex-start; }
+  .admin-member-details { align-items: flex-start; }
+  .admin-member-details h2 { font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; }
+  .admin-member-summary-actions { align-items: flex-end; flex-direction: column-reverse; gap: 5px; }
+  .admin-member-birthday { min-width: 76px; padding: 5px 7px; }
+  .admin-member-manage-label { padding: 5px 7px; font-size: 8px; }
   .admin-assignment-form { grid-template-columns: 1fr 1fr; }
   .admin-assignment-form .button { grid-column: 1 / -1; }
   .admin-application-card { width: 100%; min-width: 0; flex-direction: column; }
