@@ -155,6 +155,10 @@
 @media (min-width: 1121px) {
   .carol-page-content { min-height: 100vh; box-shadow: 0 0 30px rgba(20,46,29,.06); }
   .carol-page.is-home .carol-page-content { width: 100%; max-width: none; box-shadow: none; }
+  .carol-page.is-home .carol-hero { min-height: 100vh; min-height: 100svh; }
+  .carol-page.is-home .carol-hero-image,
+  .carol-page.is-home .carol-hero-video { object-fit: contain; object-position: center center; }
+  .carol-page.is-home .carol-hero-image.is-active { animation: none; transform: none; }
   .carol-hero { min-height: min(710px,82vh); min-height: min(710px,82svh); }
 }
 @media (min-width: 761px) and (max-width: 1020px) {
