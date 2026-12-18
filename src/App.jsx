@@ -203,10 +203,12 @@ export default function App() {
 
   if (isCarolRoute) {
     return (
-      <>
-        <CarolProgramPage />
-        <PwaInstallPrompt />
-      </>
+      <AppErrorBoundary>
+        <>
+          <CarolProgramPage />
+          <PwaInstallPrompt />
+        </>
+      </AppErrorBoundary>
     )
   }
 

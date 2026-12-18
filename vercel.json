@@ -8,6 +8,7 @@
     { "source": "/setup-password/", "destination": "/" },
     { "source": "/carol", "destination": "/" },
     { "source": "/carol/", "destination": "/" },
+    { "source": "/carol/:path*", "destination": "/" },
     { "source": "/app/signin", "destination": "/" },
     { "source": "/app/guest", "destination": "/" },
     { "source": "/app/guest/", "destination": "/" },
@@ -37,6 +38,12 @@
     },
     {
       "source": "/carol/",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/service-worker.js",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
       ]

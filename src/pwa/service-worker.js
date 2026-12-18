@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daystar-connect-shell-v26'
+const CACHE_NAME = 'daystar-connect-shell-v27'
 const PUBLIC_CONTENT_CACHE = 'daystar-connect-public-v1'
 const APP_SHELL = [
   '/',
@@ -42,7 +42,7 @@ const CAROL_IMAGES = [
 
 async function precacheAppShell() {
   const cache = await caches.open(CACHE_NAME)
-  await cache.addAll(APP_SHELL)
+  await Promise.allSettled(APP_SHELL.map((url) => cache.add(url)))
 
   const shellResponse = await cache.match('/')
   if (!shellResponse) throw new Error('The app shell is missing from the offline cache.')
@@ -53,7 +53,10 @@ async function precacheAppShell() {
     .filter((url) => url.origin === self.location.origin && /\.(?:js|css)$/.test(url.pathname))
     .map((url) => url.href)
 
-  await cache.addAll([...new Set([...appAssets, ...CAROL_IMAGES])])
+  await Promise.allSettled(
+    [...new Set([...appAssets, ...CAROL_IMAGES.filter((url) => !url.endsWith('.mp4'))])]
+      .map((url) => cache.add(url)),
+  )
 }
 
 self.addEventListener('push', (event) => {
@@ -207,6 +210,7 @@ self.addEventListener('fetch', (event) => {
   const request = event.request
   const url = new URL(request.url)
   if (request.method !== 'GET') return
+  if (request.destination === 'video' || request.headers.has('range')) return
 
   if (url.origin === self.location.origin && isPublicContentRequest(url)) {
     event.respondWith((async () => {
@@ -257,7 +261,6 @@ self.addEventListener('fetch', (event) => {
         if (response.ok) {
           const copy = response.clone()
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
-          caches.open(CACHE_NAME).then((cache) => cache.put('/', copy))
         }
         return response
       }).catch(async () => {

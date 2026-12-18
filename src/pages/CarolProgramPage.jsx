@@ -678,7 +678,7 @@ export default function CarolProgramPage() {
                 muted
                 loop={false}
                 playsInline
-                preload="auto"
+                preload="metadata"
                 onEnded={handleVideoEnded}
                 aria-label="Cultural Carol opening video"
               />
