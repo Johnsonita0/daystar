@@ -25,6 +25,20 @@ export default function PwaInstallPrompt() {
   })
   const [helpOpen, setHelpOpen] = useState(false)
   const [installError, setInstallError] = useState('')
+  function dismissPrompt() {
+    if (profile) {
+      window.localStorage.setItem(`daystar-pwa-dismissed:${profile.name}`, 'true')
+    }
+    setDismissed(true)
+  }
+
+  const isChristmasSeason = (new Date().getMonth() === 11)
+    || (new Date().getMonth() === 0 && new Date().getDate() === 1)
+  const installIcon = isChristmasSeason
+    ? '/logo/christmas-app-icon-2026-192.png'
+    : profile?.name === 'Daystar Carol Service'
+      ? '/logo/carol-icon-192.png'
+      : '/logo/app-icon-192.png'
 
   useEffect(() => {
     function syncProfile(event) {
@@ -36,9 +50,6 @@ export default function PwaInstallPrompt() {
         : false)
       setHelpOpen(false)
       setInstallError('')
-      if (nextProfile?.name === 'Daystar Carol Service' && 'serviceWorker' in navigator) {
-        return
-      }
       if (nextProfile && import.meta.env.PROD && 'serviceWorker' in navigator) {
         navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
           .then((registration) => {
@@ -80,21 +91,6 @@ export default function PwaInstallPrompt() {
       } else {
         setInstallError('The install prompt is unavailable in this browser right now.')
       }
-
-      function dismissPrompt() {
-        if (profile) {
-          window.localStorage.setItem(`daystar-pwa-dismissed:${profile.name}`, 'true')
-        }
-        setDismissed(true)
-      }
-
-      const isChristmasSeason = (new Date().getMonth() === 11)
-        || (new Date().getMonth() === 0 && new Date().getDate() === 1)
-      const installIcon = isChristmasSeason
-        ? '/logo/christmas-app-icon-2026-192.png'
-        : profile?.name === 'Daystar Carol Service'
-          ? '/logo/carol-icon-192.png'
-          : '/logo/app-icon-192.png'
       return
     }
 

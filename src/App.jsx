@@ -24,6 +24,7 @@ import ServicePhotoGallery from './pages/ServicePhotoGallery.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
 import CarolProgramPage from './pages/CarolProgramPage.jsx'
+import PwaInstallPrompt from './components/PwaInstallPrompt.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MorePage from './pages/MorePage.jsx'
 import OfferingPage from './pages/OfferingPage.jsx'
@@ -203,7 +204,10 @@ export default function App() {
   if (isCarolRoute) {
     return (
       <AppErrorBoundary>
-        <CarolProgramPage />
+        <>
+          <CarolProgramPage />
+          <PwaInstallPrompt />
+        </>
       </AppErrorBoundary>
     )
   }
