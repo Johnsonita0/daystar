@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import Icon from '../components/Icon.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
-import AdminBirthdayReminders from '../components/AdminBirthdayReminders.jsx'
 import TodayBirthdayCelebrations from '../components/TodayBirthdayCelebrations.jsx'
 import RecentBirthdayComments from '../components/RecentBirthdayComments.jsx'
 import AdminEvangelismReports from './AdminEvangelismReports.jsx'
@@ -419,7 +418,6 @@ function AdminOverview({
             accessToken={accessToken}
             onOpenCelebrant={onOpenBirthdayDiscussion}
           />
-          <AdminBirthdayReminders accessToken={accessToken} onNavigate={onNavigate} />
         </>
       )}
 
