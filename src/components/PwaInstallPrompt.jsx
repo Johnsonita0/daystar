@@ -44,13 +44,6 @@ export default function PwaInstallPrompt() {
               const cacheNames = await caches.keys()
               await Promise.all(cacheNames.map((cacheName) => caches.delete(cacheName)))
             }
-            if (
-              navigator.serviceWorker.controller
-              && window.sessionStorage.getItem('daystar-carol-sw-cleared') !== 'true'
-            ) {
-              window.sessionStorage.setItem('daystar-carol-sw-cleared', 'true')
-              window.location.reload()
-            }
           })
           .catch((error) => {
             console.error('Old Carol service worker could not be cleared:', error)
