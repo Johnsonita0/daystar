@@ -14,3 +14,8 @@ export function getSurname(user) {
   const nameParts = displayName.split(/\s+/).filter(Boolean)
   return nameParts.length > 1 ? nameParts[nameParts.length - 1] : nameParts[0] || 'Daystar family'
 }
+
+export function getGreetingName(user) {
+  return user?.workerId?.trim()
+    || getSurname(user)
+}

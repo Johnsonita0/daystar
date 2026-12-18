@@ -11,8 +11,10 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "@vitejs/plugin-react": "latest",
+    "country-state-city": "^3.2.1",
     "html-to-image": "^1.11.13",
     "jspdf": "^4.2.1",
+    "nigeria-states-lga-select": "^1.0.9",
     "qrcode": "^1.5.4",
     "react": "latest",
     "react-dom": "latest",

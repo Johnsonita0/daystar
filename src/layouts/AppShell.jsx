@@ -6,7 +6,7 @@ import {
   markAllAppNotificationsRead,
   markAppNotificationRead,
 } from '../services/api.js'
-import { getDisplayName, getSurname, getTimeGreeting } from '../utils/greeting.js'
+import { getDisplayName, getGreetingName, getTimeGreeting } from '../utils/greeting.js'
 
 const navigationByRole = {
   member: {
@@ -297,14 +297,14 @@ export default function AppShell({
           <a className="mobile-brand" href="#" onClick={goHome}>
             <img src="/logo/logo%202.png" alt="Daystar Connect" />
             <span className="mobile-brand-context">
-              <strong>{getTimeGreeting(topbarTime)}, {getSurname(user)}</strong>
+              <strong>{getTimeGreeting(topbarTime)}, {getGreetingName(user)}</strong>
               <small>
                 {new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).format(topbarTime)} · {new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(topbarTime)}
               </small>
             </span>
           </a>
           <div className="topbar-greeting">
-            <strong>{getTimeGreeting(topbarTime)}, {getSurname(user)}</strong>
+            <strong>{getTimeGreeting(topbarTime)}, {getGreetingName(user)}</strong>
             <small>
               {new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).format(topbarTime)} · {new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(topbarTime)}
             </small>

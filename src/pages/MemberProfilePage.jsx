@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Country, State } from 'country-state-city'
+import { getLgas, getStates as getNigeriaStates } from 'nigeria-states-lga-select'
 import FileDropzone from '../components/FileDropzone.jsx'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import Icon from '../components/Icon.jsx'
@@ -62,6 +64,15 @@ export default function MemberProfilePage({
   const [formDetails, setFormDetails] = useState(null)
   const [formDetailsLoading, setFormDetailsLoading] = useState(false)
   const [registrationDetailsPage, setRegistrationDetailsPage] = useState(false)
+  const [selectedCountry, setSelectedCountry] = useState('')
+  const [selectedState, setSelectedState] = useState('')
+  const countries = Country.getAllCountries()
+  const selectedCountryRecord = countries.find((country) => country.name === selectedCountry)
+  const otherCountryStates = selectedCountryRecord
+    ? State.getStatesOfCountry(selectedCountryRecord.isoCode)
+    : []
+  const stateOptions = selectedCountry === 'Nigeria' ? getNigeriaStates() : otherCountryStates.map((state) => state.name)
+  const lgaOptions = selectedCountry === 'Nigeria' ? getLgas(selectedState) : []
   const modalCloseRef = useRef(null)
   const profileItems = [
     { label: 'Full name', complete: Boolean(formDetails?.fullName || user.displayName) },
@@ -142,7 +153,11 @@ export default function MemberProfilePage({
     if (user.role === 'admin') return undefined
     const controller = new AbortController()
     fetchMemberFormDetails(accessToken, { signal: controller.signal })
-      .then((data) => setFormDetails(data.submission))
+      .then((data) => {
+        setFormDetails(data.submission)
+        setSelectedCountry(data.submission?.country || '')
+        setSelectedState(data.submission?.stateOfOrigin || '')
+      })
       .catch((error) => {
         if (error.name !== 'AbortError') setLoadError(error.message)
       })
@@ -286,7 +301,11 @@ export default function MemberProfilePage({
     setRegistrationDetailsPage(true)
     setFormDetailsLoading(true)
     fetchMemberFormDetails(accessToken)
-      .then((data) => setFormDetails(data.submission))
+      .then((data) => {
+        setFormDetails(data.submission)
+        setSelectedCountry(data.submission?.country || '')
+        setSelectedState(data.submission?.stateOfOrigin || '')
+      })
       .catch((error) => setActionError(error.message))
       .finally(() => setFormDetailsLoading(false))
   }
@@ -334,7 +353,15 @@ export default function MemberProfilePage({
               <div className="admin-form-grid">
                 <label className="admin-field"><span>Full name</span><input name="fullName" required maxLength={200} defaultValue={formDetails?.fullName || user.displayName || ''} /></label>
                 <label className="admin-field"><span>Title</span><input name="title" maxLength={30} defaultValue={formDetails?.title || ''} /></label>
-                <label className="admin-field"><span>Gender</span><input name="gender" maxLength={30} defaultValue={formDetails?.gender || ''} /></label>
+                <label className="admin-field">
+                  <span>Gender</span>
+                  <select name="gender" defaultValue={formDetails?.gender || ''}>
+                    <option value="">Select gender</option>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+                </label>
                 <label className="admin-field"><span>Date of birth</span><input name="birthDate" type="date" max={new Date().toISOString().slice(0,10)} defaultValue={formDetails?.birthDate || user.birthDate || ''} /></label>
                 <label className="admin-field"><span>Place of birth</span><input name="placeOfBirth" maxLength={300} defaultValue={formDetails?.placeOfBirth || ''} /></label>
                 <label className="admin-field"><span>SMS phone</span><input name="smsPhone" maxLength={30} defaultValue={formDetails?.smsPhone || user.phone || ''} /></label>
@@ -343,13 +370,58 @@ export default function MemberProfilePage({
                 <label className="admin-field admin-field-wide"><span>Residential address</span><input name="residentialAddress" maxLength={500} defaultValue={formDetails?.residentialAddress || ''} /></label>
                 <label className="admin-field"><span>Nearest bus stop / landmark</span><input name="landmark" maxLength={300} defaultValue={formDetails?.landmark || ''} /></label>
                 <label className="admin-field"><span>Hometown</span><input name="hometown" maxLength={300} defaultValue={formDetails?.hometown || ''} /></label>
-                <label className="admin-field"><span>State of origin / LGA</span><input name="stateOfOrigin" maxLength={300} defaultValue={formDetails?.stateOfOrigin || ''} /></label>
-                <label className="admin-field"><span>Country</span><input name="country" maxLength={100} defaultValue={formDetails?.country || ''} /></label>
+                <label className="admin-field">
+                  <span>Country</span>
+                  <select
+                    name="country"
+                    value={selectedCountry}
+                    onChange={(event) => {
+                      setSelectedCountry(event.target.value)
+                      setSelectedState('')
+                    }}
+                  >
+                    <option value="">Select country</option>
+                    {countries.map((country) => (
+                      <option key={country.isoCode} value={country.name}>{country.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="admin-field">
+                  <span>State / province of origin</span>
+                  {stateOptions.length ? (
+                    <select
+                      name="stateOfOrigin"
+                      value={selectedState}
+                      onChange={(event) => setSelectedState(event.target.value)}
+                    >
+                      <option value="">Select state / province</option>
+                      {stateOptions.map((state) => (
+                        <option key={state} value={state}>{state}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input name="stateOfOrigin" maxLength={300} defaultValue={formDetails?.stateOfOrigin || ''} />
+                  )}
+                </label>
+                <label className="admin-field">
+                  <span>LGA / local government area</span>
+                  {lgaOptions.length ? (
+                    <select name="lgaOfOrigin" defaultValue={formDetails?.lgaOfOrigin || ''}>
+                      <option value="">Select LGA</option>
+                      {lgaOptions.map((lga) => (
+                        <option key={lga} value={lga}>{lga}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input name="lgaOfOrigin" maxLength={300} defaultValue={formDetails?.lgaOfOrigin || ''} />
+                  )}
+                </label>
                 <label className="admin-field"><span>Occupation / profession</span><input name="occupation" maxLength={300} defaultValue={formDetails?.occupation || ''} /></label>
                 <label className="admin-field"><span>Marital status</span><input name="maritalStatus" maxLength={100} defaultValue={formDetails?.maritalStatus || ''} /></label>
                 <label className="admin-field"><span>Spouse name / contact</span><input name="spouseName" maxLength={300} defaultValue={formDetails?.spouseName || ''} /></label>
                 <label className="admin-field"><span>Wedding anniversary</span><input name="weddingAnniversary" maxLength={100} defaultValue={formDetails?.weddingAnniversary || ''} /></label>
-                <label className="admin-field admin-field-wide"><span>Children</span><textarea name="children" rows={3} maxLength={1000} defaultValue={formDetails?.children || ''} /></label>
+                <label className="admin-field"><span>Number of children</span><input name="numberOfChildren" type="number" min="0" max="100" step="1" defaultValue={formDetails?.numberOfChildren ?? ''} /></label>
+                <label className="admin-field admin-field-wide"><span>Children details</span><textarea name="children" rows={3} maxLength={1000} defaultValue={formDetails?.children || ''} /></label>
                 <label className="admin-field admin-field-wide"><span>Emergency contact</span><textarea name="emergencyContact" rows={3} maxLength={1000} defaultValue={formDetails?.emergencyContact || ''} /></label>
                 <label className="admin-field admin-field-wide"><span>Spiritual milestones</span><textarea name="spiritualMilestones" rows={3} maxLength={1000} defaultValue={formDetails?.spiritualMilestones || ''} /></label>
                 <label className="admin-field"><span>Joined RCCG / Daystar date</span><input name="joinedRccgDate" maxLength={100} defaultValue={formDetails?.joinedRccgDate || ''} /></label>
