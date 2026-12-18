@@ -156,23 +156,24 @@
   .carol-page-content { min-height: 100vh; box-shadow: 0 0 30px rgba(20,46,29,.06); }
   .carol-page.is-home .carol-page-content { width: 100%; max-width: none; box-shadow: none; }
   .carol-page.is-home .carol-hero { min-height: 100vh; min-height: 100svh; background: #153b2a; }
-  .carol-page.is-home .carol-hero-shade { left: 58%; width: 42%; background: linear-gradient(90deg,rgba(21,59,42,.72),#153b2a 38%),linear-gradient(0deg,rgba(8,28,18,.18),transparent 50%); }
+  .carol-page.is-home .carol-hero-shade { left: 0; width: 42%; background: linear-gradient(90deg,#153b2a 62%,rgba(21,59,42,.72) 100%),linear-gradient(0deg,rgba(8,28,18,.18),transparent 50%); }
   .carol-page.is-home .carol-hero-image,
   .carol-page.is-home .carol-hero-video {
-    right: 42%;
+    left: 42%;
+    right: 0;
     width: 58%;
-    object-fit: contain;
+    object-fit: cover;
     object-position: center center;
   }
   .carol-page.is-home .carol-hero-image.is-active { animation: none; transform: none; }
   .carol-page.is-home .carol-hero-copy {
     top: 50%;
-    left: 64%;
-    width: 31%;
+    left: clamp(24px,7vw,112px);
+    width: 34%;
     transform: translateY(-50%);
   }
   .carol-page.is-home .carol-hero-copy h1 { max-width: 620px; font-size: clamp(52px,5.2vw,82px); }
-  .carol-page.is-home .carol-carousel-controls { right: auto; bottom: 32px; left: clamp(24px,4vw,64px); width: calc(58% - clamp(48px,8vw,128px)); }
+  .carol-page.is-home .carol-carousel-controls { right: clamp(24px,4vw,64px); bottom: 32px; left: auto; width: calc(58% - clamp(48px,8vw,128px)); }
   .carol-hero { min-height: min(710px,82vh); min-height: min(710px,82svh); }
 }
 @media (min-width: 761px) and (max-width: 1020px) {
