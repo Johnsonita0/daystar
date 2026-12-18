@@ -278,17 +278,17 @@ export default function MemberProfilePage({
     setNotice('')
     setSmsPreferenceError('')
     setActiveModal(modal)
+  }
 
-    function openRegistrationDetailsPage() {
-      setActionError('')
-      setNotice('')
-      setRegistrationDetailsPage(true)
-      setFormDetailsLoading(true)
-      fetchMemberFormDetails(accessToken)
-        .then((data) => setFormDetails(data.submission))
-        .catch((error) => setActionError(error.message))
-        .finally(() => setFormDetailsLoading(false))
-    }
+  function openRegistrationDetailsPage() {
+    setActionError('')
+    setNotice('')
+    setRegistrationDetailsPage(true)
+    setFormDetailsLoading(true)
+    fetchMemberFormDetails(accessToken)
+      .then((data) => setFormDetails(data.submission))
+      .catch((error) => setActionError(error.message))
+      .finally(() => setFormDetailsLoading(false))
   }
 
   function closeModal() {

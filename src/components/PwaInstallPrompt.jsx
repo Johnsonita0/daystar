@@ -17,7 +17,12 @@ export default function PwaInstallPrompt() {
   const [profile, setProfile] = useState(() => getPwaProfile(window.location.pathname))
   const [installEvent, setInstallEvent] = useState(null)
   const [installed, setInstalled] = useState(isStandalone)
-  const [dismissed, setDismissed] = useState(false)
+  const [dismissed, setDismissed] = useState(() => {
+    const currentProfile = getPwaProfile(window.location.pathname)
+    return currentProfile
+      ? window.localStorage.getItem(`daystar-pwa-dismissed:${currentProfile.name}`) === 'true'
+      : false
+  })
   const [helpOpen, setHelpOpen] = useState(false)
   const [installError, setInstallError] = useState('')
 
@@ -26,7 +31,9 @@ export default function PwaInstallPrompt() {
       const nextProfile = event.detail ?? getPwaProfile(window.location.pathname)
       setProfile(nextProfile)
       setInstallEvent(null)
-      setDismissed(false)
+      setDismissed(nextProfile
+        ? window.localStorage.getItem(`daystar-pwa-dismissed:${nextProfile.name}`) === 'true'
+        : false)
       setHelpOpen(false)
       setInstallError('')
       if (nextProfile && import.meta.env.PROD && 'serviceWorker' in navigator) {
@@ -79,6 +86,21 @@ export default function PwaInstallPrompt() {
       } else {
         setInstallError('The install prompt is unavailable in this browser right now.')
       }
+
+      function dismissPrompt() {
+        if (profile) {
+          window.localStorage.setItem(`daystar-pwa-dismissed:${profile.name}`, 'true')
+        }
+        setDismissed(true)
+      }
+
+      const isChristmasSeason = (new Date().getMonth() === 11)
+        || (new Date().getMonth() === 0 && new Date().getDate() === 1)
+      const installIcon = isChristmasSeason
+        ? '/logo/christmas-app-icon-2026-192.png'
+        : profile?.name === 'Daystar Carol Service'
+          ? '/logo/carol-icon-192.png'
+          : '/logo/app-icon-192.png'
       return
     }
 
@@ -101,7 +123,7 @@ export default function PwaInstallPrompt() {
         className={`pwa-install-prompt${profile.name === 'Daystar Carol Service' ? ' is-carol-install' : ''}`}
         aria-label={`Install ${profile.name}`}
       >
-        <img className="pwa-install-icon" src="/logo/app-icon-192.png" alt="" />
+        <img className="pwa-install-icon" src={installIcon} alt="" />
         <div className="pwa-install-copy">
           <strong>Install {profile.name}</strong>
           <span>Launch Daystar from your Home Screen with its own app name and icon.</span>
@@ -117,7 +139,7 @@ export default function PwaInstallPrompt() {
         </button>
         <button
           className="pwa-install-dismiss"
-          onClick={() => setDismissed(true)}
+          onClick={dismissPrompt}
           type="button"
           aria-label="Dismiss install prompt"
         >
