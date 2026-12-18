@@ -42,8 +42,8 @@ export default function AdminBirthdayReminders({ accessToken, onNavigate }) {
           notifyOnce(
             `admin-birthday:${member.id}:${today}`,
             member.daysUntil === 0
-              ? `Birthday today: ${member.displayName} (${member.role}).`
-              : `${member.displayName}'s birthday is in ${member.daysUntil} day${member.daysUntil === 1 ? '' : 's'}.`,
+              ? `Birthday today: ${cleanDisplayName(member.displayName)} (${member.role}).`
+              : `${cleanDisplayName(member.displayName)}'s birthday is in ${member.daysUntil} day${member.daysUntil === 1 ? '' : 's'}.`,
             'info',
             'Overview',
           )

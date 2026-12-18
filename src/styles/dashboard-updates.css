@@ -72,3 +72,39 @@
   .birthday-reminder-date strong { font-size: 10px; white-space: nowrap; }
   .birthday-reminder-date small { display: block; width: 70px; max-width: 70px; margin-top: 2px; font-size: 9px; white-space: normal; line-height: 1.25; }
 }
+
+.birthday-reminders-list li {
+  grid-template-columns: 34px minmax(0, 1fr) 86px;
+}
+.birthday-reminder-name strong {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.birthday-reminder-name small {
+  margin-top: 3px;
+  font-size: 9px;
+}
+.birthday-reminder-date {
+  min-width: 86px;
+  min-height: 48px;
+  align-content: center;
+  justify-items: end;
+  padding: 6px 7px;
+  border-radius: 8px;
+  background: #edf6ef;
+}
+.birthday-reminder-date strong {
+  font-size: 10px;
+  white-space: nowrap;
+}
+.birthday-reminder-date small {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
