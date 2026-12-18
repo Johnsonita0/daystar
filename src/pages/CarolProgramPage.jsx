@@ -579,7 +579,7 @@ function ProgrammeContent({ item, translation, onTranslationChange }) {
 export default function CarolProgramPage() {
   const [activeTab, setActiveTab] = useState('home')
   const [carouselSlides, setCarouselSlides] = useState(() => shuffleSlides(slides))
-  const [activeSlide, setActiveSlide] = useState(-1)
+  const [activeSlide, setActiveSlide] = useState(0)
   const [selectedItem, setSelectedItem] = useState(null)
   const [isPaused, setIsPaused] = useState(false)
   const [selectedTranslation, setSelectedTranslation] = useState('KJV')
@@ -637,15 +637,7 @@ export default function CarolProgramPage() {
       return undefined
     }
 
-    video.currentTime = 0
-    video.play().catch(handleVideoError)
-
-    const fallbackTimer = window.setTimeout(() => {
-      setCarouselSlides(shuffleSlides(slides))
-      setActiveSlide(0)
-    }, 5000)
-
-    return () => window.clearTimeout(fallbackTimer)
+    return undefined
   }, [activeTab, activeSlide, isPaused])
 
   function handleProgrammeSelect(item, index) {

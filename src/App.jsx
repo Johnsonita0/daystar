@@ -53,7 +53,6 @@ import {
 } from './services/api.js'
 import { clearSession, loadSession, saveSession } from './services/session.js'
 import { syncPendingBibleNotes } from './services/offlineBibleNotes.js'
-import PwaInstallPrompt from './components/PwaInstallPrompt.jsx'
 import LiveStreamPlayerProvider from './components/LiveStreamPlayer.jsx'
 import { applyPwaProfile } from './pwa/appConfig.js'
 
@@ -204,10 +203,7 @@ export default function App() {
   if (isCarolRoute) {
     return (
       <AppErrorBoundary>
-        <>
-          <CarolProgramPage />
-          <PwaInstallPrompt />
-        </>
+        <CarolProgramPage />
       </AppErrorBoundary>
     )
   }
