@@ -166,13 +166,26 @@ export default function PushNotificationSettings({ accessToken, promptOnly = fal
     }
   }
 
+  function refreshPermission() {
+    setError('')
+    setNotice('')
+    if (!('Notification' in window)) {
+      setError('This browser does not support notifications.')
+      return
+    }
+    setNotice(Notification.permission === 'granted'
+      ? 'Notification permission is now allowed. Enable notifications to subscribe this device.'
+      : Notification.permission === 'denied'
+        ? 'Notifications remain blocked. Open Chrome site settings, find Notifications, and choose Allow.'
+        : 'Notification permission is still not decided. Use Enable to request it.')
+  }
+
   const unsupported = !('serviceWorker' in navigator)
     || !('PushManager' in window)
     || !('Notification' in window)
 
   if (promptOnly) {
     if (loading || !configuration?.enabled || enabled || unsupported) return null
-    if (Notification.permission === 'denied') return null
 
     const permissionBlocked = Notification.permission === 'denied'
     const needsHomeScreenInstall = isIosDevice() && !isStandaloneApp()
