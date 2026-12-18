@@ -10,6 +10,11 @@ function millisecondsUntilTomorrow() {
   return tomorrow.getTime() - now.getTime()
 }
 
+function cleanBirthdayName(displayName) {
+  const name = String(displayName || '').trim()
+  return name.replace(/^EE(?=[a-z])/i, 'E')
+}
+
 export default function AdminBirthdayReminders({ accessToken, onNavigate }) {
   const realtimeRefresh = useAppDataRefresh(['user_profiles'])
   const [birthdays, setBirthdays] = useState([])
@@ -81,9 +86,18 @@ export default function AdminBirthdayReminders({ accessToken, onNavigate }) {
         <ul className="birthday-reminders-list">
           {birthdays.map((member) => (
             <li key={member.id}>
-              <span className="birthday-reminder-avatar" aria-hidden="true">{member.displayName?.[0]?.toUpperCase() || 'D'}</span>
-              <span className="birthday-reminder-name"><strong>{member.displayName}</strong><small>{member.role}</small></span>
-              <span className="birthday-reminder-date">
+              <span className="birthday-reminder-avatar" aria-hidden="true">
+                {cleanBirthdayName(member.displayName)?.[0]?.toUpperCase() || 'D'}
+              </span>
+              <span className="birthday-reminder-name">
+                <strong>{cleanBirthdayName(member.displayName)}</strong>
+                <small>{member.role === 'worker' ? 'Worker' : 'Member'}</small>
+              </span>
+              <span className="birthday-reminder-date" aria-label={
+                member.daysUntil === 0
+                  ? `Birthday today, ${formatBirthdayDate(member.birthDate)}`
+                  : `${member.daysUntil} days until birthday, ${formatBirthdayDate(member.birthDate)}`
+              }>
                 <strong>{member.daysUntil === 0 ? 'Today' : `In ${member.daysUntil} day${member.daysUntil === 1 ? '' : 's'}`}</strong>
                 <small>{formatBirthdayDate(member.birthDate)}</small>
               </span>

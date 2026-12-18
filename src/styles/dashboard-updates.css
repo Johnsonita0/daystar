@@ -29,11 +29,12 @@
 .birthday-reminders-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .birthday-reminders-heading .text-link { flex: 0 0 auto; font-size: 10px; }
 .birthday-reminders-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.birthday-reminders-list li { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid #edf1ed; border-radius: 8px; background: rgba(255,255,255,.82); }
+.birthday-reminders-list li { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 8px; border: 1px solid #edf1ed; border-radius: 8px; background: rgba(255,255,255,.82); }
 .birthday-reminder-avatar { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 50%; color: #237b48; background: #eef7f0; font-size: 12px; font-weight: 700; }
 .birthday-reminder-name,.birthday-reminder-date { display: grid; gap: 3px; }
 .birthday-reminder-name { min-width: 0; flex: 1; }
 .birthday-reminder-name strong,.birthday-reminder-date strong { color: #36445a; font-size: 10px; }
+.birthday-reminder-name strong { display: block; overflow-wrap: anywhere; line-height: 1.35; }
 .birthday-reminder-name small,.birthday-reminder-date small { color: #8792a0; font-size: 9px; text-transform: capitalize; }
 .birthday-reminder-date { flex: 0 0 auto; text-align: right; }
 .birthday-reminders-empty,.birthday-reminders-error p { margin: 0; color: #788496; font-size: 10px; line-height: 1.5; }
