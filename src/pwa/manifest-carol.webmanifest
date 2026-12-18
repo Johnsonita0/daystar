@@ -4,7 +4,7 @@
   "short_name": "Daystar Carol",
   "description": "Cultural Carol service programme for RCCG Daystar Parish.",
   "start_url": "/carol",
-  "scope": "/",
+  "scope": "/carol",
   "display_override": ["standalone", "minimal-ui"],
   "display": "standalone",
   "background_color": "#f7f8f6",

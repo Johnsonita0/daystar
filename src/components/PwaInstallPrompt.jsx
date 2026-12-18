@@ -36,6 +36,27 @@ export default function PwaInstallPrompt() {
         : false)
       setHelpOpen(false)
       setInstallError('')
+      if (nextProfile?.name === 'Daystar Carol Service' && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations()
+          .then(async (registrations) => {
+            await Promise.all(registrations.map((registration) => registration.unregister()))
+            if ('caches' in window) {
+              const cacheNames = await caches.keys()
+              await Promise.all(cacheNames.map((cacheName) => caches.delete(cacheName)))
+            }
+            if (
+              navigator.serviceWorker.controller
+              && window.sessionStorage.getItem('daystar-carol-sw-cleared') !== 'true'
+            ) {
+              window.sessionStorage.setItem('daystar-carol-sw-cleared', 'true')
+              window.location.reload()
+            }
+          })
+          .catch((error) => {
+            console.error('Old Carol service worker could not be cleared:', error)
+          })
+        return
+      }
       if (nextProfile && import.meta.env.PROD && 'serviceWorker' in navigator) {
         navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
           .then((registration) => {

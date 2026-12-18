@@ -13,6 +13,21 @@
     <link rel="apple-touch-icon" href="/logo/app-icon-192.png" />
     <title>RCCG Daystar Parish | Faith. Family. Fellowship.</title>
     <script>
+      if (window.location.pathname === '/carol' || window.location.pathname.startsWith('/carol/')) {
+        if ('serviceWorker' in navigator && !sessionStorage.getItem('daystar-carol-worker-recovered')) {
+          sessionStorage.setItem('daystar-carol-worker-recovered', 'true')
+          Promise.resolve(navigator.serviceWorker.getRegistrations())
+            .then(async (registrations) => {
+              await Promise.all(registrations.map((registration) => registration.unregister()))
+              if ('caches' in window) {
+                await Promise.all((await caches.keys()).map((name) => caches.delete(name)))
+              }
+            })
+            .finally(() => window.location.reload())
+        }
+      }
+    </script>
+    <script>
       const path = window.location.pathname
       const app = path === '/carol' || path.startsWith('/carol/')
         ? { name: 'Daystar Carol Service', manifest: '/manifest-carol.webmanifest' }
