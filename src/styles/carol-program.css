@@ -154,6 +154,7 @@
 .carol-content-return-bar button:hover { border-color: #9fb99f; background: #edf5ec; }
 @media (min-width: 1121px) {
   .carol-page-content { min-height: 100vh; box-shadow: 0 0 30px rgba(20,46,29,.06); }
+  .carol-page.is-home .carol-page-content { width: 100%; max-width: none; box-shadow: none; }
   .carol-hero { min-height: min(710px,82vh); min-height: min(710px,82svh); }
 }
 @media (min-width: 761px) and (max-width: 1020px) {
