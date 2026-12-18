@@ -84,8 +84,8 @@ export default function PrayerRequestsPage({ accessToken, user }) {
         ? { ...item, ...saved, profile: item.profile }
         : item))
       setEditingId('')
-      await loadRequests()
       setNotice('Your prayer request was updated.')
+      await loadRequests()
     } catch (requestError) {
       setError(requestError.message)
     } finally {
