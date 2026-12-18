@@ -489,9 +489,11 @@ function ProgrammeContent({ item, translation, onTranslationChange }) {
       : item.scriptureVerses?.[id])
     .map(({ id, label }) => ({ value: id, label }))
   const activeTranslation = item.scriptureVerses?.[translation]
-    || (translation === item.scriptureOpenTranslation && item.scriptureBook)
-    ? translation
-    : item.scriptureVersion
+    || (
+      translation === item.scriptureOpenTranslation && item.scriptureBook
+        ? translation
+        : item.scriptureVersion
+    )
   const isOpenTranslation = activeTranslation === 'yor' || activeTranslation === 'ibo'
   const activeVerses = isOpenTranslation
     ? openBibleChapter?.verses
@@ -698,7 +700,7 @@ export default function CarolProgramPage() {
                 <h1>Good Tidings<br />of Great Joy</h1>
                 <p className="carol-hero-caption">{activeSlide === -1 ? 'A joyful welcome to the Carol celebration' : carouselSlides[activeSlide].label}</p>
                 <p className="carol-hero-date">SUNDAY, 20 DECEMBER · 9:00 AM</p>
-                <button type="button" className="carol-hero-cta" onClick={() => setActiveTab('programme')}>
+                <button type="button" className="carol-hero-cta" onClick={() => handleTabSelect('programme')}>
                   Explore the programme
                 </button>
               </div>

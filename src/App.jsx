@@ -1,4 +1,4 @@
-import { Component, useEffect, useState } from 'react'
+import { Component, lazy, Suspense, useEffect, useState } from 'react'
 import AppShell, { getNavigationForRole } from './layouts/AppShell.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 import BusinessBoard from './pages/BusinessBoard.jsx'
@@ -14,7 +14,7 @@ import LockPinSetupPage from './pages/LockPinSetupPage.jsx'
 import GuestHomePage from './pages/GuestHomePage.jsx'
 import LiveStreamPage from './pages/LiveStreamPage.jsx'
 import MemberApplicationPage from './pages/MemberApplicationPage.jsx'
-import MemberProfilePage from './pages/MemberProfilePage.jsx'
+const MemberProfilePage = lazy(() => import('./pages/MemberProfilePage.jsx'))
 import CommunityPage from './pages/CommunityPage.jsx'
 import DepartmentManagementPage from './pages/DepartmentManagementPage.jsx'
 import DepartmentWorkspacePage from './pages/DepartmentWorkspacePage.jsx'
@@ -845,13 +845,15 @@ function AppContent() {
     page = <WorkerEvangelismReport accessToken={accessToken} />
   } else if (activePage === 'My Profile') {
     page = (
-      <MemberProfilePage
-        user={user}
-        accessToken={accessToken}
-        onProfileUpdated={handleProfileUpdate}
-        onBirthdayUpdated={handleBirthdayUpdate}
-        onBirthdayPhotoUpdated={handleBirthdayPhotoUpdate}
-      />
+      <Suspense fallback={<SplashPage isLoading />}>
+        <MemberProfilePage
+          user={user}
+          accessToken={accessToken}
+          onProfileUpdated={handleProfileUpdate}
+          onBirthdayUpdated={handleBirthdayUpdate}
+          onBirthdayPhotoUpdated={handleBirthdayPhotoUpdate}
+        />
+      </Suspense>
     )
   } else if (activePage === 'Photo Gallery') {
     page = <ServicePhotoGallery accessToken={accessToken} />
