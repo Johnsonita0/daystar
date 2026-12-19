@@ -608,6 +608,7 @@ export default function AdminMembers({ accessToken, user }) {
     try {
       const result = await updateAdminMember(member.id, {
         displayName: form.get('displayName'),
+        phone: form.get('phone') || null,
         role: selectedRole,
         status: form.get('status'),
         birthDate: form.get('birthDate') || null,
@@ -1077,6 +1078,17 @@ export default function AdminMembers({ accessToken, user }) {
                   <label className="admin-field">
                     <span>Display name</span>
                     <input name="displayName" required minLength={2} maxLength={80} defaultValue={cleanDisplayName(member.displayName)} />
+                  </label>
+                  <label className="admin-field">
+                    <span>Phone number</span>
+                    <input
+                      name="phone"
+                      type="tel"
+                      maxLength={24}
+                      autoComplete="tel"
+                      placeholder="+234…"
+                      defaultValue={member.phone || ''}
+                    />
                   </label>
                   <label className="admin-field">
                     <span>Account role</span>

@@ -69,7 +69,7 @@
 .admin-member-contact-actions .button-whatsapp { border-color: #168e4d; color: #fff; background: #168e4d; }
 .admin-member-contact-actions .button-whatsapp:hover:not(:disabled) { border-color: #0d7440; background: #0d7440; }
 .admin-member-contact-actions small { flex-basis: 100%; color: #8792a0; font-size: 9px; }
-.admin-member-edit { display: grid; grid-template-columns: minmax(160px,1.4fr) minmax(120px,.8fr) minmax(120px,.8fr) auto; align-items: end; gap: 10px; padding-top: 12px; border-top: 1px solid #edf0f2; }
+.admin-member-edit { display: grid; grid-template-columns: minmax(150px,1.2fr) minmax(140px,1fr) minmax(120px,.8fr) minmax(120px,.8fr) auto; align-items: end; gap: 10px; padding-top: 12px; border-top: 1px solid #edf0f2; }
 .admin-member-edit .button { min-height: 37px; white-space: nowrap; }
 .admin-member-credentials { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #edf0f2; }
 .admin-member-credential-form { display: grid; align-content: start; gap: 9px; padding: 12px; border: 1px solid #edf0f2; border-radius: 8px; background: #fbfcfb; }
