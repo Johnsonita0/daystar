@@ -76,6 +76,9 @@
 .admin-member-credential-form h3 { margin: 0; color: #34445a; font-size: 11px; }
 .admin-member-credential-form > .admin-muted { margin: -4px 0 2px; font-size: 9px; }
 .admin-member-credential-form .button { min-height: 35px; justify-self: start; }
+.admin-member-generated-password { display: grid; gap: 6px; padding: 9px; border: 1px solid #dbe8dd; border-radius: 8px; background: #f7faf7; }
+.admin-member-generated-password input { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 700; letter-spacing: .04em; }
+.admin-member-generated-password .text-link { justify-self: start; }
 .admin-member-secret-wrap { position: relative; display: block; }
 .admin-member-secret-wrap input { padding-right: 40px; }
 .admin-member-secret-toggle,.admin-credential-toggle { display: inline-grid; place-items: center; padding: 3px; border: 0; border-radius: 4px; color: #748477; background: transparent; cursor: pointer; vertical-align: middle; }

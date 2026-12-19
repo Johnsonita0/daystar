@@ -11,6 +11,7 @@ import {
   fetchAdminDepartments,
   fetchAdminMembers,
   fetchMemberApplications,
+  generateAdminMemberTemporaryPassword,
   importAdminMembers,
   importGoogleSheetMembers,
   reviewMemberApplication,
@@ -62,6 +63,7 @@ function AdminMemberCredentialControls({ member, accessToken }) {
   const [pinNotice, setPinNotice] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [generatedTemporaryPassword, setGeneratedTemporaryPassword] = useState('')
   const [showPin, setShowPin] = useState(false)
   const [showConfirmPin, setShowConfirmPin] = useState(false)
 
@@ -96,6 +98,32 @@ function AdminMemberCredentialControls({ member, accessToken }) {
     }
   }
 
+  async function generateTemporaryPassword() {
+    setBusy('generate-password')
+    setPasswordError('')
+    setPasswordNotice('')
+    setGeneratedTemporaryPassword('')
+    try {
+      const result = await generateAdminMemberTemporaryPassword(member.id, accessToken)
+      setGeneratedTemporaryPassword(result.temporaryPassword)
+      setPasswordNotice('A temporary password was generated. Share it privately with this member; they must change it at next sign-in.')
+    } catch (error) {
+      setPasswordError(error.message)
+    } finally {
+      setBusy('')
+    }
+  }
+
+  async function copyGeneratedPassword() {
+    if (!generatedTemporaryPassword) return
+    try {
+      await navigator.clipboard.writeText(generatedTemporaryPassword)
+      setPasswordNotice('Temporary password copied. Share it privately with this member.')
+    } catch {
+      setPasswordError('Copy unavailable. Select the temporary password and copy it manually.')
+    }
+  }
+
   async function savePin(event) {
     event.preventDefault()
     const formElement = event.currentTarget
@@ -127,6 +155,28 @@ function AdminMemberCredentialControls({ member, accessToken }) {
       <form className="admin-member-credential-form" onSubmit={savePassword}>
         <h3>Set or update password</h3>
         <p className="admin-muted">The member will be asked to choose a new password at next sign-in.</p>
+        <button
+          className="button button-outline"
+          type="button"
+          disabled={Boolean(busy)}
+          onClick={generateTemporaryPassword}
+        >
+          {busy === 'generate-password' ? 'Generating…' : 'Generate temporary password'}
+        </button>
+        {generatedTemporaryPassword && (
+          <div className="admin-member-generated-password">
+            <label className="admin-field">
+              <span>Temporary password</span>
+              <input
+                readOnly
+                value={generatedTemporaryPassword}
+                onFocus={(event) => event.currentTarget.select()}
+                aria-label="Generated temporary password"
+              />
+            </label>
+            <button className="text-link" type="button" onClick={copyGeneratedPassword}>Copy password</button>
+          </div>
+        )}
         <label className="admin-field">
           <span>New password</span>
           <span className="admin-member-secret-wrap">

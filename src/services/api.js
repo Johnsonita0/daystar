@@ -596,6 +596,14 @@ export function setAdminMemberPassword(id, password, accessToken) {
   })
 }
 
+export function generateAdminMemberTemporaryPassword(id, accessToken) {
+  return request(`/admin/members/${encodeURIComponent(id)}/temporary-password`, {
+    method: 'POST',
+    body: {},
+    accessToken,
+  })
+}
+
 export function setAdminMemberPin(id, pin, accessToken) {
   return request(`/admin/members/${encodeURIComponent(id)}/pin`, {
     method: 'PUT',
