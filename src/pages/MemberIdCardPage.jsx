@@ -80,10 +80,8 @@ export default function MemberIdCardPage({ accessToken }) {
     setDownloading(true)
     setError('')
     try {
-      const [{ toPng }, { jsPDF }] = await Promise.all([
-        import('html-to-image'),
-        import('jspdf'),
-      ])
+      const { toPng } = await import('html-to-image')
+      const { jsPDF } = await import('jspdf')
       const image = await toPng(cardElementRef.current, {
         backgroundColor: '#f5f8f2',
         cacheBust: true,

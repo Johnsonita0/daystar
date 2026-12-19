@@ -1,4 +1,5 @@
 import QRCode from 'qrcode'
+import { jsPDF } from 'jspdf'
 
 export function getCarolProgrammeUrl() {
   return new URL('/carol', window.location.origin).toString()
@@ -28,7 +29,6 @@ async function loadImageDataUrl(url) {
 export async function downloadCarolProgrammeQrFlyer() {
   const carolProgrammeUrl = getCarolProgrammeUrl()
   const qrCode = await createCarolProgrammeQrCode(512)
-  const { jsPDF } = await import('jspdf')
   const document = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
 
   try {

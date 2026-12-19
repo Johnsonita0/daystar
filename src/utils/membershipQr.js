@@ -1,4 +1,5 @@
 import QRCode from 'qrcode'
+import { jsPDF } from 'jspdf'
 
 export function getMembershipFormUrl() {
   return new URL('/register', window.location.origin).toString()
@@ -16,7 +17,6 @@ export function createMembershipQrCode(width = 256) {
 export async function downloadMembershipQrFlyer() {
   const membershipFormUrl = getMembershipFormUrl()
   const qrCode = await createMembershipQrCode(512)
-  const { jsPDF } = await import('jspdf')
   const document = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
   document.setTextColor(28, 73, 48)
   document.setFontSize(12)
