@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
+import { getWhatsAppUrl } from '../utils/phone.js'
 import { fetchAdminVisitorPlans, replyToVisitorPlan, updateVisitorPlanStatus } from '../services/api.js'
 import '../styles/admin-management.css'
 
@@ -10,10 +11,8 @@ function visitDate(value) {
 }
 
 function getWhatsAppLink(plan) {
-  const number = plan.phone.replace(/\D/g, '')
-  if (number.length < 8 || number.length > 15) return ''
   const message = `Hello ${plan.display_name}, this is RCCG Daystar Parish. We received your visit request for ${visitDate(plan.preferred_visit_date)}. How can we help you prepare for your visit?`
-  return `https://wa.me/${number}?${new URLSearchParams({ text: message }).toString()}`
+  return getWhatsAppUrl(plan.phone, message)
 }
 
 export default function AdminVisitorPlans({ accessToken }) {

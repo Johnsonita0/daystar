@@ -6,6 +6,7 @@ import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import Icon from '../components/Icon.jsx'
 import ProfilePhotoCropper from '../components/ProfilePhotoCropper.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
+import { getWhatsAppUrl, normalizeWhatsAppNumber } from '../utils/phone.js'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {

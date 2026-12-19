@@ -24,6 +24,7 @@ import { MAX_MEMBER_IMPORT_BYTES, parseMemberCsv } from '../utils/memberCsv.js'
 import { NEW_PASSWORD_REQUIREMENTS, validateNewPassword } from '../utils/passwordPolicy.js'
 import { cleanDisplayName } from '../utils/displayName.js'
 import { formatBirthdayDate, getDaysUntilBirthday } from '../utils/birthdays.js'
+import { getWhatsAppUrl } from '../utils/phone.js'
 import '../styles/admin-management.css'
 
 const registrationMethods = ['create', 'application', 'csv']
@@ -43,9 +44,7 @@ function downloadCsv(filename, rows) {
 }
 
 function getWhatsAppLink(phone, message) {
-  const number = typeof phone === 'string' ? phone.replace(/\D/g, '') : ''
-  if (number.length < 8 || number.length > 15) return ''
-  return `https://wa.me/${number}?${new URLSearchParams({ text: message }).toString()}`
+  return getWhatsAppUrl(phone, message)
 }
 
 function getCallLink(phone) {

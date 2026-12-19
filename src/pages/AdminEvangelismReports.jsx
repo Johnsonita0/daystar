@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
+import { getWhatsAppUrl } from '../utils/phone.js'
 import {
   fetchAdminEvangelismReports,
   reviewAdminEvangelismReport,
@@ -29,10 +30,8 @@ function mondayOf(value) {
 }
 
 function whatsappLink(phone, name) {
-  const number = typeof phone === 'string' ? phone.replace(/\D/g, '') : ''
-  if (number.length < 8 || number.length > 15) return ''
   const message = `Hello ${name}, this is Daystar Parish administration. I’m following up about your weekly Evangelism report.`
-  return `https://wa.me/${number}?${new URLSearchParams({ text: message }).toString()}`
+  return getWhatsAppUrl(phone, message)
 }
 
 function callLink(phone) {
