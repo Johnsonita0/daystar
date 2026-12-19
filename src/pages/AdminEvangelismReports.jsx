@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { jsPDF } from 'jspdf'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { getWhatsAppUrl } from '../utils/phone.js'
@@ -160,7 +161,6 @@ export default function AdminEvangelismReports({ accessToken }) {
     if (!reportSet) return
     setError('')
     try {
-      const { jsPDF } = await import('jspdf')
       const document = new jsPDF({ unit: 'pt', format: 'a4' })
       const margin = 42
       const pageWidth = document.internal.pageSize.getWidth()

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
+import { toPng } from 'html-to-image'
+import { jsPDF } from 'jspdf'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import { fetchOwnIdCard } from '../services/api.js'
 import '../styles/member-id-card.css'
@@ -80,8 +82,6 @@ export default function MemberIdCardPage({ accessToken }) {
     setDownloading(true)
     setError('')
     try {
-      const { toPng } = await import('html-to-image')
-      const { jsPDF } = await import('jspdf')
       const image = await toPng(cardElementRef.current, {
         backgroundColor: '#f5f8f2',
         cacheBust: true,
