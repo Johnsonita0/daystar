@@ -21,8 +21,9 @@ import {
   updateAdminMember,
 } from '../services/api.js'
 import { MAX_MEMBER_IMPORT_BYTES, parseMemberCsv } from '../utils/memberCsv.js'
-import { NEW_PASSWORD_PATTERN, NEW_PASSWORD_REQUIREMENTS } from '../utils/passwordPolicy.js'
+import { NEW_PASSWORD_REQUIREMENTS, validateNewPassword } from '../utils/passwordPolicy.js'
 import { cleanDisplayName } from '../utils/displayName.js'
+import { formatBirthdayDate, getDaysUntilBirthday } from '../utils/birthdays.js'
 import '../styles/admin-management.css'
 
 const registrationMethods = ['create', 'application', 'csv']
@@ -72,6 +73,11 @@ function AdminMemberCredentialControls({ member, accessToken }) {
     const password = String(form.get('password') || '')
     setPasswordError('')
     setPasswordNotice('')
+    const passwordError = validateNewPassword(password)
+    if (passwordError) {
+      setPasswordError(passwordError)
+      return
+    }
     if (password !== form.get('confirmPassword')) {
       setPasswordError('The passwords do not match.')
       return
@@ -132,8 +138,6 @@ function AdminMemberCredentialControls({ member, accessToken }) {
               required
               minLength={6}
               maxLength={256}
-              pattern={NEW_PASSWORD_PATTERN}
-              title={NEW_PASSWORD_REQUIREMENTS}
             />
             <button
               type="button"
@@ -156,8 +160,6 @@ function AdminMemberCredentialControls({ member, accessToken }) {
               required
               minLength={6}
               maxLength={256}
-              pattern={NEW_PASSWORD_PATTERN}
-              title={NEW_PASSWORD_REQUIREMENTS}
             />
             <button
               type="button"
@@ -945,6 +947,12 @@ export default function AdminMembers({ accessToken, user }) {
         {visibleMembers.map((member) => {
           const protectedAccount = member.role === 'admin' || member.id === user.id
           const selectedRole = roleSelections[member.id] ?? member.role
+          const birthdayDaysUntil = getDaysUntilBirthday(member.birthDate)
+          const birthdayLabel = birthdayDaysUntil === null
+            ? ''
+            : birthdayDaysUntil === 0
+              ? 'Birthday today'
+              : `In ${birthdayDaysUntil} day${birthdayDaysUntil === 1 ? '' : 's'}`
           const whatsappLink = getWhatsAppLink(
             member.phone,
             `Hello ${cleanDisplayName(member.displayName)}, welcome to RCCG Daystar Parish.\n\nUsername: ${member.email || member.phone || member.workerId || 'Daystar member'}${member.workerId ? `\nWorker ID: ${member.workerId}` : ''}\nLogin: ${window.location.origin}/app/signin\n\nIf you do not yet have a temporary password, please contact the parish administration securely.`,
@@ -966,7 +974,15 @@ export default function AdminMembers({ accessToken, user }) {
                     <span className={`admin-status-pill admin-status-${member.status}`}>{member.status}</span>
                   </div>
                 </div>
-                <span className="admin-member-manage-label">{protectedAccount ? 'View profile' : 'Manage profile'}</span>
+                <div className="admin-member-summary-actions">
+                  {member.birthDate && birthdayLabel && (
+                    <span className={`admin-member-birthday${birthdayDaysUntil === 0 ? ' is-today' : ''}`}>
+                      <strong>{birthdayLabel}</strong>
+                      <small>{formatBirthdayDate(member.birthDate)}</small>
+                    </span>
+                  )}
+                  <span className="admin-member-manage-label">{protectedAccount ? 'View profile' : 'Manage profile'}</span>
+                </div>
               </summary>
               <div className="admin-member-contact-actions" aria-label={`Contact ${cleanDisplayName(member.displayName)}`}>
                 {whatsappLink ? (

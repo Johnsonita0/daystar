@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import { completePasswordSetup } from '../services/api.js'
-import { NEW_PASSWORD_PATTERN, NEW_PASSWORD_REQUIREMENTS } from '../utils/passwordPolicy.js'
+import { NEW_PASSWORD_REQUIREMENTS, validateNewPassword } from '../utils/passwordPolicy.js'
 import '../styles/auth.css'
 
 export default function PasswordSetupPage() {
@@ -22,6 +22,11 @@ export default function PasswordSetupPage() {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const newPassword = String(form.get('newPassword') || '')
+    const passwordError = validateNewPassword(newPassword)
+    if (passwordError) {
+      setError(passwordError)
+      return
+    }
     if (newPassword !== form.get('confirmPassword')) {
       setError('The passwords do not match.')
       return
@@ -66,7 +71,7 @@ export default function PasswordSetupPage() {
                   <label>
                     New password
                     <span className="password-input-wrap">
-                      <input name="newPassword" type={showNewPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
+                      <input name="newPassword" type={showNewPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={6} maxLength={256} />
                       <button
                         type="button"
                         className="auth-password-toggle"
@@ -81,7 +86,6 @@ export default function PasswordSetupPage() {
                   <label>
                     Confirm new password
                     <span className="password-input-wrap">
-                      <input name="confirmPassword" type={showConfirmPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
                       <button
                         type="button"
                         className="auth-password-toggle"

@@ -14,7 +14,7 @@ import {
   saveLockPin,
   updateAccountPassword,
 } from '../services/api.js'
-import { NEW_PASSWORD_PATTERN, NEW_PASSWORD_REQUIREMENTS } from '../utils/passwordPolicy.js'
+import { NEW_PASSWORD_REQUIREMENTS, validateNewPassword } from '../utils/passwordPolicy.js'
 import '../styles/settings-page.css'
 
 export default function SettingsPage({ accessToken, isAdmin = false, onLockPinUpdated }) {
@@ -184,6 +184,11 @@ export default function SettingsPage({ accessToken, isAdmin = false, onLockPinUp
     const formElement = event.currentTarget
     const form = new FormData(formElement)
     const newPassword = form.get('newPassword')
+    const passwordError = validateNewPassword(newPassword)
+    if (passwordError) {
+      setPasswordError(passwordError)
+      return
+    }
     if (newPassword !== form.get('confirmPassword')) {
       setPasswordError('The passwords do not match.')
       return
@@ -337,12 +342,12 @@ export default function SettingsPage({ accessToken, isAdmin = false, onLockPinUp
                 </label>
                 <label className="settings-field">
                   New password
-                  <input className="settings-security-input" name="newPassword" type="password" autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
+                  <input className="settings-security-input" name="newPassword" type="password" autoComplete="new-password" required minLength={6} maxLength={256} />
                   <small>{NEW_PASSWORD_REQUIREMENTS}</small>
                 </label>
                 <label className="settings-field">
                   Confirm new password
-                  <input className="settings-security-input" name="confirmPassword" type="password" autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
+                  <input className="settings-security-input" name="confirmPassword" type="password" autoComplete="new-password" required minLength={6} maxLength={256} />
                 </label>
                 <button className="button button-primary settings-save" type="submit" disabled={passwordSaving}>
                   {passwordSaving ? 'Updating password…' : 'Change password'}

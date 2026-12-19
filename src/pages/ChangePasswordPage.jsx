@@ -1,17 +1,25 @@
 import { useState } from 'react'
+import Icon from '../components/Icon.jsx'
 import useToastMessages from '../hooks/useToastMessages.js'
-import { NEW_PASSWORD_PATTERN, NEW_PASSWORD_REQUIREMENTS } from '../utils/passwordPolicy.js'
+import { NEW_PASSWORD_REQUIREMENTS, validateNewPassword } from '../utils/passwordPolicy.js'
 import '../styles/auth.css'
 
 export default function ChangePasswordPage({ onChangePassword, onSignOut }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [showNewPassword, setShowNewPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   useToastMessages([{ key: 'password-error', message: error }])
 
   async function handleSubmit(event) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const newPassword = form.get('newPassword')
+    const passwordError = validateNewPassword(newPassword)
+    if (passwordError) {
+      setError(passwordError)
+      return
+    }
     if (newPassword !== form.get('confirmPassword')) {
       setError('The passwords do not match.')
       return
@@ -41,14 +49,25 @@ export default function ChangePasswordPage({ onChangePassword, onSignOut }) {
           <span className="eyebrow"><span className="eyebrow-dot" /> FIRST SIGN-IN SETUP</span>
           <h2>Set a new password</h2>
           <p className="auth-intro">{NEW_PASSWORD_REQUIREMENTS} Your temporary password will stop working after this change.</p>
+          {error && <p className="auth-form-error" role="alert">{error}</p>}
           <form className="auth-form" onSubmit={handleSubmit}>
             <label>
               New password
-              <input name="newPassword" type="password" autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
+              <span className="password-input-wrap">
+                <input name="newPassword" type={showNewPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={6} maxLength={256} />
+                <button type="button" className="auth-password-toggle" aria-label={showNewPassword ? 'Hide password' : 'Show password'} aria-pressed={showNewPassword} onClick={() => setShowNewPassword((visible) => !visible)}>
+                  <Icon name={showNewPassword ? 'eye-off' : 'eye'} size={18} />
+                </button>
+              </span>
             </label>
             <label>
               Confirm new password
-              <input name="confirmPassword" type="password" autoComplete="new-password" required minLength={6} maxLength={256} pattern={NEW_PASSWORD_PATTERN} title={NEW_PASSWORD_REQUIREMENTS} />
+              <span className="password-input-wrap">
+                <input name="confirmPassword" type={showConfirmPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={6} maxLength={256} />
+                <button type="button" className="auth-password-toggle" aria-label={showConfirmPassword ? 'Hide password' : 'Show password'} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword((visible) => !visible)}>
+                  <Icon name={showConfirmPassword ? 'eye-off' : 'eye'} size={18} />
+                </button>
+              </span>
             </label>
             <button className="button button-primary auth-submit" type="submit" disabled={busy}>
               {busy ? 'Updating password…' : 'Save new password'}
