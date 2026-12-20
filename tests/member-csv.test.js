@@ -24,6 +24,21 @@ test('CSV member rows support quoted commas and default roles', () => {
   )
 })
 
+test('CSV member rows support pastoral team accounts', () => {
+  assert.deepEqual(
+    parseMemberCsv('displayName,email,phone,role\r\nPastoral Team,pastoral@example.com,+2348012345678,pastoral_team'),
+    [
+      {
+        rowNumber: 2,
+        displayName: 'Pastoral Team',
+        email: 'pastoral@example.com',
+        phone: '+2348012345678',
+        role: 'pastoral_team',
+      },
+    ],
+  )
+})
+
 test('CSV member imports reject missing contact data, malformed quotes, and oversized batches', () => {
   assert.throws(
     () => parseMemberCsv('name,email,phone\nAda,,'),

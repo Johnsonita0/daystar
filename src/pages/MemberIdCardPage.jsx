@@ -9,7 +9,7 @@ import '../styles/member-id-card.css'
 function membershipLabel(role) {
   if (role === 'worker') return 'DAYSTAR WORKER'
   if (role === 'admin') return 'DAYSTAR SENIOR PASTOR'
-  if (role === 'assistant_pastor') return 'DAYSTAR ASSISTANT PASTOR'
+  if (role === 'pastoral_team') return 'DAYSTAR PASTORAL TEAM'
   return 'DAYSTAR MEMBER'
 }
 
@@ -171,8 +171,8 @@ export default function MemberIdCardPage({ accessToken }) {
                     ? 'Worker'
                     : card.role === 'admin'
                       ? 'Senior pastor'
-                      : card.role === 'assistant_pastor'
-                        ? 'Assistant pastor'
+                      : card.role === 'pastoral_team'
+                        ? 'Pastoral team'
                         : 'Member'}
                 </strong>
               </div>

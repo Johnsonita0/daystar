@@ -478,8 +478,8 @@ export default function MemberProfilePage({
           <span className="eyebrow">
             {user.role === 'admin'
               ? 'DAYSTAR SENIOR PASTOR'
-              : user.role === 'assistant_pastor'
-                ? 'DAYSTAR ASSISTANT PASTOR'
+              : user.role === 'pastoral_team'
+                ? 'DAYSTAR PASTORAL TEAM'
                 : 'DAYSTAR MEMBER'}
           </span>
           <h2>{user.displayName}</h2>

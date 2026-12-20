@@ -7,6 +7,7 @@ import FileDropzone from '../components/FileDropzone.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
+  assignDepartmentMember,
   createAdminMember,
   fetchAdminMemberDetails,
   fetchAdminDepartments,
@@ -34,7 +35,7 @@ const registrationMethods = ['create', 'application', 'csv']
 const accountRoleOptions = [
   { value: 'member', label: 'Member' },
   { value: 'worker', label: 'Worker' },
-  { value: 'assistant_pastor', label: 'Assistant pastor' },
+  { value: 'pastoral_team', label: 'Pastoral team' },
 ]
 
 function downloadCsv(filename, rows) {
@@ -96,7 +97,14 @@ function formatActivityTime(value) {
   return new Date(value).toLocaleString()
 }
 
-function AdminMemberCredentialControls({ member, accessToken }) {
+function AdminMemberCredentialControls({
+  member,
+  accessToken,
+  departments,
+  departmentLoadError,
+  memberships,
+  onAssigned,
+}) {
   const [busy, setBusy] = useState('')
   const [passwordError, setPasswordError] = useState('')
   const [passwordNotice, setPasswordNotice] = useState('')
@@ -107,6 +115,10 @@ function AdminMemberCredentialControls({ member, accessToken }) {
   const [generatedTemporaryPassword, setGeneratedTemporaryPassword] = useState('')
   const [showPin, setShowPin] = useState(false)
   const [showConfirmPin, setShowConfirmPin] = useState(false)
+  const [departmentId, setDepartmentId] = useState('')
+  const [departmentPosition, setDepartmentPosition] = useState('member')
+  const [departmentError, setDepartmentError] = useState('')
+  const [departmentNotice, setDepartmentNotice] = useState('')
 
   async function savePassword(event) {
     event.preventDefault()
@@ -191,8 +203,54 @@ function AdminMemberCredentialControls({ member, accessToken }) {
     }
   }
 
+  async function assignToDepartment(event) {
+    event.preventDefault()
+    if (!departmentId) {
+      setDepartmentError('Choose a department.')
+      return
+    }
+    setBusy('department')
+    setDepartmentError('')
+    setDepartmentNotice('')
+    try {
+      await assignDepartmentMember(departmentId, member.id, departmentPosition, accessToken)
+      setDepartmentNotice('Department assignment updated.')
+      onAssigned?.()
+    } catch (error) {
+      setDepartmentError(error.message)
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const loginIdentifier = member.workerId || member.email || member.phone || 'Not available'
+  const whatsappLink = generatedTemporaryPassword
+    ? getWhatsAppLink(
+      member.phone,
+      `Hello ${cleanDisplayName(member.displayName)}, your Daystar Connect login details:\n\nLogin: ${loginIdentifier}${member.workerId ? `\nWorker ID: ${member.workerId}` : ''}${member.email ? `\nEmail: ${member.email}` : ''}\nTemporary password: ${generatedTemporaryPassword}\n\nSign in at ${window.location.origin}/app/signin and change your password after your first sign-in.`,
+    )
+    : ''
+
   return (
     <section className="admin-member-credentials" aria-label={`Sign-in credentials for ${member.displayName}`}>
+      <section className="admin-member-credential-form admin-member-login-card">
+        <h3>Profile login details</h3>
+        <p className="admin-muted">Share these details privately after generating a temporary password.</p>
+        <dl>
+          <div><dt>Login identifier</dt><dd>{loginIdentifier}</dd></div>
+          <div><dt>Email</dt><dd>{member.email || 'Not provided'}</dd></div>
+          <div><dt>Worker ID</dt><dd>{member.workerId || 'Not provided'}</dd></div>
+          <div><dt>Phone</dt><dd>{member.phone || 'Not provided'}</dd></div>
+        </dl>
+        {whatsappLink ? (
+          <a className="button button-whatsapp" href={whatsappLink} target="_blank" rel="noopener noreferrer">
+            Send login details on WhatsApp
+          </a>
+        ) : (
+          <button className="button button-whatsapp" type="button" disabled>Generate a temporary password to send login details</button>
+        )}
+      </section>
+
       <form className="admin-member-credential-form" onSubmit={savePassword}>
         <h3>Set or update password</h3>
         <p className="admin-muted">The member will be asked to choose a new password at next sign-in.</p>
@@ -267,6 +325,49 @@ function AdminMemberCredentialControls({ member, accessToken }) {
         </button>
         {passwordError && <p className="admin-credential-error" role="alert">{passwordError}</p>}
         {passwordNotice && <p className="admin-credential-notice" role="status">{passwordNotice}</p>}
+      </form>
+
+      <form className="admin-member-credential-form admin-member-department-form" onSubmit={assignToDepartment}>
+        <h3>Assign to department</h3>
+        <p className="admin-muted">Choose the department and position for this profile.</p>
+        {memberships?.length > 0 && (
+          <p className="admin-member-current-departments">
+            Current: {memberships.map((membership) => `${membership.department?.name || 'Department'} (${membership.position})`).join(', ')}
+          </p>
+        )}
+        <label className="admin-field">
+          <span>Department</span>
+          <SearchableSelect
+            ariaLabel="Department to assign"
+            value={departmentId}
+            onChange={setDepartmentId}
+            placeholder="Choose a department"
+            options={[
+              { value: '', label: 'Choose a department', disabled: true },
+              ...departments.map((department) => ({ value: department.id, label: department.name })),
+            ]}
+            disabled={Boolean(departmentLoadError) || departments.length === 0}
+          />
+        </label>
+        <label className="admin-field">
+          <span>Department position</span>
+          <SearchableSelect
+            ariaLabel="Department position"
+            value={departmentPosition}
+            onChange={setDepartmentPosition}
+            options={[
+              { value: 'member', label: 'Member' },
+              { value: 'assistant', label: 'Assistant' },
+              { value: 'executive', label: 'Executive' },
+              { value: 'head', label: 'Head of department' },
+            ]}
+          />
+        </label>
+        <button className="button button-outline" disabled={Boolean(busy) || !departmentId} type="submit">
+          {busy === 'department' ? 'Assigning…' : 'Assign to department'}
+        </button>
+        {departmentError && <p className="admin-credential-error" role="alert">{departmentError}</p>}
+        {departmentNotice && <p className="admin-credential-notice" role="status">{departmentNotice}</p>}
       </form>
 
       <form className="admin-member-credential-form" onSubmit={savePin}>
@@ -378,13 +479,13 @@ export default function AdminMembers({ accessToken, user }) {
       `Hello ${credentials.name}, welcome to RCCG Daystar Parish.\n\nYour Daystar Connect sign-in details:\nLogin: ${credentials.identifier}${credentials.workerId ? `\nWorker ID: ${credentials.workerId}` : ''}\nTemporary password: ${credentials.password}\n\nSign in at ${window.location.origin}/app/signin and change your password after your first sign-in.`,
     )
     : ''
-  const memberAccounts = members.filter((member) => !['worker', 'assistant_pastor'].includes(member.role))
+  const memberAccounts = members.filter((member) => !['worker', 'pastoral_team'].includes(member.role))
   const workerAccounts = members.filter((member) => member.role === 'worker')
-  const pastoralAccounts = members.filter((member) => member.role === 'assistant_pastor')
+  const pastoralTeamAccounts = members.filter((member) => member.role === 'pastoral_team')
   const visibleMembers = accountType === 'workers'
     ? workerAccounts
-    : accountType === 'pastoral'
-      ? pastoralAccounts
+    : accountType === 'pastoral-team'
+      ? pastoralTeamAccounts
       : memberAccounts
   useToastMessages([
     { key: 'load-error', message: loadError },
@@ -543,6 +644,20 @@ export default function AdminMembers({ accessToken, user }) {
     try {
       const details = await fetchAdminMemberDetails(member.id, accessToken)
       setMemberDetails(details)
+    } catch (error) {
+      setMemberDetailsError(error.message)
+    } finally {
+      setMemberDetailsLoading(false)
+    }
+  }
+
+  async function refreshSelectedProfile() {
+    if (!selectedProfile) return
+    setMemberDetailsLoading(true)
+    setMemberDetailsError('')
+    try {
+      setMemberDetails(await fetchAdminMemberDetails(selectedProfile.id, accessToken))
+      setReloadToken((token) => token + 1)
     } catch (error) {
       setMemberDetailsError(error.message)
     } finally {
@@ -1111,12 +1226,12 @@ export default function AdminMembers({ accessToken, user }) {
           Workers <span className="admin-member-tab-count">{workerAccounts.length}</span>
         </button>
         <button
-          className={`admin-member-tab${accountType === 'pastoral' ? ' is-active' : ''}`}
+          className={`admin-member-tab${accountType === 'pastoral-team' ? ' is-active' : ''}`}
           type="button"
-          aria-pressed={accountType === 'pastoral'}
-          onClick={() => setAccountType('pastoral')}
+          aria-pressed={accountType === 'pastoral-team'}
+          onClick={() => setAccountType('pastoral-team')}
         >
-          Assistant pastors <span className="admin-member-tab-count">{pastoralAccounts.length}</span>
+          Pastoral team <span className="admin-member-tab-count">{pastoralTeamAccounts.length}</span>
         </button>
       </div>
 
@@ -1127,11 +1242,15 @@ export default function AdminMembers({ accessToken, user }) {
       {!loading && !loadError && visibleMembers.length === 0 && (
         <IllustratedEmptyState
           icon="community"
-          title={accountType === 'workers' ? 'No workers found' : accountType === 'pastoral' ? 'No assistant pastors found' : 'No members found'}
+          title={accountType === 'workers'
+            ? 'No workers found'
+            : accountType === 'pastoral-team'
+              ? 'No pastoral team accounts found'
+              : 'No members found'}
           description={accountType === 'workers'
             ? 'Try a different name, email, phone number, or worker ID.'
-            : accountType === 'pastoral'
-              ? 'Try a different assistant pastor name.'
+            : accountType === 'pastoral-team'
+              ? 'Try a different pastoral team name.'
               : 'Try a different member name, email, or phone number.'}
         />
       )}
@@ -1331,8 +1450,8 @@ export default function AdminMembers({ accessToken, user }) {
                       ? 'Senior pastor profile'
                       : selectedProfile.role === 'worker'
                       ? 'Worker profile'
-                      : selectedProfile.role === 'assistant_pastor'
-                        ? 'Assistant pastor profile'
+                      : selectedProfile.role === 'pastoral_team'
+                        ? 'Pastoral team profile'
                         : 'Member profile'}
                   </p>
                   <h2 id="member-profile-title">{cleanDisplayName(selectedProfile.displayName)}</h2>
@@ -1370,102 +1489,113 @@ export default function AdminMembers({ accessToken, user }) {
               {memberDetailsLoading ? <p className="dashboard-loading" role="status">Loading member profile…</p> : null}
               {memberDetailsError && <p className="admin-message admin-message-error">{memberDetailsError}</p>}
 
-              {profileTab === 'profile' && !memberDetailsLoading && (
+              {profileTab === 'profile' && (
                 <>
-                  <div className="admin-member-profile-section-heading">
-                    <div>
-                      <h3>Profile information</h3>
-                      <p>Structured member registration details</p>
-                    </div>
-                    <button
-                      className="button button-outline"
-                      type="button"
-                      onClick={() => setProfileEditing((editing) => !editing)}
-                    >
-                      {profileEditing ? 'Cancel edit' : 'Edit profile'}
-                    </button>
-                  </div>
-                  {!profileEditing ? (
-                    <div className="admin-member-profile-fields">
-                      {[
-                        ['Username / email', selectedProfile.email || 'Not provided'],
-                        ['Phone number', selectedProfile.phone || 'Not provided'],
-                        ['Full name', memberDetails?.submission?.fullName || selectedProfile.displayName],
-                        ['Gender', memberDetails?.submission?.gender || 'Not provided'],
-                        ['Birth date', memberDetails?.submission?.birthDate || selectedProfile.birthDate || 'Not provided'],
-                        ['Occupation', memberDetails?.submission?.occupation || 'Not provided'],
-                        ['Marital status', memberDetails?.submission?.maritalStatus || 'Not provided'],
-                        ['Address', memberDetails?.submission?.residentialAddress || 'Not provided'],
-                        ['Emergency contact', memberDetails?.submission?.emergencyContact || 'Not provided'],
-                        ['Qualifications', memberDetails?.submission?.qualifications || 'Not provided'],
-                        ['Spiritual milestones', memberDetails?.submission?.spiritualMilestones || 'Not provided'],
-                        ['Next of kin', memberDetails?.submission?.nextOfKin || 'Not provided'],
-                      ].map(([label, value]) => (
-                        <div className="admin-member-profile-field" key={label}>
-                          <span>{label}</span>
-                          <strong>{value}</strong>
+                  {!memberDetailsLoading && (
+                    <>
+                      <div className="admin-member-profile-section-heading">
+                        <div>
+                          <h3>Profile information</h3>
+                          <p>Structured member registration details</p>
                         </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <form className="admin-member-profile-edit" onSubmit={saveMemberDetails}>
-                      <label className="admin-field">
-                        <span>Username / email</span>
-                        <input value={selectedProfile.email || ''} readOnly />
-                      </label>
-                      <label className="admin-field">
-                        <span>Full name</span>
-                        <input name="fullName" required defaultValue={memberDetails?.submission?.fullName || selectedProfile.displayName} />
-                      </label>
-                      <label className="admin-field">
-                        <span>Phone / SMS number</span>
-                        <input name="smsPhone" defaultValue={memberDetails?.submission?.smsPhone || selectedProfile.phone || ''} />
-                      </label>
-                      <label className="admin-field">
-                        <span>Gender</span>
-                        <input name="gender" defaultValue={memberDetails?.submission?.gender || ''} />
-                      </label>
-                      <label className="admin-field">
-                        <span>Birth date</span>
-                        <input name="birthDate" type="date" max={new Date().toISOString().slice(0, 10)} defaultValue={memberDetails?.submission?.birthDate || selectedProfile.birthDate || ''} />
-                      </label>
-                      <label className="admin-field">
-                        <span>Occupation</span>
-                        <input name="occupation" defaultValue={memberDetails?.submission?.occupation || ''} />
-                      </label>
-                      <label className="admin-field">
-                        <span>Marital status</span>
-                        <input name="maritalStatus" defaultValue={memberDetails?.submission?.maritalStatus || ''} />
-                      </label>
-                      <label className="admin-field admin-field-wide">
-                        <span>Residential address</span>
-                        <input name="residentialAddress" defaultValue={memberDetails?.submission?.residentialAddress || ''} />
-                      </label>
-                      <label className="admin-field admin-field-wide">
-                        <span>Emergency contact</span>
-                        <textarea name="emergencyContact" defaultValue={memberDetails?.submission?.emergencyContact || ''} />
-                      </label>
-                      <label className="admin-field admin-field-wide">
-                        <span>Qualifications</span>
-                        <textarea name="qualifications" defaultValue={memberDetails?.submission?.qualifications || ''} />
-                      </label>
-                      <label className="admin-field admin-field-wide">
-                        <span>Spiritual milestones</span>
-                        <textarea name="spiritualMilestones" defaultValue={memberDetails?.submission?.spiritualMilestones || ''} />
-                      </label>
-                      <label className="admin-field admin-field-wide">
-                        <span>Next of kin</span>
-                        <textarea name="nextOfKin" defaultValue={memberDetails?.submission?.nextOfKin || ''} />
-                      </label>
-                      <div className="admin-member-profile-edit-actions">
-                        <button className="button button-primary" type="submit" disabled={busyId === selectedProfile.id}>
-                          {busyId === selectedProfile.id ? 'Saving…' : 'Save changes'}
+                        <button
+                          className="button button-outline"
+                          type="button"
+                          onClick={() => setProfileEditing((editing) => !editing)}
+                        >
+                          {profileEditing ? 'Cancel edit' : 'Edit profile'}
                         </button>
                       </div>
-                    </form>
+                      {!profileEditing ? (
+                        <div className="admin-member-profile-fields">
+                          {[
+                            ['Username / email', selectedProfile.email || 'Not provided'],
+                            ['Phone number', selectedProfile.phone || 'Not provided'],
+                            ['Full name', memberDetails?.submission?.fullName || selectedProfile.displayName],
+                            ['Gender', memberDetails?.submission?.gender || 'Not provided'],
+                            ['Birth date', memberDetails?.submission?.birthDate || selectedProfile.birthDate || 'Not provided'],
+                            ['Occupation', memberDetails?.submission?.occupation || 'Not provided'],
+                            ['Marital status', memberDetails?.submission?.maritalStatus || 'Not provided'],
+                            ['Address', memberDetails?.submission?.residentialAddress || 'Not provided'],
+                            ['Emergency contact', memberDetails?.submission?.emergencyContact || 'Not provided'],
+                            ['Qualifications', memberDetails?.submission?.qualifications || 'Not provided'],
+                            ['Spiritual milestones', memberDetails?.submission?.spiritualMilestones || 'Not provided'],
+                            ['Next of kin', memberDetails?.submission?.nextOfKin || 'Not provided'],
+                          ].map(([label, value]) => (
+                            <div className="admin-member-profile-field" key={label}>
+                              <span>{label}</span>
+                              <strong>{value}</strong>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <form className="admin-member-profile-edit" onSubmit={saveMemberDetails}>
+                          <label className="admin-field">
+                            <span>Username / email</span>
+                            <input value={selectedProfile.email || ''} readOnly />
+                          </label>
+                          <label className="admin-field">
+                            <span>Full name</span>
+                            <input name="fullName" required defaultValue={memberDetails?.submission?.fullName || selectedProfile.displayName} />
+                          </label>
+                          <label className="admin-field">
+                            <span>Phone / SMS number</span>
+                            <input name="smsPhone" defaultValue={memberDetails?.submission?.smsPhone || selectedProfile.phone || ''} />
+                          </label>
+                          <label className="admin-field">
+                            <span>Gender</span>
+                            <input name="gender" defaultValue={memberDetails?.submission?.gender || ''} />
+                          </label>
+                          <label className="admin-field">
+                            <span>Birth date</span>
+                            <input name="birthDate" type="date" max={new Date().toISOString().slice(0, 10)} defaultValue={memberDetails?.submission?.birthDate || selectedProfile.birthDate || ''} />
+                          </label>
+                          <label className="admin-field">
+                            <span>Occupation</span>
+                            <input name="occupation" defaultValue={memberDetails?.submission?.occupation || ''} />
+                          </label>
+                          <label className="admin-field">
+                            <span>Marital status</span>
+                            <input name="maritalStatus" defaultValue={memberDetails?.submission?.maritalStatus || ''} />
+                          </label>
+                          <label className="admin-field admin-field-wide">
+                            <span>Residential address</span>
+                            <input name="residentialAddress" defaultValue={memberDetails?.submission?.residentialAddress || ''} />
+                          </label>
+                          <label className="admin-field admin-field-wide">
+                            <span>Emergency contact</span>
+                            <textarea name="emergencyContact" defaultValue={memberDetails?.submission?.emergencyContact || ''} />
+                          </label>
+                          <label className="admin-field admin-field-wide">
+                            <span>Qualifications</span>
+                            <textarea name="qualifications" defaultValue={memberDetails?.submission?.qualifications || ''} />
+                          </label>
+                          <label className="admin-field admin-field-wide">
+                            <span>Spiritual milestones</span>
+                            <textarea name="spiritualMilestones" defaultValue={memberDetails?.submission?.spiritualMilestones || ''} />
+                          </label>
+                          <label className="admin-field admin-field-wide">
+                            <span>Next of kin</span>
+                            <textarea name="nextOfKin" defaultValue={memberDetails?.submission?.nextOfKin || ''} />
+                          </label>
+                          <div className="admin-member-profile-edit-actions">
+                            <button className="button button-primary" type="submit" disabled={busyId === selectedProfile.id}>
+                              {busyId === selectedProfile.id ? 'Saving…' : 'Save changes'}
+                            </button>
+                          </div>
+                        </form>
+                      )}
+                    </>
                   )}
                   {selectedProfile.role !== 'admin' && selectedProfile.id !== user.id && (
-                    <AdminMemberCredentialControls member={selectedProfile} accessToken={accessToken} />
+                    <AdminMemberCredentialControls
+                      member={selectedProfile}
+                      accessToken={accessToken}
+                      departments={departments}
+                      departmentLoadError={departmentLoadError}
+                      memberships={memberDetails?.memberships}
+                      onAssigned={refreshSelectedProfile}
+                    />
                   )}
                 </>
               )}

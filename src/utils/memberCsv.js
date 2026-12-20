@@ -101,8 +101,8 @@ export function parseMemberCsv(text) {
     if (!member.email && !member.phone) {
       throw new Error(`CSV row ${rowNumber} needs an email address or phone number.`)
     }
-    if (!['member', 'worker'].includes(member.role.toLowerCase())) {
-      throw new Error(`CSV row ${rowNumber} role must be member or worker.`)
+    if (!['member', 'worker', 'pastoral_team'].includes(member.role.toLowerCase())) {
+      throw new Error(`CSV row ${rowNumber} role must be member, worker, or pastoral team.`)
     }
     member.role = member.role.toLowerCase()
     return member

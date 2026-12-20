@@ -117,7 +117,7 @@ const navigationByRole = {
 }
 
 export function getNavigationForRole(role) {
-  if (role === 'assistant_pastor') return navigationByRole.admin
+  if (role === 'pastoral_team') return navigationByRole.admin
   return navigationByRole[role] ?? navigationByRole.member
 }
 
