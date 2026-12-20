@@ -343,6 +343,7 @@ export default function AdminMembers({ accessToken, user }) {
   const [memberDetailsError, setMemberDetailsError] = useState('')
   const [profileTab, setProfileTab] = useState('profile')
   const [profileEditing, setProfileEditing] = useState(false)
+  const [activityPage, setActivityPage] = useState(1)
   const [showTemporaryPassword, setShowTemporaryPassword] = useState(false)
   const [createBusy, setCreateBusy] = useState(false)
   const [importBusy, setImportBusy] = useState(false)
@@ -510,6 +511,7 @@ export default function AdminMembers({ accessToken, user }) {
     setSelectedProfile(member)
     setProfileTab('profile')
     setProfileEditing(false)
+    setActivityPage(1)
     setMemberDetails(null)
     setMemberDetailsError('')
     setMemberDetailsLoading(true)
@@ -527,6 +529,24 @@ export default function AdminMembers({ accessToken, user }) {
     setSelectedProfile(null)
     setMemberDetails(null)
     setProfileEditing(false)
+  }
+
+  async function loadActivityPage(nextPage) {
+    if (!selectedProfile) return
+    setMemberDetailsLoading(true)
+    setMemberDetailsError('')
+    try {
+      const details = await fetchAdminMemberDetails(selectedProfile.id, accessToken, {
+        activityPage: nextPage,
+        activityLimit: 10,
+      })
+      setMemberDetails(details)
+      setActivityPage(nextPage)
+    } catch (error) {
+      setMemberDetailsError(error.message)
+    } finally {
+      setMemberDetailsLoading(false)
+    }
   }
 
   async function saveMemberDetails(event) {
@@ -1303,6 +1323,7 @@ export default function AdminMembers({ accessToken, user }) {
                   <button className={profileTab === 'reports' ? 'is-active' : ''} type="button" onClick={() => setProfileTab('reports')}>Reports</button>
                 </>
               )}
+              <button className={profileTab === 'track' ? 'is-active' : ''} type="button" onClick={() => setProfileTab('track')}>Track log</button>
               <button className={profileTab === 'prayer' ? 'is-active' : ''} type="button" onClick={() => setProfileTab('prayer')}>Prayer requests</button>
             </nav>
 
@@ -1441,6 +1462,61 @@ export default function AdminMembers({ accessToken, user }) {
                       ))}
                     </div>
                   ) : <p className="admin-muted">No Evangelism reports have been submitted.</p>}
+                </div>
+              )}
+
+              {profileTab === 'track' && (
+                <div className="admin-member-profile-content">
+                  <div className="admin-member-profile-section-heading">
+                    <div><h3>Activity track log</h3><p>Sign-in sessions, visited pages, duration, location, and device</p></div>
+                  </div>
+                  {memberDetails?.activitySessions?.length ? (
+                    <>
+                      <div className="admin-member-history-list">
+                        {memberDetails.activitySessions.map((session) => {
+                          const location = session.location || {}
+                          const locationLabel = location.label === 'Precise browser location'
+                            ? `${Number(location.latitude).toFixed(4)}, ${Number(location.longitude).toFixed(4)}`
+                            : [location.city, location.country, location.label].filter(Boolean).join(', ') || 'Location unavailable'
+                          const duration = Number(session.duration_seconds) || 0
+                          const durationLabel = duration >= 3600
+                            ? `${Math.floor(duration / 3600)}h ${Math.floor((duration % 3600) / 60)}m`
+                            : duration >= 60
+                              ? `${Math.floor(duration / 60)}m ${duration % 60}s`
+                              : `${duration}s`
+                          return (
+                            <article className="admin-member-track-item" key={session.id}>
+                              <div className="admin-member-track-top">
+                                <div>
+                                  <strong>{session.ended_at ? 'Signed off' : 'Active session'}</strong>
+                                  <small>{new Date(session.started_at).toLocaleString()} → {session.ended_at ? new Date(session.ended_at).toLocaleString() : 'Still active'}</small>
+                                </div>
+                                <span className="admin-member-track-duration">{durationLabel}</span>
+                              </div>
+                              <dl>
+                                <div><dt>Location</dt><dd>{locationLabel}</dd></div>
+                                <div><dt>Device</dt><dd>{session.device_type} · {session.browser} · {session.operating_system}</dd></div>
+                                <div><dt>Last page</dt><dd>{session.current_page || 'Not recorded'}</dd></div>
+                              </dl>
+                              {Array.isArray(session.visited_pages) && session.visited_pages.length > 0 && (
+                                <div className="admin-member-visited-pages">
+                                  <span>Visited pages</span>
+                                  {session.visited_pages.map((page, index) => (
+                                    <span key={`${page.page}-${index}`}>{page.page} <small>{Math.max(0, Number(page.seconds) || 0)}s</small></span>
+                                  ))}
+                                </div>
+                              )}
+                            </article>
+                          )
+                        })}
+                      </div>
+                      <div className="admin-member-track-pagination">
+                        <button className="button button-outline" type="button" disabled={activityPage <= 1 || memberDetailsLoading} onClick={() => loadActivityPage(activityPage - 1)}>Previous</button>
+                        <span>Page {activityPage}</span>
+                        <button className="button button-outline" type="button" disabled={!memberDetails?.activityHasMore || memberDetailsLoading} onClick={() => loadActivityPage(activityPage + 1)}>Next</button>
+                      </div>
+                    </>
+                  ) : <p className="admin-muted">No activity sessions have been recorded for this member.</p>}
                 </div>
               )}
 

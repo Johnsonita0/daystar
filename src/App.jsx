@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useState } from 'react'
+import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import AppShell, { getNavigationForRole } from './layouts/AppShell.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 import BusinessBoard from './pages/BusinessBoard.jsx'
@@ -51,6 +51,8 @@ import {
   refreshSession,
   signIn,
   signOut,
+  startActivitySession,
+  heartbeatActivitySession,
   saveLockPin,
   verifySignInCode,
 } from './services/api.js'
@@ -239,9 +241,74 @@ function AppContent() {
   const [birthdayReturnPage, setBirthdayReturnPage] = useState(null)
   const [isGuest, setIsGuest] = useState(() => isGuestPath(window.location.pathname))
   const [openBusinessRequest, setOpenBusinessRequest] = useState(false)
+  const activitySessionIdRef = useRef('')
+  const activityPageStartedAtRef = useRef(Date.now())
+  const activityLocationRef = useRef({})
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [activePage])
+
+  useEffect(() => {
+    if (!session?.accessToken || !session?.user?.id) return undefined
+    let stopped = false
+    activityPageStartedAtRef.current = Date.now()
+
+    startActivitySession({
+      page: activePage,
+      pathname: window.location.pathname,
+      userAgent: navigator.userAgent,
+    }, session.accessToken)
+      .then((started) => {
+        if (stopped) return
+        activitySessionIdRef.current = started.id || ''
+      })
+      .catch(() => {})
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          activityLocationRef.current = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            label: 'Precise browser location',
+          }
+        },
+        () => {},
+        { maximumAge: 10 * 60 * 1000, timeout: 8000 },
+      )
+    }
+
+    const heartbeat = window.setInterval(() => {
+      if (!activitySessionIdRef.current) return
+      const now = Date.now()
+      const durationSeconds = Math.max(1, Math.round((now - activityPageStartedAtRef.current) / 1000))
+      activityPageStartedAtRef.current = now
+      heartbeatActivitySession({
+        sessionId: activitySessionIdRef.current,
+        page: activePage,
+        durationSeconds,
+        location: activityLocationRef.current,
+      }, session.accessToken).catch(() => {})
+    }, 30000)
+
+    return () => {
+      stopped = true
+      window.clearInterval(heartbeat)
+    }
+  }, [session?.accessToken, session?.user?.id])
+
+  useEffect(() => {
+    if (!session?.accessToken || !activitySessionIdRef.current) return
+    const now = Date.now()
+    const durationSeconds = Math.max(1, Math.round((now - activityPageStartedAtRef.current) / 1000))
+    activityPageStartedAtRef.current = now
+    heartbeatActivitySession({
+      sessionId: activitySessionIdRef.current,
+      page: activePage,
+      durationSeconds,
+      location: activityLocationRef.current,
+    }, session.accessToken).catch(() => {})
   }, [activePage])
   const {
     setCurrentDestination,
@@ -673,6 +740,20 @@ function AppContent() {
 
   async function handleSignOut() {
     const accessToken = session?.accessToken
+    if (accessToken && activitySessionIdRef.current) {
+      const durationSeconds = Math.max(1, Math.round((Date.now() - activityPageStartedAtRef.current) / 1000))
+      try {
+        await heartbeatActivitySession({
+          sessionId: activitySessionIdRef.current,
+          page: activePage,
+          durationSeconds,
+          ended: true,
+          reason: 'logoff',
+          location: activityLocationRef.current,
+        }, accessToken)
+      } catch {}
+      activitySessionIdRef.current = ''
+    }
     if (session?.user?.id) sessionStorage.removeItem(`daystar-connect-last-activity:${session.user.id}`)
     clearSession()
     setSession(null)

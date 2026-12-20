@@ -450,6 +450,14 @@ export function signOut(accessToken) {
   return request('/auth/logout', { method: 'POST', accessToken })
 }
 
+export function startActivitySession(details, accessToken) {
+  return request('/activity/session', { method: 'POST', body: details, accessToken })
+}
+
+export function heartbeatActivitySession(details, accessToken) {
+  return request('/activity/session/heartbeat', { method: 'POST', body: details, accessToken })
+}
+
 export function fetchDashboard({ signal } = {}) {
   return request('/dashboard', { signal })
 }
@@ -580,8 +588,12 @@ export function fetchAdminMembers({ search = '', limit = 30, accessToken, signal
   return request(`/admin/members?${query}`, { accessToken, signal })
 }
 
-export function fetchAdminMemberDetails(id, accessToken, { signal } = {}) {
-  return request(`/admin/members/${encodeURIComponent(id)}/details`, { accessToken, signal })
+export function fetchAdminMemberDetails(id, accessToken, { signal, activityPage = 1, activityLimit = 10 } = {}) {
+  const query = new URLSearchParams({
+    activityPage: String(activityPage),
+    activityLimit: String(activityLimit),
+  })
+  return request(`/admin/members/${encodeURIComponent(id)}/details?${query}`, { accessToken, signal })
 }
 
 export function updateAdminMemberDetails(id, details, accessToken) {
