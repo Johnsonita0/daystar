@@ -34,14 +34,13 @@ export default function PwaInstallPrompt() {
   const [installed, setInstalled] = useState(isStandalone)
   const [dismissed, setDismissed] = useState(() => {
     const currentProfile = getPwaProfile(window.location.pathname)
-    return currentProfile && !isCarolProfile(currentProfile)
+    return currentProfile
       ? window.localStorage.getItem(`daystar-pwa-dismissed:${currentProfile.name}`) === 'true'
       : false
   })
   const [helpOpen, setHelpOpen] = useState(false)
   const [installError, setInstallError] = useState('')
   function dismissPrompt() {
-    if (isCarolProfile(profile)) return
     if (profile) {
       window.localStorage.setItem(`daystar-pwa-dismissed:${profile.name}`, 'true')
     }
@@ -61,7 +60,7 @@ export default function PwaInstallPrompt() {
       const nextProfile = event.detail ?? getPwaProfile(window.location.pathname)
       setProfile(nextProfile)
       setInstallEvent(pendingInstallEvent)
-      setDismissed(nextProfile && !isCarolProfile(nextProfile)
+      setDismissed(nextProfile
         ? window.localStorage.getItem(`daystar-pwa-dismissed:${nextProfile.name}`) === 'true'
         : false)
       setHelpOpen(false)
@@ -140,16 +139,14 @@ export default function PwaInstallPrompt() {
         >
           {installEvent ? 'Install app' : 'How to install'}
         </button>
-        {!isCarolProfile(profile) && (
-          <button
-            className="pwa-install-dismiss"
-            onClick={dismissPrompt}
-            type="button"
-            aria-label="Dismiss install prompt"
-          >
-            ×
-          </button>
-        )}
+        <button
+          className="pwa-install-dismiss"
+          onClick={dismissPrompt}
+          type="button"
+          aria-label="Dismiss install prompt"
+        >
+          ×
+        </button>
       </aside>
       {helpOpen && (
         <div className="pwa-install-backdrop">
