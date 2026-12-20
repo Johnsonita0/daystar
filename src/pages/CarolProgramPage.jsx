@@ -489,7 +489,8 @@ function ProgrammeContent({ item, translation, onTranslationChange }) {
       : item.scriptureVerses?.[id])
     .map(({ id, label }) => ({ value: id, label }))
   const activeTranslation = item.scriptureVerses?.[translation]
-    || (
+    ? translation
+    : (
       translation === item.scriptureOpenTranslation && item.scriptureBook
         ? translation
         : item.scriptureVersion
