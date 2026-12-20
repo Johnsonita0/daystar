@@ -103,11 +103,7 @@ export default function PwaInstallPrompt() {
 
   async function handleInstall() {
     if (!installEvent) {
-      if (isIosDevice()) {
-        setHelpOpen(true)
-      } else {
-        setInstallError('The browser install prompt is not available yet. Please try again.')
-      }
+      setHelpOpen(true)
       return
     }
 
@@ -142,7 +138,7 @@ export default function PwaInstallPrompt() {
           onClick={handleInstall}
           type="button"
         >
-          {installEvent || !isIosDevice() ? 'Install app' : 'How to install'}
+          {installEvent ? 'Install app' : 'How to install'}
         </button>
         {!isCarolProfile(profile) && (
           <button
