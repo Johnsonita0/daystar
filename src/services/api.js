@@ -580,6 +580,18 @@ export function fetchAdminMembers({ search = '', limit = 30, accessToken, signal
   return request(`/admin/members?${query}`, { accessToken, signal })
 }
 
+export function fetchAdminMemberDetails(id, accessToken, { signal } = {}) {
+  return request(`/admin/members/${encodeURIComponent(id)}/details`, { accessToken, signal })
+}
+
+export function updateAdminMemberDetails(id, details, accessToken) {
+  return request(`/admin/members/${encodeURIComponent(id)}/details`, {
+    method: 'PATCH',
+    body: details,
+    accessToken,
+  })
+}
+
 export function updateAdminMember(id, changes, accessToken) {
   return request(`/admin/members/${encodeURIComponent(id)}`, {
     method: 'PATCH',

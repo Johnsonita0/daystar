@@ -8,6 +8,7 @@ import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
   createAdminMember,
+  fetchAdminMemberDetails,
   fetchAdminDepartments,
   fetchAdminMembers,
   fetchMemberApplications,
@@ -20,6 +21,7 @@ import {
   setAdminMemberPin,
   sendMemberBirthdaySms,
   updateAdminMember,
+  updateAdminMemberDetails,
 } from '../services/api.js'
 import { MAX_MEMBER_IMPORT_BYTES, parseMemberCsv } from '../utils/memberCsv.js'
 import { NEW_PASSWORD_REQUIREMENTS, validateNewPassword } from '../utils/passwordPolicy.js'
@@ -53,6 +55,25 @@ function getCallLink(phone) {
   const digits = number.replace(/\D/g, '')
   if (digits.length < 8 || digits.length > 15) return ''
   return `tel:${number}`
+}
+
+function getProfileCompletion(member, submission) {
+  const checks = [
+    member?.displayName,
+    member?.email,
+    member?.phone,
+    member?.avatarUrl,
+    submission?.birthDate || member?.birthDate,
+    submission?.gender,
+    submission?.residentialAddress,
+    submission?.occupation,
+    submission?.maritalStatus,
+    submission?.emergencyContact,
+    submission?.spiritualMilestones,
+    submission?.nextOfKin,
+  ]
+  const complete = checks.filter((value) => Boolean(String(value || '').trim())).length
+  return Math.round((complete / checks.length) * 100)
 }
 
 function AdminMemberCredentialControls({ member, accessToken }) {
@@ -316,6 +337,12 @@ export default function AdminMembers({ accessToken, user }) {
   const [applicationError, setApplicationError] = useState('')
   const [credentialNotice, setCredentialNotice] = useState('')
   const [credentials, setCredentials] = useState(null)
+  const [selectedProfile, setSelectedProfile] = useState(null)
+  const [memberDetails, setMemberDetails] = useState(null)
+  const [memberDetailsLoading, setMemberDetailsLoading] = useState(false)
+  const [memberDetailsError, setMemberDetailsError] = useState('')
+  const [profileTab, setProfileTab] = useState('profile')
+  const [profileEditing, setProfileEditing] = useState(false)
   const [showTemporaryPassword, setShowTemporaryPassword] = useState(false)
   const [createBusy, setCreateBusy] = useState(false)
   const [importBusy, setImportBusy] = useState(false)
@@ -342,6 +369,15 @@ export default function AdminMembers({ accessToken, user }) {
     { key: 'credential-notice', message: credentialNotice, type: 'info' },
     { key: 'application-link-notice', message: applicationLinkNotice, type: 'info' },
   ])
+
+  useEffect(() => {
+    if (!selectedProfile) return undefined
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') closeMemberProfile()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [selectedProfile])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -467,6 +503,64 @@ export default function AdminMembers({ accessToken, user }) {
       setApplicationLinkNotice('Membership application link copied. Share it with prospective members.')
     } catch {
       setApplicationLinkNotice('Automatic copying is unavailable. Select the application link to copy it manually.')
+    }
+  }
+
+  async function openMemberProfile(member) {
+    setSelectedProfile(member)
+    setProfileTab('profile')
+    setProfileEditing(false)
+    setMemberDetails(null)
+    setMemberDetailsError('')
+    setMemberDetailsLoading(true)
+    try {
+      const details = await fetchAdminMemberDetails(member.id, accessToken)
+      setMemberDetails(details)
+    } catch (error) {
+      setMemberDetailsError(error.message)
+    } finally {
+      setMemberDetailsLoading(false)
+    }
+  }
+
+  function closeMemberProfile() {
+    setSelectedProfile(null)
+    setMemberDetails(null)
+    setProfileEditing(false)
+  }
+
+  async function saveMemberDetails(event) {
+    event.preventDefault()
+    if (!selectedProfile) return
+    const form = new FormData(event.currentTarget)
+    setBusyId(selectedProfile.id)
+    setActionError('')
+    setNotice('')
+    try {
+      const details = await updateAdminMemberDetails(selectedProfile.id, Object.fromEntries(form.entries()), accessToken)
+      setMemberDetails((current) => ({ ...current, submission: details.submission }))
+      setMembers((current) => current.map((item) => item.id === selectedProfile.id
+        ? {
+            ...item,
+            displayName: details.submission?.fullName || item.displayName,
+            phone: details.submission?.smsPhone || item.phone,
+            email: details.submission?.email || item.email,
+            birthDate: details.submission?.birthDate || item.birthDate,
+          }
+        : item))
+      setSelectedProfile((current) => current ? {
+        ...current,
+        displayName: details.submission?.fullName || current.displayName,
+        phone: details.submission?.smsPhone || current.phone,
+        email: details.submission?.email || current.email,
+        birthDate: details.submission?.birthDate || current.birthDate,
+      } : current)
+      setProfileEditing(false)
+      setNotice(`Profile details updated for ${details.submission?.fullName || selectedProfile.displayName}.`)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusyId('')
     }
   }
 
@@ -1010,7 +1104,13 @@ export default function AdminMembers({ accessToken, user }) {
           const callLink = getCallLink(member.phone)
           return (
             <details className="admin-member-card" key={member.id}>
-              <summary className="admin-member-summary">
+              <summary
+                className="admin-member-summary"
+                onClick={(event) => {
+                  event.preventDefault()
+                  openMemberProfile(member)
+                }}
+              >
                 <div className="admin-member-details">
                   <span className="admin-member-avatar">
                     {member.avatarUrl
@@ -1168,6 +1268,204 @@ export default function AdminMembers({ accessToken, user }) {
           )
         })}
       </div>
+      {selectedProfile && (
+        <div className="admin-member-profile-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) closeMemberProfile()
+        }}>
+          <section className="admin-member-profile-modal" role="dialog" aria-modal="true" aria-labelledby="member-profile-title">
+            <header className="admin-member-profile-header">
+              <div className="admin-member-profile-person">
+                <span className="admin-member-profile-avatar">
+                  {selectedProfile.avatarUrl
+                    ? <img src={selectedProfile.avatarUrl} alt="" />
+                    : cleanDisplayName(selectedProfile.displayName)?.[0]?.toUpperCase() || 'M'}
+                </span>
+                <div>
+                  <p className="admin-member-profile-kicker">{selectedProfile.role === 'worker' ? 'Worker profile' : 'Member profile'}</p>
+                  <h2 id="member-profile-title">{cleanDisplayName(selectedProfile.displayName)}</h2>
+                  <p>{selectedProfile.workerId ? `Worker ID · ${selectedProfile.workerId}` : 'Daystar member'}</p>
+                </div>
+              </div>
+              <div className="admin-member-profile-header-actions">
+                <div className="admin-profile-completion" aria-label={`${getProfileCompletion(selectedProfile, memberDetails?.submission)}% profile complete`}>
+                  <span>{getProfileCompletion(selectedProfile, memberDetails?.submission)}%</span>
+                  <small>Complete</small>
+                </div>
+                <button className="admin-member-profile-close" type="button" aria-label="Close profile" onClick={closeMemberProfile}>×</button>
+              </div>
+            </header>
+
+            <nav className="admin-member-profile-tabs" aria-label="Member profile sections">
+              <button className={profileTab === 'profile' ? 'is-active' : ''} type="button" onClick={() => setProfileTab('profile')}>Profile</button>
+              {selectedProfile.role === 'worker' && (
+                <>
+                  <button className={profileTab === 'department' ? 'is-active' : ''} type="button" onClick={() => setProfileTab('department')}>Department</button>
+                  <button className={profileTab === 'reports' ? 'is-active' : ''} type="button" onClick={() => setProfileTab('reports')}>Reports</button>
+                </>
+              )}
+              <button className={profileTab === 'prayer' ? 'is-active' : ''} type="button" onClick={() => setProfileTab('prayer')}>Prayer requests</button>
+            </nav>
+
+            <div className="admin-member-profile-body">
+              {memberDetailsLoading ? <p className="dashboard-loading" role="status">Loading member profile…</p> : null}
+              {memberDetailsError && <p className="admin-message admin-message-error">{memberDetailsError}</p>}
+
+              {profileTab === 'profile' && !memberDetailsLoading && (
+                <>
+                  <div className="admin-member-profile-section-heading">
+                    <div>
+                      <h3>Profile information</h3>
+                      <p>Structured member registration details</p>
+                    </div>
+                    <button
+                      className="button button-outline"
+                      type="button"
+                      onClick={() => setProfileEditing((editing) => !editing)}
+                    >
+                      {profileEditing ? 'Cancel edit' : 'Edit profile'}
+                    </button>
+                  </div>
+                  {!profileEditing ? (
+                    <div className="admin-member-profile-fields">
+                      {[
+                        ['Username / email', selectedProfile.email || 'Not provided'],
+                        ['Phone number', selectedProfile.phone || 'Not provided'],
+                        ['Full name', memberDetails?.submission?.fullName || selectedProfile.displayName],
+                        ['Gender', memberDetails?.submission?.gender || 'Not provided'],
+                        ['Birth date', memberDetails?.submission?.birthDate || selectedProfile.birthDate || 'Not provided'],
+                        ['Occupation', memberDetails?.submission?.occupation || 'Not provided'],
+                        ['Marital status', memberDetails?.submission?.maritalStatus || 'Not provided'],
+                        ['Address', memberDetails?.submission?.residentialAddress || 'Not provided'],
+                        ['Emergency contact', memberDetails?.submission?.emergencyContact || 'Not provided'],
+                        ['Qualifications', memberDetails?.submission?.qualifications || 'Not provided'],
+                        ['Spiritual milestones', memberDetails?.submission?.spiritualMilestones || 'Not provided'],
+                        ['Next of kin', memberDetails?.submission?.nextOfKin || 'Not provided'],
+                      ].map(([label, value]) => (
+                        <div className="admin-member-profile-field" key={label}>
+                          <span>{label}</span>
+                          <strong>{value}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <form className="admin-member-profile-edit" onSubmit={saveMemberDetails}>
+                      <label className="admin-field">
+                        <span>Username / email</span>
+                        <input value={selectedProfile.email || ''} readOnly />
+                      </label>
+                      <label className="admin-field">
+                        <span>Full name</span>
+                        <input name="fullName" required defaultValue={memberDetails?.submission?.fullName || selectedProfile.displayName} />
+                      </label>
+                      <label className="admin-field">
+                        <span>Phone / SMS number</span>
+                        <input name="smsPhone" defaultValue={memberDetails?.submission?.smsPhone || selectedProfile.phone || ''} />
+                      </label>
+                      <label className="admin-field">
+                        <span>Gender</span>
+                        <input name="gender" defaultValue={memberDetails?.submission?.gender || ''} />
+                      </label>
+                      <label className="admin-field">
+                        <span>Birth date</span>
+                        <input name="birthDate" type="date" max={new Date().toISOString().slice(0, 10)} defaultValue={memberDetails?.submission?.birthDate || selectedProfile.birthDate || ''} />
+                      </label>
+                      <label className="admin-field">
+                        <span>Occupation</span>
+                        <input name="occupation" defaultValue={memberDetails?.submission?.occupation || ''} />
+                      </label>
+                      <label className="admin-field">
+                        <span>Marital status</span>
+                        <input name="maritalStatus" defaultValue={memberDetails?.submission?.maritalStatus || ''} />
+                      </label>
+                      <label className="admin-field admin-field-wide">
+                        <span>Residential address</span>
+                        <input name="residentialAddress" defaultValue={memberDetails?.submission?.residentialAddress || ''} />
+                      </label>
+                      <label className="admin-field admin-field-wide">
+                        <span>Emergency contact</span>
+                        <textarea name="emergencyContact" defaultValue={memberDetails?.submission?.emergencyContact || ''} />
+                      </label>
+                      <label className="admin-field admin-field-wide">
+                        <span>Qualifications</span>
+                        <textarea name="qualifications" defaultValue={memberDetails?.submission?.qualifications || ''} />
+                      </label>
+                      <label className="admin-field admin-field-wide">
+                        <span>Spiritual milestones</span>
+                        <textarea name="spiritualMilestones" defaultValue={memberDetails?.submission?.spiritualMilestones || ''} />
+                      </label>
+                      <label className="admin-field admin-field-wide">
+                        <span>Next of kin</span>
+                        <textarea name="nextOfKin" defaultValue={memberDetails?.submission?.nextOfKin || ''} />
+                      </label>
+                      <div className="admin-member-profile-edit-actions">
+                        <button className="button button-primary" type="submit" disabled={busyId === selectedProfile.id}>
+                          {busyId === selectedProfile.id ? 'Saving…' : 'Save changes'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </>
+              )}
+
+              {profileTab === 'department' && selectedProfile.role === 'worker' && (
+                <div className="admin-member-profile-content">
+                  <div className="admin-member-profile-section-heading">
+                    <div><h3>Department history</h3><p>Current and previous affiliations</p></div>
+                  </div>
+                  {memberDetails?.memberships?.length ? (
+                    <div className="admin-member-history-list">
+                      {memberDetails.memberships.map((membership) => (
+                        <div className="admin-member-history-item" key={membership.id}>
+                          <span className="admin-member-history-icon">D</span>
+                          <div><strong>{membership.department?.name || 'Department'}</strong><small>{membership.position || 'Member'} · {membership.created_at ? new Date(membership.created_at).toLocaleDateString() : 'Date unavailable'}</small></div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : <p className="admin-muted">No department history is available for this worker.</p>}
+                </div>
+              )}
+
+              {profileTab === 'reports' && selectedProfile.role === 'worker' && (
+                <div className="admin-member-profile-content">
+                  <div className="admin-member-profile-section-heading">
+                    <div><h3>Evangelism reports</h3><p>Recent weekly submissions</p></div>
+                  </div>
+                  {memberDetails?.reports?.length ? (
+                    <div className="admin-member-history-list">
+                      {memberDetails.reports.map((report) => (
+                        <div className="admin-member-report-item" key={report.id}>
+                          <div><strong>Week of {report.week_start}</strong><span className={`admin-status-pill admin-status-${report.status}`}>{report.status}</span></div>
+                          <p>{report.no_activity ? 'No outreach activity reported.' : `${report.people_contacted || 0} people contacted · ${report.first_time_decisions || 0} decisions · ${report.follow_ups || 0} follow-ups`}</p>
+                          {report.notes && <small>{report.notes}</small>}
+                        </div>
+                      ))}
+                    </div>
+                  ) : <p className="admin-muted">No Evangelism reports have been submitted.</p>}
+                </div>
+              )}
+
+              {profileTab === 'prayer' && (
+                <div className="admin-member-profile-content">
+                  <div className="admin-member-profile-section-heading">
+                    <div><h3>Prayer requests</h3><p>{selectedProfile.role === 'worker' ? 'Requests submitted by this worker' : 'Requests submitted by this member'}</p></div>
+                  </div>
+                  {memberDetails?.prayerRequests?.length ? (
+                    <div className="admin-member-history-list">
+                      {memberDetails.prayerRequests.map((request) => (
+                        <div className="admin-member-report-item" key={request.id}>
+                          <div><strong>{request.is_anonymous ? 'Anonymous request' : 'Prayer request'}</strong><span className={`admin-status-pill admin-status-${request.status}`}>{request.status}</span></div>
+                          <p>{request.request}</p>
+                          {request.prayer_note && <small>Prayer note: {request.prayer_note}</small>}
+                        </div>
+                      ))}
+                    </div>
+                  ) : <p className="admin-muted">No prayer requests have been submitted.</p>}
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
       {birthdaySmsConfirmMember && (
         <BirthdaySmsConfirmDialog
           member={birthdaySmsConfirmMember}
