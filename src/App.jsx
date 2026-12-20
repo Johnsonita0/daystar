@@ -6,7 +6,6 @@ import BirthdayDiscussionPage from './pages/BirthdayDiscussionPage.jsx'
 import BibleReader from './pages/BibleReader.jsx'
 import BibleNotesPage from './pages/BibleNotesPage.jsx'
 import MemberIdCardPage from './pages/MemberIdCardPage.jsx'
-import SettingsPage from './pages/SettingsPage.jsx'
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx'
 import PasswordSetupPage from './pages/PasswordSetupPage.jsx'
 import LockScreenPage from './pages/LockScreenPage.jsx'
@@ -15,6 +14,7 @@ import GuestHomePage from './pages/GuestHomePage.jsx'
 import LiveStreamPage from './pages/LiveStreamPage.jsx'
 import MemberApplicationPage from './pages/MemberApplicationPage.jsx'
 const MemberProfilePage = lazy(() => import('./pages/MemberProfilePage.jsx'))
+const SettingsPage = lazy(() => import('./pages/SettingsPage.jsx'))
 import CommunityPage from './pages/CommunityPage.jsx'
 import DepartmentManagementPage from './pages/DepartmentManagementPage.jsx'
 import DepartmentWorkspacePage from './pages/DepartmentWorkspacePage.jsx'
@@ -79,6 +79,14 @@ class AppErrorBoundary extends Component {
 
   componentDidCatch(error) {
     console.error('Daystar dashboard UI failed:', error)
+    const message = `${error?.name || ''} ${error?.message || ''}`
+    if (/ChunkLoadError|Loading chunk|Failed to fetch dynamically imported module|Importing a module script failed/i.test(message)) {
+      const recoveryKey = 'daystar-connect-chunk-recovery'
+      if (!sessionStorage.getItem(recoveryKey)) {
+        sessionStorage.setItem(recoveryKey, '1')
+        window.location.reload()
+      }
+    }
   }
 
   render() {
@@ -96,6 +104,29 @@ class AppErrorBoundary extends Component {
       </main>
     )
   }
+}
+
+function PageLoadingSkeleton({ label }) {
+  return (
+    <section className="page-loading-skeleton" aria-label={label} aria-busy="true">
+      <div className="page-loading-skeleton-heading">
+        <span className="page-loading-skeleton-line page-loading-skeleton-short" />
+        <span className="page-loading-skeleton-line page-loading-skeleton-title" />
+        <span className="page-loading-skeleton-line page-loading-skeleton-copy" />
+      </div>
+      <div className="page-loading-skeleton-panel">
+        {[0, 1, 2].map((item) => (
+          <span className="page-loading-skeleton-row" key={item}>
+            <span className="page-loading-skeleton-icon" />
+            <span className="page-loading-skeleton-copy">
+              <span className="page-loading-skeleton-line page-loading-skeleton-row-title" />
+              <span className="page-loading-skeleton-line page-loading-skeleton-row-copy" />
+            </span>
+          </span>
+        ))}
+      </div>
+    </section>
+  )
 }
 
 const pageTitles = {
@@ -936,11 +967,13 @@ function AppContent() {
     )
   } else if (activePage === 'Settings' && user.role !== 'guest') {
     page = (
-      <SettingsPage
-        accessToken={accessToken}
-        isAdmin={isAdminRole(user.role)}
-        onLockPinUpdated={handleLockPinUpdated}
-      />
+      <Suspense fallback={<PageLoadingSkeleton label="Loading settings" />}>
+        <SettingsPage
+          accessToken={accessToken}
+          isAdmin={isAdminRole(user.role)}
+          onLockPinUpdated={handleLockPinUpdated}
+        />
+      </Suspense>
     )
   } else if (activePage === 'Notes' && user.role !== 'guest') {
     page = <BibleNotesPage accessToken={accessToken} profileId={user.id} />
@@ -974,7 +1007,7 @@ function AppContent() {
     page = <WorkerEvangelismReport accessToken={accessToken} />
   } else if (activePage === 'My Profile') {
     page = (
-      <Suspense fallback={<SplashPage isLoading />}>
+      <Suspense fallback={<PageLoadingSkeleton label="Loading profile" />}>
         <MemberProfilePage
           user={user}
           accessToken={accessToken}
