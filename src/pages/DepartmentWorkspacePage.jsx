@@ -102,7 +102,7 @@ export default function DepartmentWorkspacePage({ accessToken, onNavigate }) {
           <article className="admin-form-card" key={department.id}>
             <header className="admin-department-heading">
               <div><h2>{department.name}</h2><p>{department.description || 'Department operations'}</p></div>
-              <span className="admin-feature-count">{department.position}</span>
+              <span className="admin-feature-count">{department.position === 'assistant' ? 'Assistant pastor' : department.position}</span>
             </header>
             <div className="department-workspace-menu">
               {department.menuItems.map((item) => (

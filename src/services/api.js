@@ -698,6 +698,54 @@ export function removeDepartmentMember(departmentId, profileId, accessToken) {
   )
 }
 
+export function fetchInventory(accessToken, { signal } = {}) {
+  return request('/inventory', { accessToken, signal })
+}
+
+export function createInventoryItem(item, accessToken) {
+  return request('/inventory/items', { method: 'POST', body: item, accessToken })
+}
+
+export function createInventoryUpdate(update, accessToken) {
+  return request('/inventory/updates', { method: 'POST', body: update, accessToken })
+}
+
+export function createInventoryRequisition(requisition, accessToken) {
+  return request('/inventory/requisitions', { method: 'POST', body: requisition, accessToken })
+}
+
+export function reviewInventoryUpdate(requestId, review, accessToken) {
+  return request(`/inventory/updates/${encodeURIComponent(requestId)}`, {
+    method: 'PATCH',
+    body: review,
+    accessToken,
+  })
+}
+
+export function reviewInventoryRequisition(requestId, review, accessToken) {
+  return request(`/inventory/requisitions/${encodeURIComponent(requestId)}`, {
+    method: 'PATCH',
+    body: review,
+    accessToken,
+  })
+}
+
+export function fetchFinanceEntries(accessToken, { signal } = {}) {
+  return request('/finance', { accessToken, signal })
+}
+
+export function createFinanceEntry(entry, accessToken) {
+  return request('/finance', { method: 'POST', body: entry, accessToken })
+}
+
+export function sendFinanceReport(startDate, endDate, accessToken) {
+  return request('/finance/send-report', {
+    method: 'POST',
+    body: { startDate, endDate },
+    accessToken,
+  })
+}
+
 export function requestDepartmentAffiliation(departmentId, profileId, accessToken) {
   return request(
     `/admin/departments/${encodeURIComponent(departmentId)}/affiliation-requests/${encodeURIComponent(profileId)}`,

@@ -31,6 +31,8 @@ import OfferingPage from './pages/OfferingPage.jsx'
 import SplashPage from './pages/SplashPage.jsx'
 import WorkerDashboard from './pages/WorkerDashboard.jsx'
 import PrayerRequestsPage from './pages/PrayerRequestsPage.jsx'
+import InventoryPage from './pages/InventoryPage.jsx'
+import FinancePage from './pages/FinancePage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import Icon from './components/Icon.jsx'
 import { notifyToast, ToastProvider, useNotifications } from './components/Toast.jsx'
@@ -126,6 +128,8 @@ const pageTitles = {
   Offering: 'Offering',
   'Department Management': 'Department management',
   'Prayer Requests': 'Prayer requests',
+  Inventory: 'Inventory',
+  'Income & Expenses': 'Income & expenses',
   'Birthday Discussion': 'Birthday discussion',
 }
 
@@ -980,6 +984,10 @@ function AppContent() {
         />
       </Suspense>
     )
+  } else if (activePage === 'Inventory' && ['worker', 'admin', 'pastoral_team'].includes(user.role)) {
+    page = <InventoryPage user={user} accessToken={accessToken} />
+  } else if (activePage === 'Income & Expenses' && isAdminRole(user.role)) {
+    page = <FinancePage accessToken={accessToken} />
   } else if (activePage === 'Photo Gallery') {
     page = <ServicePhotoGallery accessToken={accessToken} />
   } else if (['Sunday School Lessons', 'Daily Devotional'].includes(activePage)) {

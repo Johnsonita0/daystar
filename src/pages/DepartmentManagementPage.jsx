@@ -112,7 +112,7 @@ export default function DepartmentManagementPage({ accessToken }) {
         <div>
           <span className="eyebrow">DEPARTMENT LEADERSHIP</span>
           <h1>Department management</h1>
-          <p>Review worker affiliation requests and manage members, assistants, and executives in departments you lead. Administrators manage Head appointments.</p>
+          <p>Review worker affiliation requests and manage members, Assistant pastors, and executives in departments you lead. Administrators manage Head appointments.</p>
         </div>
         <span className="admin-feature-count">{departments.length} departments led</span>
       </header>
@@ -188,7 +188,7 @@ export default function DepartmentManagementPage({ accessToken }) {
                 <article className="hod-roster-member" key={member.id}>
                   <div>
                     <strong>{member.profile?.display_name || 'Member'}</strong>
-                    <small>{member.position === 'head' ? 'Head of department' : member.position === 'assistant' ? 'Assistant' : member.position === 'executive' ? 'Executive' : 'Member'} · {member.profile?.role || 'member'}</small>
+                    <small>{member.position === 'head' ? 'Head of department' : member.position === 'assistant' ? 'Assistant pastor' : member.position === 'executive' ? 'Executive' : 'Member'} · {member.profile?.role || 'member'}</small>
                   </div>
                   {member.position === 'head' ? (
                     <span className="admin-feature-count">Head</span>
@@ -200,7 +200,7 @@ export default function DepartmentManagementPage({ accessToken }) {
                         disabled={Boolean(busyKey)}
                         onClick={() => setMemberPosition(department, member, 'assistant')}
                       >
-                        {member.position === 'assistant' ? 'Make member' : 'Make assistant'}
+                        {member.position === 'assistant' ? 'Make member' : 'Make Assistant pastor'}
                       </button>
                       <button
                         className="button button-outline"
