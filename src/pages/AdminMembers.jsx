@@ -480,7 +480,18 @@ export default function AdminMembers({ accessToken, user }) {
     : ''
   const memberAccounts = members.filter((member) => !['worker', 'pastoral_team'].includes(member.role))
   const workerAccounts = members.filter((member) => member.role === 'worker')
-  const pastoralTeamAccounts = members.filter((member) => member.role === 'pastoral_team')
+  const pastoralDepartment = departments.find(
+    (department) => department.name?.trim().toLowerCase() === 'pastoral team',
+  )
+  const pastoralTeamProfileIds = new Set(
+    (pastoralDepartment?.members || [])
+      .filter((membership) => ['senior_pastor', 'assistant_pastor'].includes(membership.position))
+      .map((membership) => membership.profile?.id)
+      .filter(Boolean),
+  )
+  const pastoralTeamAccounts = members.filter((member) =>
+    member.role === 'pastoral_team' || pastoralTeamProfileIds.has(member.id),
+  )
   const visibleMembers = accountType === 'workers'
     ? workerAccounts
     : accountType === 'pastoral-team'
