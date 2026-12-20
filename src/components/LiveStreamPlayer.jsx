@@ -3,6 +3,7 @@ import Icon from './Icon.jsx'
 import StopStreamDialog from './StopStreamDialog.jsx'
 import { fetchManagedDepartments, stopLiveStream as stopLiveStreamRequest } from '../services/api.js'
 import { notifyAppDataChanged } from '../hooks/useAppDataRefresh.js'
+import { isAdminRole } from '../utils/roles.js'
 import '../styles/live-stream-player.css'
 
 const LiveStreamPlayerContext = createContext(null)
@@ -27,7 +28,7 @@ export default function LiveStreamPlayerProvider({ children, onNavigate, accessT
   const [miniPlayer, setMiniPlayer] = useState(null)
   const [miniPlayerPosition, setMiniPlayerPosition] = useState(null)
   const [isDragging, setIsDragging] = useState(false)
-  const [canStopStream, setCanStopStream] = useState(user?.role === 'admin')
+  const [canStopStream, setCanStopStream] = useState(isAdminRole(user?.role))
   const [stopError, setStopError] = useState('')
   const [stopConfirmationOpen, setStopConfirmationOpen] = useState(false)
   const [stoppingStream, setStoppingStream] = useState(false)
@@ -35,7 +36,7 @@ export default function LiveStreamPlayerProvider({ children, onNavigate, accessT
   const dragStart = useRef(null)
 
   useEffect(() => {
-    if (user?.role === 'admin') {
+    if (isAdminRole(user?.role)) {
       setCanStopStream(true)
       return undefined
     }

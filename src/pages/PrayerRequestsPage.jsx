@@ -7,6 +7,7 @@ import {
   fetchPrayerRequests,
   updatePrayerRequest,
 } from '../services/api.js'
+import { isAdminRole } from '../utils/roles.js'
 import '../styles/admin-management.css'
 
 function formatRequestDate(value) {
@@ -28,7 +29,7 @@ export default function PrayerRequestsPage({ accessToken, user }) {
   const [editText, setEditText] = useState('')
   const [editAnonymous, setEditAnonymous] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
-  const [canManage, setCanManage] = useState(user.role === 'admin')
+  const [canManage, setCanManage] = useState(isAdminRole(user.role))
 
   async function loadRequests(controller) {
     setLoading(true)

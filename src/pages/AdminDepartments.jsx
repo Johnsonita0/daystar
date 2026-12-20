@@ -359,6 +359,7 @@ export default function AdminDepartments({ accessToken }) {
                 <label className="admin-field"><span>Department position</span>
                   <SearchableSelect ariaLabel="Department position" value={position} onChange={setPosition} options={[
                     { value: 'member', label: 'Member' },
+                    { value: 'assistant', label: 'Assistant' },
                     { value: 'executive', label: 'Executive' },
                     { value: 'head', label: 'Head of department' },
                   ]} />

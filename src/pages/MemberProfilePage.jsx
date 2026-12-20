@@ -7,6 +7,7 @@ import Icon from '../components/Icon.jsx'
 import ProfilePhotoCropper from '../components/ProfilePhotoCropper.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import { getWhatsAppUrl, normalizeWhatsAppNumber } from '../utils/phone.js'
+import { isAdminRole } from '../utils/roles.js'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
@@ -159,7 +160,7 @@ export default function MemberProfilePage({
   }, [accessToken, realtimeRefresh, reloadToken])
 
   useEffect(() => {
-    if (user.role === 'admin') return undefined
+    if (isAdminRole(user.role)) return undefined
     const controller = new AbortController()
     fetchMemberFormDetails(accessToken, { signal: controller.signal })
       .then((data) => {
@@ -176,7 +177,7 @@ export default function MemberProfilePage({
   }, [accessToken, user.role])
 
   useEffect(() => {
-    if (user.role === 'admin') return undefined
+    if (isAdminRole(user.role)) return undefined
     const controller = new AbortController()
     setSmsPreferenceLoaded(false)
     setSmsPreferenceError('')
@@ -465,22 +466,28 @@ export default function MemberProfilePage({
       </header>
 
       <section className="profile-summary-card">
-        <div className={`profile-photo-preview${user.role === 'admin' ? ' is-admin-avatar' : ''}`}>
-          {user.role === 'admin' || user.avatarUrl
+        <div className={`profile-photo-preview${isAdminRole(user.role) ? ' is-admin-avatar' : ''}`}>
+          {isAdminRole(user.role) || user.avatarUrl
             ? <img
-                src={user.role === 'admin' ? '/logo/logo%201.png' : user.avatarUrl}
+                src={isAdminRole(user.role) ? '/logo/logo%201.png' : user.avatarUrl}
                 alt={`${user.displayName || 'Daystar'} profile`}
               />
             : <span aria-label="No profile photo">{user.displayName?.[0]?.toUpperCase() || 'M'}</span>}
         </div>
         <div>
-          <span className="eyebrow">{user.role === 'admin' ? 'DAYSTAR ADMINISTRATOR' : 'DAYSTAR MEMBER'}</span>
+          <span className="eyebrow">
+            {user.role === 'admin'
+              ? 'DAYSTAR SENIOR PASTOR'
+              : user.role === 'assistant_pastor'
+                ? 'DAYSTAR ASSISTANT PASTOR'
+                : 'DAYSTAR MEMBER'}
+          </span>
           <h2>{user.displayName}</h2>
           <p>{user.email || user.phone || 'Your parish account'}</p>
         </div>
       </section>
 
-      {user.role !== 'admin' && (
+      {!isAdminRole(user.role) && (
         <section className="profile-completion" aria-labelledby="profile-completion-title">
           <div className="profile-completion-heading">
             <div>
@@ -506,7 +513,7 @@ export default function MemberProfilePage({
         </section>
       )}
 
-      {user.role !== 'admin' && (
+      {!isAdminRole(user.role) && (
         <form className="admin-form-card photo-upload-card" id="profile-photo" onSubmit={changeProfilePhoto}>
           <h2>Profile photo</h2>
           <p className="admin-muted">Choose a JPEG, PNG, or WebP image up to 10 MB. Your photo appears on your member profile.</p>
@@ -537,19 +544,19 @@ export default function MemberProfilePage({
           </button>
         </form>
       )}
-      {user.role === 'admin' && (
-        <p className="admin-muted profile-admin-note">Administrator profiles use the official Daystar logo.</p>
+      {isAdminRole(user.role) && (
+        <p className="admin-muted profile-admin-note">Pastoral leadership profiles use the official Daystar logo.</p>
       )}
 
       <section className="settings-control-list" aria-label="Profile controls">
-        {user.role !== 'admin' && (
+        {!isAdminRole(user.role) && (
           <button className="settings-control-row" type="button" onClick={openRegistrationDetailsPage}>
             <span className="settings-control-icon"><Icon name="profile" size={19} /></span>
             <span className="settings-control-copy"><strong>Registration details</strong><small>View and update the details submitted during registration</small></span>
             <Icon name="chevron" size={18} />
           </button>
         )}
-        {user.role !== 'admin' && (
+        {!isAdminRole(user.role) && (
           <div className="settings-control-row profile-control-photo-row">
             <span className="settings-control-icon"><Icon name="profile" size={19} /></span>
             <span className="settings-control-copy"><strong>Profile photo</strong><small>Update the photo shown on your member profile</small></span>
@@ -563,7 +570,7 @@ export default function MemberProfilePage({
           <span className="settings-control-copy"><strong>Birthday reminders</strong><small>{user.birthDate ? 'Your birthday is saved privately' : 'Add or update your birthday'}</small></span>
           <Icon name="chevron" size={18} />
         </button>
-        {user.role !== 'admin' && (
+        {!isAdminRole(user.role) && (
           <>
             <button className="settings-control-row" type="button" onClick={() => openModal('sms-preferences')}>
               <span className="settings-control-icon"><Icon name="settings" size={19} /></span>
@@ -616,7 +623,7 @@ export default function MemberProfilePage({
             {notice && <p className="settings-notice" role="status">{notice}</p>}
 
 
-            {activeModal === 'profile-photo' && user.role !== 'admin' && (
+            {activeModal === 'profile-photo' && !isAdminRole(user.role) && (
               <form className="settings-modal-form" id="profile-photo" onSubmit={changeProfilePhoto}>
                 <p className="admin-muted">Choose a JPEG, PNG, or WebP image up to 10 MB. Your photo appears on your member profile.</p>
                 <div className="admin-field">
@@ -652,7 +659,7 @@ export default function MemberProfilePage({
               </form>
             )}
 
-            {activeModal === 'sms-preferences' && user.role !== 'admin' && (
+            {activeModal === 'sms-preferences' && !isAdminRole(user.role) && (
               <form className="settings-modal-form" onSubmit={updateSmsPreference}>
                 <p className="admin-muted">Choose whether Daystar may send optional parish SMS, including birthday greetings and relevant worker follow-ups. Your choice can be changed anytime.</p>
                 {smsPreferenceError && <p className="settings-error" role="alert">{smsPreferenceError}</p>}
@@ -680,7 +687,7 @@ export default function MemberProfilePage({
               </form>
             )}
 
-            {activeModal === 'birthday-photo' && user.role !== 'admin' && (
+            {activeModal === 'birthday-photo' && !isAdminRole(user.role) && (
               <form className="settings-modal-form" onSubmit={changeBirthdayPhoto}>
                 <p className="admin-muted">This optional photo is shown to signed-in parish users on your birthday. Your profile photo is used if you do not upload one.</p>
                 {user.birthdayPhotoUrl && (

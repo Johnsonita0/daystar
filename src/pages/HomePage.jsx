@@ -9,6 +9,7 @@ import SavedPhotoCarousel from '../components/SavedPhotoCarousel.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchDashboard } from '../services/api.js'
+import { getWhatsAppUrl } from '../utils/phone.js'
 import '../styles/ads-board.css'
 
 function SectionHeading({ title, action, onClick }) {
@@ -16,6 +17,49 @@ function SectionHeading({ title, action, onClick }) {
     <div className="section-heading">
       <h2>{title}</h2>
       {action && <button className="text-link" onClick={onClick}>{action}</button>}
+    </div>
+  )
+}
+
+function getCallLink(phone) {
+  const number = typeof phone === 'string' ? phone.trim().replace(/[^\d+*#,;]/g, '') : ''
+  const digits = number.replace(/\D/g, '')
+  return digits.length >= 8 && digits.length <= 15 ? `tel:${number}` : ''
+}
+
+function PastoralContactModal({ contact, onClose }) {
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
+
+  const whatsappLink = getWhatsAppUrl(contact.phone, `Hello ${contact.name}, I need pastoral assistance.`)
+  const callLink = getCallLink(contact.phone)
+
+  return (
+    <div className="pastoral-contact-backdrop" role="presentation" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onClose()
+    }}>
+      <section className="pastoral-contact-modal" role="dialog" aria-modal="true" aria-labelledby="pastoral-contact-title">
+        <button className="pastoral-contact-close" type="button" aria-label="Close pastoral contact options" onClick={onClose} autoFocus>×</button>
+        <span className="eyebrow">PASTORAL CARE</span>
+        <h2 id="pastoral-contact-title">{contact.title}</h2>
+        <p>{contact.name}</p>
+        <strong className="pastoral-contact-number">{contact.phone || 'Phone number unavailable'}</strong>
+        <div className="pastoral-contact-actions">
+          {whatsappLink ? (
+            <a className="button button-whatsapp" href={whatsappLink} target="_blank" rel="noopener noreferrer">
+              <Icon name="community" size={18} /> WhatsApp
+            </a>
+          ) : <button className="button button-whatsapp" type="button" disabled>WhatsApp unavailable</button>}
+          {callLink ? (
+            <a className="button button-outline" href={callLink}>Call</a>
+          ) : <button className="button button-outline" type="button" disabled>Call unavailable</button>}
+        </div>
+      </section>
     </div>
   )
 }
@@ -31,6 +75,7 @@ export default function HomePage({
   const [dashboard, setDashboard] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
+  const [selectedPastoralContact, setSelectedPastoralContact] = useState(null)
   useToastMessages([
     { key: 'dashboard-error', message: loadError },
   ])
@@ -80,10 +125,18 @@ export default function HomePage({
         <button type="button" onClick={() => onNavigate('Community')}><span className="member-dashboard-action-icon"><Icon name="community" size={20} /></span><strong>Groups</strong></button>
         <button type="button" onClick={() => onNavigate('My Profile')}><span className="member-dashboard-action-icon"><Icon name="profile" size={20} /></span><strong>Attendance</strong></button>
         <button type="button" onClick={() => onNavigate('My Profile')}><span className="member-dashboard-action-icon"><Icon name="profile" size={20} /></span><strong>My Profile</strong></button>
-        <button className="member-dashboard-christ-action" type="button" onClick={() => onNavigate('Bible')}>
-          <span>Let’s keep growing<br />in Christ</span>
-          <Icon name="bible" size={20} />
-        </button>
+        <section className="member-dashboard-pastoral-card" aria-label="Pastoral contacts">
+          <div>
+            <span className="eyebrow">PASTORAL CARE</span>
+            <strong>Need emergency help?</strong>
+          </div>
+          {(dashboard.pastoralContacts || []).map((contact) => (
+            <button type="button" key={contact.key} onClick={() => setSelectedPastoralContact(contact)}>
+              <span>{contact.title}</span>
+              <strong>{contact.phone || 'Number unavailable'}</strong>
+            </button>
+          ))}
+        </section>
       </section>
 
       <BirthdayGreeting user={user} destination="Home" />
@@ -154,6 +207,12 @@ export default function HomePage({
         </section>
       </div>
       <footer className="page-footer">Made for the Daystar family <span>·</span> RCCG Daystar Parish</footer>
+      {selectedPastoralContact && (
+        <PastoralContactModal
+          contact={selectedPastoralContact}
+          onClose={() => setSelectedPastoralContact(null)}
+        />
+      )}
     </div>
   )
 }

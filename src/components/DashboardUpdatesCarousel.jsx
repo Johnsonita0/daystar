@@ -15,6 +15,7 @@ import {
   fetchServicePhotos,
 } from '../services/api.js'
 import Icon from './Icon.jsx'
+import { isAdminRole } from '../utils/roles.js'
 import '../styles/dashboard-updates.css'
 
 const publicContentFeeds = [
@@ -35,16 +36,16 @@ function getFeedForMenu(item, role) {
     'Visit Planner': 'adminVisitorPlans',
     'Content': 'adminContent',
   }
-  if (item.label === 'Community' && role === 'admin') return 'adminDepartments'
+  if (item.label === 'Community' && isAdminRole(role)) return 'adminDepartments'
   if (item.label === 'Events' || item.label === 'Bible') return 'dashboard'
   if (['Overview', 'Home', 'Workspace'].includes(item.label)) {
-    return role === 'admin' ? 'adminDashboard' : 'dashboard'
+    return isAdminRole(role) ? 'adminDashboard' : 'dashboard'
   }
   return feeds[item.label] || ''
 }
 
 function getRecords(item, role, feeds) {
-  if (item.label === 'Overview' && role === 'admin') {
+  if (item.label === 'Overview' && isAdminRole(role)) {
     const metrics = feeds.adminDashboard?.metrics
     if (!metrics) return feeds.adminDashboard?.pendingAds || []
     return [
@@ -53,7 +54,7 @@ function getRecords(item, role, feeds) {
       { title: `${metrics.pendingAds} adverts awaiting review`, detail: 'Business Ads' },
     ]
   }
-  if (item.label === 'Business Ads' && role === 'admin') {
+  if (item.label === 'Business Ads' && isAdminRole(role)) {
     return feeds.adminDashboard?.pendingAds || []
   }
   if (item.label === 'Live Stream') {
@@ -68,7 +69,7 @@ function getRecords(item, role, feeds) {
   }
   if (item.label === 'Business Board') return feeds.businesses || []
   if (item.label === 'Members') return feeds.adminMembers || []
-  if (item.label === 'Departments' || (item.label === 'Community' && role === 'admin')) {
+  if (item.label === 'Departments' || (item.label === 'Community' && isAdminRole(role))) {
     return feeds.adminDepartments || []
   }
   if (item.label === 'Visit Planner') return feeds.adminVisitorPlans || []
@@ -170,7 +171,7 @@ export default function DashboardUpdatesCarousel({
     for (const [key, type] of publicContentFeeds) {
       requests[key] = fetchPublishedContent(type, { signal: controller.signal })
     }
-    if (role === 'admin') {
+    if (isAdminRole(role)) {
       requests.adminDashboard = adminDashboard
         ? Promise.resolve(adminDashboard)
         : fetchAdminDashboard(accessToken, { signal: controller.signal })

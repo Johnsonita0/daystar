@@ -60,6 +60,7 @@ import { clearSession, loadSession, saveSession } from './services/session.js'
 import { syncPendingBibleNotes } from './services/offlineBibleNotes.js'
 import LiveStreamPlayerProvider from './components/LiveStreamPlayer.jsx'
 import { applyPwaProfile } from './pwa/appConfig.js'
+import { isAdminRole } from './utils/roles.js'
 
 const MINIMUM_SPLASH_DURATION_MS = 6500
 const IDLE_LOCK_TIMEOUT_MS = 10 * 60 * 1000
@@ -310,6 +311,43 @@ function AppContent() {
       location: activityLocationRef.current,
     }, session.accessToken).catch(() => {})
   }, [activePage])
+
+  useEffect(() => {
+    if (!session?.accessToken) return undefined
+
+    function heartbeatVisibleActivity() {
+      if (document.visibilityState !== 'visible' || !activitySessionIdRef.current) return
+      const now = Date.now()
+      const durationSeconds = Math.max(1, Math.round((now - activityPageStartedAtRef.current) / 1000))
+      activityPageStartedAtRef.current = now
+      heartbeatActivitySession({
+        sessionId: activitySessionIdRef.current,
+        page: activePage,
+        durationSeconds,
+        location: activityLocationRef.current,
+      }, session.accessToken).catch(() => {})
+    }
+
+    function endActivityOnPageExit() {
+      if (!activitySessionIdRef.current) return
+      const durationSeconds = Math.max(1, Math.round((Date.now() - activityPageStartedAtRef.current) / 1000))
+      heartbeatActivitySession({
+        sessionId: activitySessionIdRef.current,
+        page: activePage,
+        durationSeconds,
+        ended: true,
+        reason: 'page_exit',
+        location: activityLocationRef.current,
+      }, session.accessToken).catch(() => {})
+    }
+
+    document.addEventListener('visibilitychange', heartbeatVisibleActivity)
+    window.addEventListener('pagehide', endActivityOnPageExit)
+    return () => {
+      document.removeEventListener('visibilitychange', heartbeatVisibleActivity)
+      window.removeEventListener('pagehide', endActivityOnPageExit)
+    }
+  }, [session?.accessToken, activePage])
   const {
     setCurrentDestination,
     replaceServerNotifications,
@@ -614,7 +652,7 @@ function AppContent() {
       }
       setBirthdayCelebrantId(null)
       setActivePage(getNavigationForRole(session.user.role).homePage)
-      const basePath = session.user.role === 'admin'
+      const basePath = isAdminRole(session.user.role)
         ? '/admin/'
         : session.user.role === 'worker'
           ? '/app/workers/'
@@ -689,7 +727,7 @@ function AppContent() {
     setHasLockPin(saved.hasPin)
     setIsLocked(false)
     sessionStorage.setItem(`daystar-connect-last-activity:${session.user.id}`, String(Date.now()))
-    if (session.user.role !== 'admin') setActivePage('My Profile')
+    if (!isAdminRole(session.user.role)) setActivePage('My Profile')
     notifyToast('Your lock PIN has been created.', 'success')
   }
 
@@ -827,7 +865,7 @@ function AppContent() {
   }
   const accessToken = session?.accessToken
   function openBirthdayDiscussion(celebrantId) {
-    const basePath = user.role === 'admin' ? '/admin' : '/app'
+    const basePath = isAdminRole(user.role) ? '/admin' : '/app'
     if (!getBirthdayCelebrantId(`${basePath}/birthdays/${celebrantId}`)) return
     setBirthdayReturnPage(activePage)
     setBirthdayCelebrantId(celebrantId)
@@ -851,7 +889,7 @@ function AppContent() {
   const onNavigate = (page, options = {}) => {
     setOpenBusinessRequest(page === 'Business Board' && options.openRequestForm === true)
     if (getBirthdayCelebrantId(window.location.pathname)) {
-      const basePath = user.role === 'admin'
+      const basePath = isAdminRole(user.role)
         ? '/admin/'
         : user.role === 'worker'
           ? '/app/workers/'
@@ -896,7 +934,7 @@ function AppContent() {
     page = (
       <SettingsPage
         accessToken={accessToken}
-        isAdmin={user.role === 'admin'}
+        isAdmin={isAdminRole(user.role)}
         onLockPinUpdated={handleLockPinUpdated}
       />
     )
@@ -919,7 +957,7 @@ function AppContent() {
       />
     )
   } else if (activePage === 'Offering') {
-    page = user.role === 'admin'
+    page = isAdminRole(user.role)
       ? <AdminDashboard user={user} accessToken={accessToken} onNavigate={onNavigate} menuItems={menuItems} onOpenBirthdayDiscussion={openBirthdayDiscussion} section="Offering" />
       : <OfferingPage accessToken={accessToken} />
   } else if (activePage === 'Department Management' && ['member', 'worker'].includes(user.role)) {
@@ -945,13 +983,13 @@ function AppContent() {
   } else if (activePage === 'Photo Gallery') {
     page = <ServicePhotoGallery accessToken={accessToken} />
   } else if (['Sunday School Lessons', 'Daily Devotional'].includes(activePage)) {
-    const homePage = user.role === 'admin'
+    const homePage = isAdminRole(user.role)
       ? 'Overview'
       : user.role === 'worker'
         ? 'Workspace'
         : 'Home'
     page = <ComingSoon page={activePage} icon={activeMenuIcon} onBack={() => onNavigate(homePage)} />
-  } else if (user.role === 'admin') {
+  } else if (isAdminRole(user.role)) {
     if (['Overview', 'Business Ads', 'Members', 'Departments', 'Evangelism Reports', 'Content', 'Announcements', 'Live Stream', 'Landing Page', 'Visit Planner'].includes(activePage)) {
       page = (
         <AdminDashboard

@@ -72,8 +72,8 @@ export default function DepartmentManagementPage({ accessToken }) {
     }
   }
 
-  async function toggleExecutive(department, member) {
-    const nextPosition = member.position === 'executive' ? 'member' : 'executive'
+  async function setMemberPosition(department, member, position) {
+    const nextPosition = member.position === position ? 'member' : position
     const key = `member:${member.profile.id}`
     setBusyKey(key)
     setActionError('')
@@ -112,7 +112,7 @@ export default function DepartmentManagementPage({ accessToken }) {
         <div>
           <span className="eyebrow">DEPARTMENT LEADERSHIP</span>
           <h1>Department management</h1>
-          <p>Review worker affiliation requests and manage the members and executives in departments you lead. Administrators manage Head appointments.</p>
+          <p>Review worker affiliation requests and manage members, assistants, and executives in departments you lead. Administrators manage Head appointments.</p>
         </div>
         <span className="admin-feature-count">{departments.length} departments led</span>
       </header>
@@ -188,7 +188,7 @@ export default function DepartmentManagementPage({ accessToken }) {
                 <article className="hod-roster-member" key={member.id}>
                   <div>
                     <strong>{member.profile?.display_name || 'Member'}</strong>
-                    <small>{member.position === 'head' ? 'Head of department' : member.position === 'executive' ? 'Executive' : 'Member'} · {member.profile?.role || 'member'}</small>
+                    <small>{member.position === 'head' ? 'Head of department' : member.position === 'assistant' ? 'Assistant' : member.position === 'executive' ? 'Executive' : 'Member'} · {member.profile?.role || 'member'}</small>
                   </div>
                   {member.position === 'head' ? (
                     <span className="admin-feature-count">Head</span>
@@ -198,7 +198,15 @@ export default function DepartmentManagementPage({ accessToken }) {
                         className="button button-outline"
                         type="button"
                         disabled={Boolean(busyKey)}
-                        onClick={() => toggleExecutive(department, member)}
+                        onClick={() => setMemberPosition(department, member, 'assistant')}
+                      >
+                        {member.position === 'assistant' ? 'Make member' : 'Make assistant'}
+                      </button>
+                      <button
+                        className="button button-outline"
+                        type="button"
+                        disabled={Boolean(busyKey)}
+                        onClick={() => setMemberPosition(department, member, 'executive')}
                       >
                         {member.position === 'executive' ? 'Make member' : 'Make executive'}
                       </button>

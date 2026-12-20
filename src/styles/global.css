@@ -143,8 +143,22 @@ h1, h2, h3, p { margin-top: 0; }
 .member-dashboard-action-icon-gold { color: #9a7432; background: #fbf4e4; }
 .member-dashboard-quick-grid strong { min-height: 30px; font-size: 10px; line-height: 1.25; text-align: center; }
 .welcome-row h1 span { display: block; margin-bottom: 2px; color: #8792a0; font-size: 12px; font-weight: 500; letter-spacing: 0; }
-.member-dashboard-christ-action { min-height: 104px; border: 0; color: #fff !important; background: #20386b !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
-.member-dashboard-christ-action span { font-family: Georgia,'Times New Roman',serif; font-size: 11px; font-style: italic; line-height: 1.25; }
+.member-dashboard-pastoral-card { display: grid; align-content: start; min-height: 104px; gap: 7px; padding: 11px; border: 1px solid #cbd8ef; border-radius: 10px; color: #fff; background: #20386b; }
+.member-dashboard-pastoral-card > div { display: grid; gap: 3px; }
+.member-dashboard-pastoral-card .eyebrow { color: #bfd0ef; font-size: 8px; }
+.member-dashboard-pastoral-card > div > strong { font-family: Georgia,'Times New Roman',serif; font-size: 11px; }
+.member-dashboard-pastoral-card button { display: flex !important; min-height: 0 !important; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 0 !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,.18) !important; border-radius: 0 !important; color: #fff !important; background: transparent !important; text-align: left; }
+.member-dashboard-pastoral-card button span { font-size: 8px; }
+.member-dashboard-pastoral-card button strong { min-height: 0 !important; font-size: 9px; }
+.pastoral-contact-backdrop { position: fixed; z-index: 1500; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(10,24,17,.55); backdrop-filter: blur(4px); }
+.pastoral-contact-modal { position: relative; width: min(420px,100%); padding: 28px; border: 1px solid #dce5de; border-radius: 14px; background: #fff; box-shadow: 0 24px 70px rgba(12,38,21,.24); text-align: center; }
+.pastoral-contact-modal h2 { margin: 8px 0 4px; color: #26374b; }
+.pastoral-contact-modal p { margin: 0 0 12px; color: #68778a; }
+.pastoral-contact-number { display: block; margin-bottom: 20px; color: #287447; font-size: 18px; }
+.pastoral-contact-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border: 0; border-radius: 8px; color: #68786c; background: #f3f7f4; cursor: pointer; font-size: 24px; }
+.pastoral-contact-actions { display: flex; justify-content: center; gap: 10px; }
+.pastoral-contact-actions .button { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+.pastoral-contact-actions .button-whatsapp { border-color: #168e4d; color: #fff; background: #168e4d; }
 .welcome-mark { display: flex; align-items: center; gap: 9px; padding: 7px 12px; border: 1px solid #e8ebf1; border-radius: 28px; color: #c1964b; background: #fff; }
 .welcome-mark img { width: 42px; height: 42px; object-fit: contain; }
 .welcome-mark small { color: #788496; font-size: 7px; font-weight: 700; line-height: 1.3; letter-spacing: .1em; }

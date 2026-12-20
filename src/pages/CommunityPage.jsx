@@ -5,6 +5,7 @@ import MessageContent from '../components/MessageContent.jsx'
 import RecentBirthdayComments from '../components/RecentBirthdayComments.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import TodayBirthdayCelebrations from '../components/TodayBirthdayCelebrations.jsx'
+import { isAdminRole } from '../utils/roles.js'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import {
   deleteCommunityMessage,
@@ -22,7 +23,7 @@ function roomGroupName(kind) {
 }
 
 function canModerate(room, user) {
-  return user.role === 'admin' || (room.kind === 'department' && room.position === 'head')
+  return isAdminRole(user.role) || (room.kind === 'department' && room.position === 'head')
 }
 
 export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscussion }) {
@@ -87,7 +88,7 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
   }, [accessToken, realtimeRefresh, reloadToken, user.role])
 
   useEffect(() => {
-    if (user.role !== 'admin') {
+    if (!isAdminRole(user.role)) {
       setMembers([])
       return undefined
     }
@@ -133,7 +134,7 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
   }, [accessToken, activeRoom?.id, realtimeRefresh])
 
   useEffect(() => {
-    if (user.role !== 'admin' || !activeRoom || activeRoom.kind === 'department') {
+    if (!isAdminRole(user.role) || !activeRoom || activeRoom.kind === 'department') {
       setRoomMembers([])
       setRoomMemberTotal(0)
       setRoomMembersError('')
@@ -281,7 +282,7 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
   }
 
   async function changeRoomMember(profileId, shouldAdd) {
-    if (!activeRoom || user.role !== 'admin' || !beginAction()) return
+    if (!activeRoom || !isAdminRole(user.role) || !beginAction()) return
     const roomId = activeRoom.id
     const member = members.find((item) => item.id === profileId)
     if (!member) {
@@ -395,7 +396,7 @@ export default function CommunityPage({ accessToken, user, onOpenBirthdayDiscuss
                   <span className="community-room-access">Private group</span>
                 </header>
 
-                {user.role === 'admin' && activeRoom.kind !== 'department' && (
+                {isAdminRole(user.role) && activeRoom.kind !== 'department' && (
                   <section className="community-member-management" aria-label={`${activeRoom.name} members`}>
                     <form className="community-member-search" onSubmit={searchRoomMembers}>
                       <label className="admin-field">

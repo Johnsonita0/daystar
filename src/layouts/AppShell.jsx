@@ -7,6 +7,7 @@ import {
   markAppNotificationRead,
 } from '../services/api.js'
 import { getDisplayName, getGreetingName, getTimeGreeting } from '../utils/greeting.js'
+import { isAdminRole } from '../utils/roles.js'
 
 const navigationByRole = {
   member: {
@@ -116,6 +117,7 @@ const navigationByRole = {
 }
 
 export function getNavigationForRole(role) {
+  if (role === 'assistant_pastor') return navigationByRole.admin
   return navigationByRole[role] ?? navigationByRole.member
 }
 
@@ -133,9 +135,9 @@ function NavigationLink({ item, activePage, onNavigate }) {
 }
 
 function ProfileAvatar({ className, displayName, user }) {
-  const image = user.role === 'admin' ? '/logo/logo%201.png' : user.avatarUrl
+  const image = isAdminRole(user.role) ? '/logo/logo%201.png' : user.avatarUrl
   return (
-    <span className={`${className} profile-avatar${user.role === 'admin' ? ' is-admin-avatar' : ''}`} aria-label={`${displayName} profile`}>
+    <span className={`${className} profile-avatar${isAdminRole(user.role) ? ' is-admin-avatar' : ''}`} aria-label={`${displayName} profile`}>
       {image ? <img src={image} alt="" /> : displayName[0].toUpperCase()}
     </span>
   )

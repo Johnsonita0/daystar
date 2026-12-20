@@ -8,7 +8,8 @@ import '../styles/member-id-card.css'
 
 function membershipLabel(role) {
   if (role === 'worker') return 'DAYSTAR WORKER'
-  if (role === 'admin') return 'DAYSTAR ADMINISTRATOR'
+  if (role === 'admin') return 'DAYSTAR SENIOR PASTOR'
+  if (role === 'assistant_pastor') return 'DAYSTAR ASSISTANT PASTOR'
   return 'DAYSTAR MEMBER'
 }
 
@@ -165,7 +166,15 @@ export default function MemberIdCardPage({ accessToken }) {
             <div className="id-card-details">
               <div>
                 <span className="id-card-detail-label">MEMBERSHIP</span>
-                <strong>{card.role === 'worker' ? 'Worker' : card.role === 'admin' ? 'Administrator' : 'Member'}</strong>
+                <strong>
+                  {card.role === 'worker'
+                    ? 'Worker'
+                    : card.role === 'admin'
+                      ? 'Senior pastor'
+                      : card.role === 'assistant_pastor'
+                        ? 'Assistant pastor'
+                        : 'Member'}
+                </strong>
               </div>
               <div>
                 <span className="id-card-detail-label">MEMBER SINCE</span>

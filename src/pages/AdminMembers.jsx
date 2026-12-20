@@ -31,6 +31,11 @@ import { getWhatsAppUrl } from '../utils/phone.js'
 import '../styles/admin-management.css'
 
 const registrationMethods = ['create', 'application', 'csv']
+const accountRoleOptions = [
+  { value: 'member', label: 'Member' },
+  { value: 'worker', label: 'Worker' },
+  { value: 'assistant_pastor', label: 'Assistant pastor' },
+]
 
 function downloadCsv(filename, rows) {
   const contents = rows
@@ -74,6 +79,21 @@ function getProfileCompletion(member, submission) {
   ]
   const complete = checks.filter((value) => Boolean(String(value || '').trim())).length
   return Math.round((complete / checks.length) * 100)
+}
+
+function getActiveSession(sessions) {
+  return Array.isArray(sessions)
+    ? sessions.find((session) => !session.ended_at && Date.now() - new Date(session.last_seen_at).getTime() < 2 * 60 * 1000)
+    : null
+}
+
+function formatActivityTime(value) {
+  if (!value) return ''
+  const elapsed = Math.max(0, Date.now() - new Date(value).getTime())
+  if (elapsed < 60 * 1000) return 'just now'
+  if (elapsed < 60 * 60 * 1000) return `${Math.floor(elapsed / 60000)}m ago`
+  if (elapsed < 24 * 60 * 60 * 1000) return `${Math.floor(elapsed / 3600000)}h ago`
+  return new Date(value).toLocaleString()
 }
 
 function AdminMemberCredentialControls({ member, accessToken }) {
@@ -358,9 +378,14 @@ export default function AdminMembers({ accessToken, user }) {
       `Hello ${credentials.name}, welcome to RCCG Daystar Parish.\n\nYour Daystar Connect sign-in details:\nLogin: ${credentials.identifier}${credentials.workerId ? `\nWorker ID: ${credentials.workerId}` : ''}\nTemporary password: ${credentials.password}\n\nSign in at ${window.location.origin}/app/signin and change your password after your first sign-in.`,
     )
     : ''
-  const memberAccounts = members.filter((member) => member.role !== 'worker')
+  const memberAccounts = members.filter((member) => !['worker', 'assistant_pastor'].includes(member.role))
   const workerAccounts = members.filter((member) => member.role === 'worker')
-  const visibleMembers = accountType === 'workers' ? workerAccounts : memberAccounts
+  const pastoralAccounts = members.filter((member) => member.role === 'assistant_pastor')
+  const visibleMembers = accountType === 'workers'
+    ? workerAccounts
+    : accountType === 'pastoral'
+      ? pastoralAccounts
+      : memberAccounts
   useToastMessages([
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
@@ -855,10 +880,7 @@ export default function AdminMembers({ accessToken, user }) {
                   ariaLabel="Account role"
                   name="role"
                   defaultValue="member"
-                  options={[
-                    { value: 'member', label: 'Member' },
-                    { value: 'worker', label: 'Worker' },
-                  ]}
+                  options={accountRoleOptions}
                 />
               </label>
               <button className="button button-primary" disabled={createBusy} type="submit">
@@ -1035,10 +1057,7 @@ export default function AdminMembers({ accessToken, user }) {
                     ariaLabel="Account role"
                     name="role"
                     defaultValue="member"
-                    options={[
-                      { value: 'member', label: 'Member' },
-                      { value: 'worker', label: 'Worker' },
-                    ]}
+                    options={accountRoleOptions}
                   />
                 </label>
                 <button className="button button-primary" disabled={busyId === application.id} type="submit">
@@ -1091,6 +1110,14 @@ export default function AdminMembers({ accessToken, user }) {
         >
           Workers <span className="admin-member-tab-count">{workerAccounts.length}</span>
         </button>
+        <button
+          className={`admin-member-tab${accountType === 'pastoral' ? ' is-active' : ''}`}
+          type="button"
+          aria-pressed={accountType === 'pastoral'}
+          onClick={() => setAccountType('pastoral')}
+        >
+          Assistant pastors <span className="admin-member-tab-count">{pastoralAccounts.length}</span>
+        </button>
       </div>
 
       {loadError && <div className="admin-retry-row">
@@ -1100,10 +1127,12 @@ export default function AdminMembers({ accessToken, user }) {
       {!loading && !loadError && visibleMembers.length === 0 && (
         <IllustratedEmptyState
           icon="community"
-          title={accountType === 'workers' ? 'No workers found' : 'No members found'}
+          title={accountType === 'workers' ? 'No workers found' : accountType === 'pastoral' ? 'No assistant pastors found' : 'No members found'}
           description={accountType === 'workers'
             ? 'Try a different name, email, phone number, or worker ID.'
-            : 'Try a different member name, email, or phone number.'}
+            : accountType === 'pastoral'
+              ? 'Try a different assistant pastor name.'
+              : 'Try a different member name, email, or phone number.'}
         />
       )}
 
@@ -1190,7 +1219,7 @@ export default function AdminMembers({ accessToken, user }) {
               </div>
               {protectedAccount ? (
                 <p className="admin-protected-note">
-                  {member.role === 'admin' ? 'Administrator profile is protected.' : 'Your own profile cannot be changed here.'}
+                  {member.role === 'admin' ? 'Senior pastor profile is protected.' : 'Your own profile cannot be changed here.'}
                 </p>
               ) : (
                 <>
@@ -1222,10 +1251,7 @@ export default function AdminMembers({ accessToken, user }) {
                           setDepartmentSelections((current) => ({ ...current, [member.id]: '' }))
                         }
                       }}
-                      options={[
-                        { value: 'member', label: 'Member' },
-                        { value: 'worker', label: 'Worker' },
-                      ]}
+                      options={accountRoleOptions}
                     />
                   </label>
                   {selectedRole === 'worker' && (
@@ -1281,7 +1307,6 @@ export default function AdminMembers({ accessToken, user }) {
                     {busyId === member.id ? 'Saving…' : 'Save profile'}
                   </button>
                 </form>
-                <AdminMemberCredentialControls member={member} accessToken={accessToken} />
                 </>
               )}
             </details>
@@ -1301,9 +1326,23 @@ export default function AdminMembers({ accessToken, user }) {
                     : cleanDisplayName(selectedProfile.displayName)?.[0]?.toUpperCase() || 'M'}
                 </span>
                 <div>
-                  <p className="admin-member-profile-kicker">{selectedProfile.role === 'worker' ? 'Worker profile' : 'Member profile'}</p>
+                  <p className="admin-member-profile-kicker">
+                    {selectedProfile.role === 'admin'
+                      ? 'Senior pastor profile'
+                      : selectedProfile.role === 'worker'
+                      ? 'Worker profile'
+                      : selectedProfile.role === 'assistant_pastor'
+                        ? 'Assistant pastor profile'
+                        : 'Member profile'}
+                  </p>
                   <h2 id="member-profile-title">{cleanDisplayName(selectedProfile.displayName)}</h2>
                   <p>{selectedProfile.workerId ? `Worker ID · ${selectedProfile.workerId}` : 'Daystar member'}</p>
+                  {(() => {
+                    const activeSession = getActiveSession(memberDetails?.activitySessions)
+                    return activeSession
+                      ? <p className="admin-member-profile-active"><span /> Active now · {activeSession.current_page || 'Using the app'} · seen {formatActivityTime(activeSession.last_seen_at)}</p>
+                      : <p className="admin-member-profile-status">Offline · last seen {memberDetails?.activitySessions?.[0]?.last_seen_at ? formatActivityTime(memberDetails.activitySessions[0].last_seen_at) : 'not recorded'}</p>
+                  })()}
                 </div>
               </div>
               <div className="admin-member-profile-header-actions">
@@ -1425,6 +1464,9 @@ export default function AdminMembers({ accessToken, user }) {
                       </div>
                     </form>
                   )}
+                  {selectedProfile.role !== 'admin' && selectedProfile.id !== user.id && (
+                    <AdminMemberCredentialControls member={selectedProfile} accessToken={accessToken} />
+                  )}
                 </>
               )}
 
@@ -1488,7 +1530,9 @@ export default function AdminMembers({ accessToken, user }) {
                             <article className="admin-member-track-item" key={session.id}>
                               <div className="admin-member-track-top">
                                 <div>
-                                  <strong>{session.ended_at ? 'Signed off' : 'Active session'}</strong>
+                                  <strong className={!session.ended_at && Date.now() - new Date(session.last_seen_at).getTime() < 2 * 60 * 1000 ? 'admin-member-track-active' : ''}>
+                                    {!session.ended_at && Date.now() - new Date(session.last_seen_at).getTime() < 2 * 60 * 1000 ? 'Active now' : session.ended_at ? 'Signed off' : 'Inactive'}
+                                  </strong>
                                   <small>{new Date(session.started_at).toLocaleString()} → {session.ended_at ? new Date(session.ended_at).toLocaleString() : 'Still active'}</small>
                                 </div>
                                 <span className="admin-member-track-duration">{durationLabel}</span>
