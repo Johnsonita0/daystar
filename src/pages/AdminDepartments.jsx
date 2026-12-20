@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
+import { getDepartmentPositionOptions, getDepartmentPositionLabel, isPastoralTeamDepartment } from '../utils/departmentRoles.js'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import {
@@ -123,7 +124,7 @@ export default function AdminDepartments({ accessToken }) {
       const memberships = department.members
         .filter((membership) => membership.profile?.id !== selected.id)
         .map((membership) => (
-          position === 'head' && membership.position === 'head'
+          ['head', 'senior_pastor'].includes(position) && membership.position === position
             ? { ...membership, position: 'member' }
             : membership
         ))
@@ -143,7 +144,9 @@ export default function AdminDepartments({ accessToken }) {
             )),
           }
       )))
-      setNotice(position === 'head' ? 'Head of department appointed.' : 'Department position saved.')
+      setNotice(position === 'head' || position === 'senior_pastor'
+        ? `${isPastoralTeamDepartment(selectedDepartment) ? 'Senior Pastor' : 'Head of department'} appointed.`
+        : 'Department position saved.')
     } catch (error) {
       setDepartments(previousDepartments)
       setActionError(error.message)
@@ -357,12 +360,12 @@ export default function AdminDepartments({ accessToken }) {
                   ]} />
                 </label>
                 <label className="admin-field"><span>Department position</span>
-                  <SearchableSelect ariaLabel="Department position" value={position} onChange={setPosition} options={[
-                    { value: 'member', label: 'Member' },
-                    { value: 'assistant', label: 'Assistant pastor' },
-                    { value: 'executive', label: 'Executive' },
-                    { value: 'head', label: 'Head of department' },
-                  ]} />
+                  <SearchableSelect
+                    ariaLabel="Department position"
+                    value={position}
+                    onChange={setPosition}
+                    options={getDepartmentPositionOptions(selectedDepartment)}
+                  />
                 </label>
                 <button className="button button-primary" disabled={busy || !selectedMember} type="submit">{busy ? 'Assigning…' : 'Assign to department'}</button>
               </form>
@@ -372,7 +375,7 @@ export default function AdminDepartments({ accessToken }) {
               <div className="department-control-modal-body">
                 {selectedDepartment.members.map((membership) => (
                   <div className="admin-department-member" key={membership.id}>
-                    <span><strong>{membership.profile?.display_name || 'Member'}</strong><small>{membership.position.replace('_', ' ')} · {membership.profile?.role || 'member'}</small></span>
+                    <span><strong>{membership.profile?.display_name || 'Member'}</strong><small>{getDepartmentPositionLabel(membership.position)} · {membership.profile?.role || 'member'}</small></span>
                     <button className="admin-remove-button" disabled={busy} onClick={() => removeMember(selectedDepartment.id, membership.profile.id)} type="button">Remove</button>
                   </div>
                 ))}

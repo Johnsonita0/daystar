@@ -3,6 +3,7 @@ import BirthdaySmsConfirmDialog from '../components/BirthdaySmsConfirmDialog.jsx
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import Icon from '../components/Icon.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
+import { getDepartmentPositionOptions } from '../utils/departmentRoles.js'
 import FileDropzone from '../components/FileDropzone.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
@@ -340,7 +341,10 @@ function AdminMemberCredentialControls({
           <SearchableSelect
             ariaLabel="Department to assign"
             value={departmentId}
-            onChange={setDepartmentId}
+            onChange={(value) => {
+              setDepartmentId(value)
+              setDepartmentPosition('member')
+            }}
             placeholder="Choose a department"
             options={[
               { value: '', label: 'Choose a department', disabled: true },
@@ -355,12 +359,7 @@ function AdminMemberCredentialControls({
             ariaLabel="Department position"
             value={departmentPosition}
             onChange={setDepartmentPosition}
-            options={[
-              { value: 'member', label: 'Member' },
-              { value: 'assistant', label: 'Assistant' },
-              { value: 'executive', label: 'Executive' },
-              { value: 'head', label: 'Head of department' },
-            ]}
+            options={getDepartmentPositionOptions(departments.find((department) => department.id === departmentId))}
           />
         </label>
         <button className="button button-outline" disabled={Boolean(busy) || !departmentId} type="submit">

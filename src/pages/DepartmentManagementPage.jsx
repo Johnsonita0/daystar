@@ -8,6 +8,7 @@ import {
   reviewDepartmentAffiliation,
   updateManagedDepartmentMember,
 } from '../services/api.js'
+import { getDepartmentPositionLabel, getDepartmentPositionOptions } from '../utils/departmentRoles.js'
 import '../styles/admin-management.css'
 import '../styles/evangelism-reports.css'
 
@@ -80,7 +81,7 @@ export default function DepartmentManagementPage({ accessToken }) {
     setNotice('')
     try {
       await updateManagedDepartmentMember(department.id, member.profile.id, nextPosition, accessToken)
-      setNotice(`${member.profile.display_name} is now a ${nextPosition} of ${department.name}.`)
+      setNotice(`${member.profile.display_name} is now ${getDepartmentPositionLabel(nextPosition)} of ${department.name}.`)
       setReloadToken((token) => token + 1)
     } catch (error) {
       setActionError(error.message)
@@ -188,28 +189,26 @@ export default function DepartmentManagementPage({ accessToken }) {
                 <article className="hod-roster-member" key={member.id}>
                   <div>
                     <strong>{member.profile?.display_name || 'Member'}</strong>
-                    <small>{member.position === 'head' ? 'Head of department' : member.position === 'assistant' ? 'Assistant pastor' : member.position === 'executive' ? 'Executive' : 'Member'} · {member.profile?.role || 'member'}</small>
+                    <small>{getDepartmentPositionLabel(member.position)} · {member.profile?.role || 'member'}</small>
                   </div>
-                  {member.position === 'head' ? (
-                    <span className="admin-feature-count">Head</span>
+                  {['head', 'senior_pastor'].includes(member.position) ? (
+                    <span className="admin-feature-count">{getDepartmentPositionLabel(member.position)}</span>
                   ) : (
                     <div className="hod-roster-actions">
-                      <button
-                        className="button button-outline"
-                        type="button"
-                        disabled={Boolean(busyKey)}
-                        onClick={() => setMemberPosition(department, member, 'assistant')}
-                      >
-                        {member.position === 'assistant' ? 'Make member' : 'Make Assistant pastor'}
-                      </button>
-                      <button
-                        className="button button-outline"
-                        type="button"
-                        disabled={Boolean(busyKey)}
-                        onClick={() => setMemberPosition(department, member, 'executive')}
-                      >
-                        {member.position === 'executive' ? 'Make member' : 'Make executive'}
-                      </button>
+                      <label className="admin-field">
+                        <span>Department role</span>
+                        <select
+                          value={member.position}
+                          disabled={Boolean(busyKey)}
+                          onChange={(event) => setMemberPosition(department, member, event.target.value)}
+                        >
+                          {getDepartmentPositionOptions(department)
+                            .filter(({ value }) => !['head', 'senior_pastor'].includes(value))
+                            .map(({ value, label }) => (
+                              <option key={value} value={value}>{label}</option>
+                            ))}
+                        </select>
+                      </label>
                       <button
                         className="admin-remove-button"
                         type="button"
