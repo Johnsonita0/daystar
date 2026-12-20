@@ -2,6 +2,17 @@ import { useEffect, useState } from 'react'
 import { getPwaProfile } from '../pwa/appConfig.js'
 import '../styles/pwa-install.css'
 
+let pendingInstallEvent = null
+
+function captureInstallEvent(event) {
+  event.preventDefault()
+  pendingInstallEvent = event
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', captureInstallEvent)
+}
+
 function isStandalone() {
   const displayModes = ['standalone', 'fullscreen', 'minimal-ui']
   return displayModes.some((mode) => window.matchMedia(`(display-mode: ${mode})`).matches)
@@ -13,19 +24,24 @@ function isIosDevice() {
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 }
 
+function isCarolProfile(profile) {
+  return profile?.name === 'Daystar Carol Service'
+}
+
 export default function PwaInstallPrompt() {
   const [profile, setProfile] = useState(() => getPwaProfile(window.location.pathname))
-  const [installEvent, setInstallEvent] = useState(null)
+  const [installEvent, setInstallEvent] = useState(() => pendingInstallEvent)
   const [installed, setInstalled] = useState(isStandalone)
   const [dismissed, setDismissed] = useState(() => {
     const currentProfile = getPwaProfile(window.location.pathname)
-    return currentProfile
+    return currentProfile && !isCarolProfile(currentProfile)
       ? window.localStorage.getItem(`daystar-pwa-dismissed:${currentProfile.name}`) === 'true'
       : false
   })
   const [helpOpen, setHelpOpen] = useState(false)
   const [installError, setInstallError] = useState('')
   function dismissPrompt() {
+    if (isCarolProfile(profile)) return
     if (profile) {
       window.localStorage.setItem(`daystar-pwa-dismissed:${profile.name}`, 'true')
     }
@@ -36,7 +52,7 @@ export default function PwaInstallPrompt() {
     || (new Date().getMonth() === 0 && new Date().getDate() === 1)
   const installIcon = isChristmasSeason
     ? '/logo/christmas-app-icon-2026-192.png'
-    : profile?.name === 'Daystar Carol Service'
+    : isCarolProfile(profile)
       ? '/logo/carol-icon-192.png'
       : '/logo/app-icon-192.png'
 
@@ -44,8 +60,8 @@ export default function PwaInstallPrompt() {
     function syncProfile(event) {
       const nextProfile = event.detail ?? getPwaProfile(window.location.pathname)
       setProfile(nextProfile)
-      setInstallEvent(null)
-      setDismissed(nextProfile
+      setInstallEvent(pendingInstallEvent)
+      setDismissed(nextProfile && !isCarolProfile(nextProfile)
         ? window.localStorage.getItem(`daystar-pwa-dismissed:${nextProfile.name}`) === 'true'
         : false)
       setHelpOpen(false)
@@ -62,11 +78,12 @@ export default function PwaInstallPrompt() {
     }
 
     function handleBeforeInstall(event) {
-      event.preventDefault()
+      captureInstallEvent(event)
       setInstallEvent(event)
     }
 
     function handleInstalled() {
+      pendingInstallEvent = null
       setInstalled(true)
       setInstallEvent(null)
       setHelpOpen(false)
@@ -86,13 +103,18 @@ export default function PwaInstallPrompt() {
 
   async function handleInstall() {
     if (!installEvent) {
-      setHelpOpen(true)
+      if (isIosDevice()) {
+        setHelpOpen(true)
+      } else {
+        setInstallError('The browser install prompt is not available yet. Please try again.')
+      }
       return
     }
 
     try {
       await installEvent.prompt()
       const choice = await installEvent.userChoice
+      pendingInstallEvent = null
       setInstallEvent(null)
       if (choice.outcome === 'accepted') setInstalled(true)
     } catch (error) {
@@ -106,7 +128,7 @@ export default function PwaInstallPrompt() {
   return (
     <>
       <aside
-        className={`pwa-install-prompt${profile.name === 'Daystar Carol Service' ? ' is-carol-install' : ''}`}
+        className={`pwa-install-prompt${isCarolProfile(profile) ? ' is-carol-install' : ''}`}
         aria-label={`Install ${profile.name}`}
       >
         <img className="pwa-install-icon" src={installIcon} alt="" />
@@ -120,16 +142,18 @@ export default function PwaInstallPrompt() {
           onClick={handleInstall}
           type="button"
         >
-          {installEvent ? 'Install app' : 'How to install'}
+          {installEvent || !isIosDevice() ? 'Install app' : 'How to install'}
         </button>
-        <button
-          className="pwa-install-dismiss"
-          onClick={dismissPrompt}
-          type="button"
-          aria-label="Dismiss install prompt"
-        >
-          ×
-        </button>
+        {!isCarolProfile(profile) && (
+          <button
+            className="pwa-install-dismiss"
+            onClick={dismissPrompt}
+            type="button"
+            aria-label="Dismiss install prompt"
+          >
+            ×
+          </button>
+        )}
       </aside>
       {helpOpen && (
         <div className="pwa-install-backdrop">
