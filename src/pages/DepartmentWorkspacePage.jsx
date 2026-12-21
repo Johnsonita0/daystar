@@ -12,7 +12,7 @@ import {
   fetchMyDepartmentWorkspaces,
   updateDepartmentOperation,
 } from '../services/api.js'
-import { getDepartmentTips, getDepartmentTipsSource } from '../data/departmentTips.js'
+import { getDepartmentTips } from '../data/departmentTips.js'
 import '../styles/admin-management.css'
 import '../styles/evangelism-reports.css'
 
@@ -394,9 +394,6 @@ function DepartmentTipsModal({ departmentName, label, onClose }) {
         <ol>
           {tips.steps.map((step) => <li key={step}>{step}</li>)}
         </ol>
-        <h3>Digital workflow</h3>
-        <p>{tips.digitalUse}</p>
-        <a href={getDepartmentTipsSource()} target="_blank" rel="noreferrer">RCCG structure reference</a>
       </section>
     </div>
   )

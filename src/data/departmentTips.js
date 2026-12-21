@@ -1,5 +1,3 @@
-const sourceUrl = 'https://www.rccg.org/our-structure/'
-
 const departmentTips = {
   Evangelism: {
     'Weekly reports': {
@@ -149,8 +147,4 @@ const genericTip = {
 export function getDepartmentTips(departmentName, menuItem) {
   const department = departmentTips[departmentName?.trim()]
   return department?.[menuItem?.trim()] || genericTip
-}
-
-export function getDepartmentTipsSource() {
-  return sourceUrl
 }
