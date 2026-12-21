@@ -482,12 +482,6 @@ export default function AdminMembers({ accessToken, user }) {
   const pastoralDepartment = departments.find(
     (department) => department.name?.trim().toLowerCase() === 'pastoral team',
   )
-  const seniorPastorProfileIds = new Set(
-    (pastoralDepartment?.members || [])
-      .filter((membership) => membership.position === 'senior_pastor')
-      .map((membership) => membership.profile?.id)
-      .filter(Boolean),
-  )
   const pastoralTeamProfileIds = new Set(
     (pastoralDepartment?.members || [])
       .filter((membership) => ['senior_pastor', 'assistant_pastor'].includes(membership.position))
@@ -507,18 +501,9 @@ export default function AdminMembers({ accessToken, user }) {
   )
   const sortByPresence = (first, second) =>
     Number(Boolean(second.isOnline)) - Number(Boolean(first.isOnline))
+      || new Date(second.lastSeenAt || 0).getTime() - new Date(first.lastSeenAt || 0).getTime()
       || cleanDisplayName(first.displayName).localeCompare(cleanDisplayName(second.displayName))
-  const rankedMembers = [...members].sort((first, second) => {
-    const rank = (member) => {
-      if (seniorPastorProfileIds.has(member.id)) return 0
-      if (pastoralTeamAccountIds.has(member.id)) return 1
-      if (member.role === 'worker') return 2
-      return 3
-    }
-    return Number(Boolean(second.isOnline)) - Number(Boolean(first.isOnline))
-      || rank(first) - rank(second)
-      || cleanDisplayName(first.displayName).localeCompare(cleanDisplayName(second.displayName))
-  })
+  const rankedMembers = [...members].sort(sortByPresence)
   const visibleMembers = accountType === 'all'
     ? rankedMembers
     : accountType === 'workers'
