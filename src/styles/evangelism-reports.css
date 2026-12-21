@@ -24,6 +24,28 @@
 .department-workspace-menu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .department-workspace-menu-item { min-height: 36px; padding: 8px 12px; border: 1px solid #dfe9e1; border-radius: 8px; color: #28643c; background: #f6faf7; cursor: pointer; font-size: 10px; font-weight: 650; }
 .department-workspace-menu-item:hover,.department-workspace-menu-item.is-active { border-color: #75a982; background: #edf7ee; }
+.department-workspace-menu-row { display: flex; align-items: stretch; gap: 5px; }
+.department-workspace-menu-row .department-workspace-menu-item { flex: 1; }
+.department-tips-button { display: grid; width: 36px; min-width: 36px; height: 36px; place-items: center; border: 1px solid #dfe9e1; border-radius: 8px; color: #28643c; background: #f6faf7; cursor: pointer; }
+.department-tips-button:hover { border-color: #75a982; background: #edf7ee; }
+.department-operation-panel { margin-top: 13px; }
+.department-operation-form { margin-top: 12px; }
+.department-operation-list { display: grid; gap: 8px; margin-top: 12px; }
+.department-operation-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #dfe9e1; border-radius: 9px; background: #f8fbf8; }
+.department-operation-card strong { color: #34445a; font-size: 11px; }
+.department-operation-card p { margin: 5px 0; color: #69778a; font-size: 10px; line-height: 1.5; }
+.department-operation-card small { color: #7b887f; font-size: 9px; text-transform: capitalize; }
+.department-operation-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.department-operation-actions .button,.department-operation-actions .admin-remove-button { min-height: 32px; }
+.department-tips-backdrop { position: fixed; z-index: 1250; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(15,27,23,.46); }
+.department-tips-modal { width: min(520px,100%); max-height: calc(100vh - 36px); overflow-y: auto; padding: 18px; border-radius: 10px; background: #fff; box-shadow: 0 20px 60px rgba(20,45,31,.2); }
+.department-tips-modal header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.department-tips-modal h2 { margin: 5px 0 0; color: #34445a; font-size: 17px; }
+.department-tips-modal h3 { margin: 16px 0 7px; color: #34445a; font-size: 11px; }
+.department-tips-modal p,.department-tips-modal li { color: #69778a; font-size: 10px; line-height: 1.6; }
+.department-tips-modal ol { margin: 0; padding-left: 18px; }
+.department-tips-modal a { color: #28643c; font-size: 10px; font-weight: 700; }
+.department-tips-close { display: grid; width: 32px; height: 32px; place-items: center; border: 0; border-radius: 6px; color: #68786c; background: #f3f7f3; cursor: pointer; }
 .department-feature-placeholder { margin-top: 13px; }
 .department-operations-menu { margin: 12px 0; padding: 12px; border-radius: 10px; background: #f7faf8; }
 .department-operations-menu h3 { margin: 0 0 8px; color: #34445a; font-size: 11px; }

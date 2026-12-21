@@ -313,6 +313,37 @@ export function fetchMyDepartmentWorkspaces(accessToken, { signal } = {}) {
   return request('/departments/mine', { accessToken, signal })
 }
 
+export function fetchDepartmentOperations(departmentId, menuItem, accessToken, { signal } = {}) {
+  const query = new URLSearchParams({ menuItem })
+  return request(`/departments/${encodeURIComponent(departmentId)}/operations?${query}`, {
+    accessToken,
+    signal,
+  })
+}
+
+export function createDepartmentOperation(departmentId, operation, accessToken) {
+  return request(`/departments/${encodeURIComponent(departmentId)}/operations`, {
+    method: 'POST',
+    body: operation,
+    accessToken,
+  })
+}
+
+export function updateDepartmentOperation(departmentId, operationId, changes, accessToken) {
+  return request(`/departments/${encodeURIComponent(departmentId)}/operations/${encodeURIComponent(operationId)}`, {
+    method: 'PATCH',
+    body: changes,
+    accessToken,
+  })
+}
+
+export function deleteDepartmentOperation(departmentId, operationId, accessToken) {
+  return request(`/departments/${encodeURIComponent(departmentId)}/operations/${encodeURIComponent(operationId)}`, {
+    method: 'DELETE',
+    accessToken,
+  })
+}
+
 export function fetchPrayerRequests(accessToken, { signal } = {}) {
   return request('/prayer-requests', { accessToken, signal })
 }
