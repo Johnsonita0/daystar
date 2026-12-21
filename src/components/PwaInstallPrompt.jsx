@@ -56,6 +56,13 @@ export default function PwaInstallPrompt() {
       : '/logo/app-icon-192.png'
 
   useEffect(() => {
+    const reloadKey = 'daystar-connect-controller-reload-v37'
+    function reloadForUpdatedWorker() {
+      if (sessionStorage.getItem(reloadKey)) return
+      sessionStorage.setItem(reloadKey, 'true')
+      window.location.reload()
+    }
+
     function syncProfile(event) {
       const nextProfile = event.detail ?? getPwaProfile(window.location.pathname)
       setProfile(nextProfile)
@@ -66,7 +73,7 @@ export default function PwaInstallPrompt() {
       setHelpOpen(false)
       setInstallError('')
       if (nextProfile && import.meta.env.PROD && 'serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
+        navigator.serviceWorker.register('/service-worker.js?v=37', { scope: '/', updateViaCache: 'none' })
           .then((registration) => {
             registration.update().catch(() => {})
           })
@@ -91,12 +98,14 @@ export default function PwaInstallPrompt() {
     window.addEventListener('daystar:pwa-routechange', syncProfile)
     window.addEventListener('beforeinstallprompt', handleBeforeInstall)
     window.addEventListener('appinstalled', handleInstalled)
+    navigator.serviceWorker?.addEventListener('controllerchange', reloadForUpdatedWorker)
     syncProfile({ detail: getPwaProfile(window.location.pathname) })
 
     return () => {
       window.removeEventListener('daystar:pwa-routechange', syncProfile)
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall)
       window.removeEventListener('appinstalled', handleInstalled)
+      navigator.serviceWorker?.removeEventListener('controllerchange', reloadForUpdatedWorker)
     }
   }, [])
 
