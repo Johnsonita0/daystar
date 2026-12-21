@@ -28,6 +28,15 @@ function decodeApplicationServerKey(value) {
   return Uint8Array.from(window.atob(padded), (character) => character.charCodeAt(0))
 }
 
+function applicationServerKeyMatches(subscription, publicKey) {
+  const existingKey = subscription?.options?.applicationServerKey
+  if (!existingKey) return true
+  const existingBytes = new Uint8Array(existingKey)
+  const currentBytes = decodeApplicationServerKey(publicKey)
+  return existingBytes.length === currentBytes.length
+    && existingBytes.every((byte, index) => byte === currentBytes[index])
+}
+
 export default function PushNotificationSettings({ accessToken, promptOnly = false }) {
   const [configuration, setConfiguration] = useState(null)
   const [enabled, setEnabled] = useState(false)
@@ -53,10 +62,15 @@ export default function PushNotificationSettings({ accessToken, promptOnly = fal
           && 'Notification' in window
           && Notification.permission === 'granted'
         ) {
-          await navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
+          await navigator.serviceWorker.register('/service-worker.js', {
+            scope: '/',
+            updateViaCache: 'none',
+          })
           const registration = await navigator.serviceWorker.ready
           const subscription = await registration.pushManager.getSubscription()
-          if (active) setEnabled(Boolean(subscription))
+          if (active) {
+            setEnabled(Boolean(subscription && applicationServerKeyMatches(subscription, pushConfiguration.publicKey)))
+          }
         }
       } catch (requestError) {
         if (requestError.name !== 'AbortError' && active) setError(requestError.message)
@@ -94,10 +108,18 @@ export default function PushNotificationSettings({ accessToken, promptOnly = fal
           : 'Notification permission was not granted.')
       }
 
-      await navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
+      await navigator.serviceWorker.register('/service-worker.js', {
+        scope: '/',
+        updateViaCache: 'none',
+      })
       const readyRegistration = await navigator.serviceWorker.ready
       const pushRegistration = readyRegistration
       let subscription = await pushRegistration.pushManager.getSubscription()
+      if (subscription && !applicationServerKeyMatches(subscription, configuration.publicKey)) {
+        const removed = await subscription.unsubscribe()
+        if (!removed) throw new Error('The old device notification subscription could not be replaced.')
+        subscription = null
+      }
       if (!subscription) {
         subscription = await pushRegistration.pushManager.subscribe({
           userVisibleOnly: true,
@@ -128,39 +150,26 @@ export default function PushNotificationSettings({ accessToken, promptOnly = fal
         if (!removed) throw new Error('The browser could not remove this device subscription.')
       }
 
-      async function testNotifications() {
-        setSaving(true)
-        setError('')
-        setNotice('')
-        try {
-          const result = await sendPushTest(accessToken)
-          setNotice(result.sent > 0
-            ? 'Test notification sent to this device.'
-            : 'No active subscription was found for this device.')
-        } catch (requestError) {
-          setError(requestError.message || 'The test notification could not be sent.')
-        } finally {
-          setSaving(false)
-        }
-
-        async function refreshPermission() {
-          setError('')
-          setNotice('')
-          if (!('Notification' in window)) {
-            setError('This browser does not support notifications.')
-            return
-          }
-          setNotice(Notification.permission === 'granted'
-            ? 'Notification permission is now allowed. Enable notifications to subscribe this device.'
-            : Notification.permission === 'denied'
-              ? 'Notifications remain blocked. Open Chrome site settings, find Notifications, and choose Allow.'
-              : 'Notification permission is still not decided. Use Enable to request it.')
-        }
-      }
       setEnabled(false)
       setNotice('Device notifications are turned off on this device.')
     } catch (requestError) {
       setError(requestError.message || 'Device notifications could not be disabled.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function testNotifications() {
+    setSaving(true)
+    setError('')
+    setNotice('')
+    try {
+      const result = await sendPushTest(accessToken)
+      setNotice(result.sent > 0
+        ? 'Test notification sent to this device.'
+        : 'No active subscription was found for this device.')
+    } catch (requestError) {
+      setError(requestError.message || 'The test notification could not be sent.')
     } finally {
       setSaving(false)
     }
