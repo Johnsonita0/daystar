@@ -14,7 +14,7 @@ import GuestHomePage from './pages/GuestHomePage.jsx'
 import LiveStreamPage from './pages/LiveStreamPage.jsx'
 import MemberApplicationPage from './pages/MemberApplicationPage.jsx'
 const MemberProfilePage = lazy(() => import('./pages/MemberProfilePage.jsx'))
-const SettingsPage = lazy(() => import('./pages/SettingsPage.jsx'))
+import SettingsPage from './pages/SettingsPage.jsx'
 import CommunityPage from './pages/CommunityPage.jsx'
 import DepartmentManagementPage from './pages/DepartmentManagementPage.jsx'
 import DepartmentWorkspacePage from './pages/DepartmentWorkspacePage.jsx'

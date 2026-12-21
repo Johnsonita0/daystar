@@ -14,8 +14,11 @@
     <title>RCCG Daystar Parish | Faith. Family. Fellowship.</title>
     <script>
       const path = window.location.pathname
+      const now = new Date()
+      const christmas = now.getMonth() === 11
+        || (now.getMonth() === 0 && now.getDate() === 1)
       const app = path === '/carol' || path.startsWith('/carol/')
-        ? { name: 'Daystar Carol Service', manifest: '/manifest-carol.webmanifest' }
+        ? { name: 'Daystar Carol Service', manifest: christmas ? '/manifest-christmas-carol.webmanifest' : '/manifest-carol.webmanifest' }
         : path === '/admin' || path.startsWith('/admin/')
         ? { name: 'Daystar Connect Admin', manifest: '/manifest-admin.webmanifest' }
         : path === '/app/workers' || path.startsWith('/app/workers/')
