@@ -225,6 +225,7 @@ export default function AdminDepartments({ accessToken }) {
   }
 
   const selectedDepartment = departments.find((department) => department.id === selectedDepartmentId) || null
+  const selectedMemberProfile = members.find((member) => member.id === selectedMember)
   const controlTitle = {
     settings: 'Department settings',
     assign: 'Assign member',
@@ -351,7 +352,10 @@ export default function AdminDepartments({ accessToken }) {
                   <button className="button button-outline" type="button" onClick={() => searchMembers({ preventDefault: () => {} })}>Search</button>
                 </div>
                 <label className="admin-field"><span>Member</span>
-                  <SearchableSelect ariaLabel="Member to assign" value={selectedMember} onChange={setSelectedMember} placeholder="Search and select a member" options={[
+                  <SearchableSelect ariaLabel="Member to assign" value={selectedMember} onChange={(value) => {
+                    setSelectedMember(value)
+                    setPosition('member')
+                  }} placeholder="Search and select a member" options={[
                     { value: '', label: 'Select a member', disabled: true },
                     ...members.filter((member) => member.status === 'active').map((member) => ({
                       value: member.id,
@@ -365,7 +369,7 @@ export default function AdminDepartments({ accessToken }) {
                     ariaLabel="Department position"
                     value={position}
                     onChange={setPosition}
-                    options={getDepartmentPositionOptions(selectedDepartment)}
+                    options={getDepartmentPositionOptions(selectedDepartment, selectedMemberProfile?.role)}
                   />
                 </label>
                 <button className="button button-primary" disabled={busy || !selectedMember} type="submit">{busy ? 'Assigning…' : 'Assign to department'}</button>

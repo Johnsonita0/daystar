@@ -2,8 +2,11 @@ export function isPastoralTeamDepartment(department) {
   return department?.name?.trim().toLowerCase() === 'pastoral team'
 }
 
-export function getDepartmentPositionOptions(department) {
+export function getDepartmentPositionOptions(department, role = 'member') {
   if (isPastoralTeamDepartment(department)) {
+    if (role !== 'pastoral_team') {
+      return [{ value: 'member', label: 'Member' }]
+    }
     return [
       { value: 'member', label: 'Member' },
       { value: 'senior_pastor', label: 'Senior Pastor' },
@@ -16,9 +19,13 @@ export function getDepartmentPositionOptions(department) {
     ]
   }
 
+  if (role === 'member') {
+    return [{ value: 'member', label: 'Member' }]
+  }
+
   return [
     { value: 'member', label: 'Member' },
-    { value: 'assistant', label: 'Assistant pastor' },
+    { value: 'assistant', label: 'Assistant' },
     { value: 'executive', label: 'Executive' },
     { value: 'head', label: 'Head of department' },
   ]

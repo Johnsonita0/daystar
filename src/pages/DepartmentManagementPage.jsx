@@ -202,7 +202,7 @@ export default function DepartmentManagementPage({ accessToken }) {
                           disabled={Boolean(busyKey)}
                           onChange={(event) => setMemberPosition(department, member, event.target.value)}
                         >
-                          {getDepartmentPositionOptions(department)
+                          {getDepartmentPositionOptions(department, member.profile?.role)
                             .filter(({ value }) => !['head', 'senior_pastor'].includes(value))
                             .map(({ value, label }) => (
                               <option key={value} value={value}>{label}</option>

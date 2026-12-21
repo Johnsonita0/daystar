@@ -360,7 +360,10 @@ function AdminMemberCredentialControls({
             ariaLabel="Department position"
             value={departmentPosition}
             onChange={setDepartmentPosition}
-            options={getDepartmentPositionOptions(departments.find((department) => department.id === departmentId))}
+            options={getDepartmentPositionOptions(
+              departments.find((department) => department.id === departmentId),
+              member.role,
+            )}
           />
         </label>
         <button className="button button-outline" disabled={Boolean(busy) || !departmentId} type="submit">
