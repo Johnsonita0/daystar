@@ -57,6 +57,10 @@
 .admin-member-details p span { padding: 0 3px; }
 .admin-member-details .admin-worker-id { color: #34734a; font-weight: 600; }
 .admin-worker-id code { color: #244b30; user-select: all; }
+.admin-member-presence { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; color: #8792a0; font-size: 9px; font-weight: 700; }
+.admin-member-presence > span { width: 7px; height: 7px; border-radius: 50%; background: #98a3aa; }
+.admin-member-presence.is-online { color: #287447; }
+.admin-member-presence.is-online > span { background: #38a85a; box-shadow: 0 0 0 2px #dff1e4; }
 .admin-member-manage-label { flex: 0 0 auto; padding: 6px 9px; border: 1px solid #dfeae1; border-radius: 16px; color: #287447; background: #f5faf5; font-size: 9px; font-weight: 700; }
 .admin-member-summary-actions { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 8px; }
 .admin-member-birthday { display: grid; min-width: 82px; gap: 2px; padding: 6px 8px; border: 1px solid #d9eadc; border-radius: 8px; background: #f3f8f4; text-align: right; }

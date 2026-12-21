@@ -1300,6 +1300,13 @@ export default function AdminMembers({ accessToken, user }) {
                     <p>{member.email || 'No email on file'} <span>·</span> {member.phone || 'No phone on file'}</p>
                     {member.workerId && <p className="admin-worker-id">Worker ID <code>{member.workerId}</code></p>}
                     <span className={`admin-status-pill admin-status-${member.status}`}>{member.status}</span>
+                    <span
+                      className={`admin-member-presence${member.isOnline ? ' is-online' : ' is-offline'}`}
+                      aria-label={member.isOnline ? 'Online now' : 'Offline'}
+                    >
+                      <span aria-hidden="true" />
+                      {member.isOnline ? 'Online now' : 'Offline'}
+                    </span>
                   </div>
                 </div>
                 <div className="admin-member-summary-actions">

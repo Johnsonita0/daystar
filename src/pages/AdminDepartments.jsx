@@ -355,7 +355,8 @@ export default function AdminDepartments({ accessToken }) {
                     { value: '', label: 'Select a member', disabled: true },
                     ...members.filter((member) => member.status === 'active').map((member) => ({
                       value: member.id,
-                      label: `${member.displayName} — ${member.email || member.phone || member.role}`,
+                      label: `${member.displayName} — ${member.role === 'worker' ? 'Worker' : 'Member'} · ${member.email || member.phone || 'No contact'}`,
+                      group: member.role === 'worker' ? 'Workers' : 'Members',
                     })),
                   ]} />
                 </label>
