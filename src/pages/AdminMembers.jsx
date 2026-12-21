@@ -1242,7 +1242,8 @@ export default function AdminMembers({ accessToken, user }) {
           aria-pressed={accountType === 'all'}
           onClick={() => setAccountType('all')}
         >
-          All members <span className="admin-member-tab-count">{members.length}</span>
+          <span className="admin-member-tab-count">{members.length}</span>
+          <span>All members</span>
         </button>
         <button
           className={`admin-member-tab${accountType === 'members' ? ' is-active' : ''}`}
@@ -1250,7 +1251,8 @@ export default function AdminMembers({ accessToken, user }) {
           aria-pressed={accountType === 'members'}
           onClick={() => setAccountType('members')}
         >
-          Members <span className="admin-member-tab-count">{memberAccounts.length}</span>
+          <span className="admin-member-tab-count">{memberAccounts.length}</span>
+          <span>Members</span>
         </button>
         <button
           className={`admin-member-tab${accountType === 'workers' ? ' is-active' : ''}`}
@@ -1258,7 +1260,8 @@ export default function AdminMembers({ accessToken, user }) {
           aria-pressed={accountType === 'workers'}
           onClick={() => setAccountType('workers')}
         >
-          Workers <span className="admin-member-tab-count">{workerAccounts.length}</span>
+          <span className="admin-member-tab-count">{workerAccounts.length}</span>
+          <span>Workers</span>
         </button>
         <button
           className={`admin-member-tab${accountType === 'pastoral-team' ? ' is-active' : ''}`}
@@ -1266,7 +1269,8 @@ export default function AdminMembers({ accessToken, user }) {
           aria-pressed={accountType === 'pastoral-team'}
           onClick={() => setAccountType('pastoral-team')}
         >
-          Pastoral team <span className="admin-member-tab-count">{pastoralTeamAccounts.length}</span>
+          <span className="admin-member-tab-count">{pastoralTeamAccounts.length}</span>
+          <span>Pastoral team</span>
         </button>
       </div>
 
