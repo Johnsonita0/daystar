@@ -504,6 +504,9 @@ export default function AdminMembers({ accessToken, user }) {
     !['worker', 'pastoral_team'].includes(member.role)
     && !pastoralTeamAccountIds.has(member.id),
   )
+  const sortByPresence = (first, second) =>
+    Number(Boolean(second.isOnline)) - Number(Boolean(first.isOnline))
+      || cleanDisplayName(first.displayName).localeCompare(cleanDisplayName(second.displayName))
   const rankedMembers = [...members].sort((first, second) => {
     const rank = (member) => {
       if (seniorPastorProfileIds.has(member.id)) return 0
@@ -511,16 +514,17 @@ export default function AdminMembers({ accessToken, user }) {
       if (member.role === 'worker') return 2
       return 3
     }
-    return rank(first) - rank(second)
+    return Number(Boolean(second.isOnline)) - Number(Boolean(first.isOnline))
+      || rank(first) - rank(second)
       || cleanDisplayName(first.displayName).localeCompare(cleanDisplayName(second.displayName))
   })
   const visibleMembers = accountType === 'all'
     ? rankedMembers
     : accountType === 'workers'
-    ? workerAccounts
+    ? [...workerAccounts].sort(sortByPresence)
     : accountType === 'pastoral-team'
-      ? pastoralTeamAccounts
-      : memberAccounts
+      ? [...pastoralTeamAccounts].sort(sortByPresence)
+      : [...memberAccounts].sort(sortByPresence)
   useToastMessages([
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
