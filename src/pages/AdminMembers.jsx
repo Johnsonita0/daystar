@@ -361,15 +361,23 @@ function AdminMemberCredentialControls({
             Current: {memberships.map((membership) => `${membership.department?.name || 'Department'} (${membership.position})`).join(', ')}
           </p>
         )}
-        <label className="admin-field">
+        <div className="admin-field">
           <span>Account type</span>
-          <SearchableSelect
-            ariaLabel="Account type"
-            value={accountRole}
-            onChange={setAccountRole}
-            options={accountRoleOptions}
-          />
-        </label>
+          <div className="admin-account-type-options" role="group" aria-label="Account type">
+            {accountRoleOptions.map((option) => (
+              <button
+                aria-pressed={accountRole === option.value}
+                className={accountRole === option.value ? 'is-active' : ''}
+                disabled={Boolean(busy)}
+                key={option.value}
+                onClick={() => setAccountRole(option.value)}
+                type="button"
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <button
           className="button button-outline"
           disabled={Boolean(busy) || accountRole === member.role}
