@@ -106,6 +106,7 @@ function AdminMemberCredentialControls({
   departmentLoadError,
   memberships,
   onAssigned,
+  onRoleChanged,
 }) {
   const [busy, setBusy] = useState('')
   const [passwordError, setPasswordError] = useState('')
@@ -119,6 +120,7 @@ function AdminMemberCredentialControls({
   const [showConfirmPin, setShowConfirmPin] = useState(false)
   const [departmentId, setDepartmentId] = useState('')
   const [departmentPosition, setDepartmentPosition] = useState('member')
+  const [accountRole, setAccountRole] = useState(member.role)
   const [departmentError, setDepartmentError] = useState('')
   const [departmentNotice, setDepartmentNotice] = useState('')
 
@@ -211,6 +213,7 @@ function AdminMemberCredentialControls({
       setDepartmentError('Choose a department.')
       return
     }
+
     setBusy('department')
     setDepartmentError('')
     setDepartmentNotice('')
@@ -218,6 +221,27 @@ function AdminMemberCredentialControls({
       await assignDepartmentMember(departmentId, member.id, departmentPosition, accessToken)
       setDepartmentNotice('Department assignment updated.')
       onAssigned?.()
+    } catch (error) {
+      setDepartmentError(error.message)
+    } finally {
+      setBusy('')
+    }
+  }
+
+  async function saveAccountRole() {
+    setBusy('account-role')
+    setDepartmentError('')
+    setDepartmentNotice('')
+    try {
+      await updateAdminMember(member.id, {
+        displayName: member.displayName,
+        phone: member.phone,
+        role: accountRole,
+        status: member.status,
+      }, accessToken)
+      setDepartmentPosition('member')
+      setDepartmentNotice('Account type updated.')
+      onRoleChanged?.(accountRole)
     } catch (error) {
       setDepartmentError(error.message)
     } finally {
@@ -338,6 +362,23 @@ function AdminMemberCredentialControls({
           </p>
         )}
         <label className="admin-field">
+          <span>Account type</span>
+          <SearchableSelect
+            ariaLabel="Account type"
+            value={accountRole}
+            onChange={setAccountRole}
+            options={accountRoleOptions}
+          />
+        </label>
+        <button
+          className="button button-outline"
+          disabled={Boolean(busy) || accountRole === member.role}
+          onClick={saveAccountRole}
+          type="button"
+        >
+          {busy === 'account-role' ? 'Saving…' : 'Save account type'}
+        </button>
+        <label className="admin-field">
           <span>Department</span>
           <SearchableSelect
             ariaLabel="Department to assign"
@@ -362,7 +403,7 @@ function AdminMemberCredentialControls({
             onChange={setDepartmentPosition}
             options={getDepartmentPositionOptions(
               departments.find((department) => department.id === departmentId),
-              member.role,
+              accountRole,
             )}
           />
         </label>
@@ -690,6 +731,13 @@ export default function AdminMembers({ accessToken, user }) {
     } finally {
       setMemberDetailsLoading(false)
     }
+  }
+
+  function updateSelectedProfileRole(role) {
+    setSelectedProfile((current) => current ? { ...current, role } : current)
+    setMembers((current) => current.map((item) =>
+      item.id === selectedProfile?.id ? { ...item, role } : item,
+    ))
   }
 
   function closeMemberProfile() {
@@ -1649,6 +1697,7 @@ export default function AdminMembers({ accessToken, user }) {
                       departmentLoadError={departmentLoadError}
                       memberships={memberDetails?.memberships}
                       onAssigned={refreshSelectedProfile}
+                      onRoleChanged={updateSelectedProfileRole}
                     />
                   )}
                 </>
