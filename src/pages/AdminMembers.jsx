@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import BirthdaySmsConfirmDialog from '../components/BirthdaySmsConfirmDialog.jsx'
 import IllustratedEmptyState from '../components/IllustratedEmptyState.jsx'
 import Icon from '../components/Icon.jsx'
+import PinCodeInput from '../components/PinCodeInput.jsx'
 import SearchableSelect from '../components/SearchableSelect.jsx'
 import { getDepartmentPositionOptions } from '../utils/departmentRoles.js'
 import FileDropzone from '../components/FileDropzone.jsx'
@@ -116,8 +117,8 @@ function AdminMemberCredentialControls({
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [generatedTemporaryPassword, setGeneratedTemporaryPassword] = useState('')
-  const [showPin, setShowPin] = useState(false)
-  const [showConfirmPin, setShowConfirmPin] = useState(false)
+  const [pin, setPin] = useState('')
+  const [confirmPin, setConfirmPin] = useState('')
   const [departmentId, setDepartmentId] = useState('')
   const [departmentPosition, setDepartmentPosition] = useState('member')
   const [accountRole, setAccountRole] = useState(member.role)
@@ -183,12 +184,9 @@ function AdminMemberCredentialControls({
 
   async function savePin(event) {
     event.preventDefault()
-    const formElement = event.currentTarget
-    const form = new FormData(formElement)
-    const pin = String(form.get('pin') || '')
     setPinError('')
     setPinNotice('')
-    if (pin !== form.get('confirmPin')) {
+    if (pin !== confirmPin) {
       setPinError('The PINs do not match.')
       return
     }
@@ -196,9 +194,8 @@ function AdminMemberCredentialControls({
     setBusy('pin')
     try {
       await setAdminMemberPin(member.id, pin, accessToken)
-      formElement.reset()
-      setShowPin(false)
-      setShowConfirmPin(false)
+      setPin('')
+      setConfirmPin('')
       setPinNotice('Lock PIN updated.')
     } catch (error) {
       setPinError(error.message)
@@ -425,55 +422,9 @@ function AdminMemberCredentialControls({
       <form className="admin-member-credential-form" onSubmit={savePin}>
         <h3>Set or update lock PIN</h3>
         <p className="admin-muted">Choose a four-digit PIN for this member’s app lock screen.</p>
-        <label className="admin-field">
-          <span>Four-digit PIN</span>
-          <span className="admin-member-secret-wrap">
-            <input
-              name="pin"
-              type={showPin ? 'text' : 'password'}
-              inputMode="numeric"
-              autoComplete="new-password"
-              required
-              minLength={4}
-              maxLength={4}
-              pattern="[0-9]{4}"
-            />
-            <button
-              type="button"
-              className="admin-member-secret-toggle"
-              aria-label={showPin ? 'Hide PIN' : 'Show PIN'}
-              aria-pressed={showPin}
-              onClick={() => setShowPin((visible) => !visible)}
-            >
-              <Icon name={showPin ? 'eye-off' : 'eye'} size={17} />
-            </button>
-          </span>
-        </label>
-        <label className="admin-field">
-          <span>Confirm four-digit PIN</span>
-          <span className="admin-member-secret-wrap">
-            <input
-              name="confirmPin"
-              type={showConfirmPin ? 'text' : 'password'}
-              inputMode="numeric"
-              autoComplete="new-password"
-              required
-              minLength={4}
-              maxLength={4}
-              pattern="[0-9]{4}"
-            />
-            <button
-              type="button"
-              className="admin-member-secret-toggle"
-              aria-label={showConfirmPin ? 'Hide PIN' : 'Show PIN'}
-              aria-pressed={showConfirmPin}
-              onClick={() => setShowConfirmPin((visible) => !visible)}
-            >
-              <Icon name={showConfirmPin ? 'eye-off' : 'eye'} size={17} />
-            </button>
-          </span>
-        </label>
-        <button className="button button-outline" disabled={Boolean(busy)} type="submit">
+        <PinCodeInput id={`member-pin-${member.id}`} label="Four-digit PIN" value={pin} onChange={setPin} autoComplete="new-password" disabled={Boolean(busy)} />
+        <PinCodeInput id={`member-confirm-pin-${member.id}`} label="Confirm four-digit PIN" value={confirmPin} onChange={setConfirmPin} autoComplete="new-password" disabled={Boolean(busy)} />
+        <button className="button button-outline" disabled={Boolean(busy) || pin.length !== 4 || confirmPin.length !== 4} type="submit">
           {busy === 'pin' ? 'Updating PIN…' : 'Update PIN'}
         </button>
         {pinError && <p className="admin-credential-error" role="alert">{pinError}</p>}
