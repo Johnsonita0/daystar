@@ -438,7 +438,7 @@ export default function AdminMembers({ accessToken, user }) {
     'department_memberships',
   ])
   const [members, setMembers] = useState([])
-  const [accountType, setAccountType] = useState('members')
+  const [accountType, setAccountType] = useState('all')
   const [registrationMethod, setRegistrationMethod] = useState('create')
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
@@ -478,10 +478,14 @@ export default function AdminMembers({ accessToken, user }) {
       `Hello ${credentials.name}, welcome to RCCG Daystar Parish.\n\nYour Daystar Connect sign-in details:\nLogin: ${credentials.identifier}${credentials.workerId ? `\nWorker ID: ${credentials.workerId}` : ''}\nTemporary password: ${credentials.password}\n\nSign in at ${window.location.origin}/app/signin and change your password after your first sign-in.`,
     )
     : ''
-  const memberAccounts = members.filter((member) => !['worker', 'pastoral_team'].includes(member.role))
-  const workerAccounts = members.filter((member) => member.role === 'worker')
   const pastoralDepartment = departments.find(
     (department) => department.name?.trim().toLowerCase() === 'pastoral team',
+  )
+  const seniorPastorProfileIds = new Set(
+    (pastoralDepartment?.members || [])
+      .filter((membership) => membership.position === 'senior_pastor')
+      .map((membership) => membership.profile?.id)
+      .filter(Boolean),
   )
   const pastoralTeamProfileIds = new Set(
     (pastoralDepartment?.members || [])
@@ -492,7 +496,27 @@ export default function AdminMembers({ accessToken, user }) {
   const pastoralTeamAccounts = members.filter((member) =>
     member.role === 'pastoral_team' || pastoralTeamProfileIds.has(member.id),
   )
-  const visibleMembers = accountType === 'workers'
+  const pastoralTeamAccountIds = new Set(pastoralTeamAccounts.map((member) => member.id))
+  const workerAccounts = members.filter((member) =>
+    member.role === 'worker' && !pastoralTeamAccountIds.has(member.id),
+  )
+  const memberAccounts = members.filter((member) =>
+    !['worker', 'pastoral_team'].includes(member.role)
+    && !pastoralTeamAccountIds.has(member.id),
+  )
+  const rankedMembers = [...members].sort((first, second) => {
+    const rank = (member) => {
+      if (seniorPastorProfileIds.has(member.id)) return 0
+      if (pastoralTeamAccountIds.has(member.id)) return 1
+      if (member.role === 'worker') return 2
+      return 3
+    }
+    return rank(first) - rank(second)
+      || cleanDisplayName(first.displayName).localeCompare(cleanDisplayName(second.displayName))
+  })
+  const visibleMembers = accountType === 'all'
+    ? rankedMembers
+    : accountType === 'workers'
     ? workerAccounts
     : accountType === 'pastoral-team'
       ? pastoralTeamAccounts
@@ -520,7 +544,7 @@ export default function AdminMembers({ accessToken, user }) {
     const controller = new AbortController()
     setLoading(true)
     setLoadError('')
-    fetchAdminMembers({ search: query, accessToken, signal: controller.signal })
+    fetchAdminMembers({ search: query, limit: 100, accessToken, signal: controller.signal })
       .then(setMembers)
       .catch((error) => {
         if (error.name !== 'AbortError') setLoadError(error.message)
@@ -1207,7 +1231,7 @@ export default function AdminMembers({ accessToken, user }) {
         setQuery(search.trim())
       }}>
         <label className="admin-field admin-search-field">
-          <span>Search members and workers</span>
+          <span>Search all accounts</span>
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -1219,6 +1243,14 @@ export default function AdminMembers({ accessToken, user }) {
       </form>
 
       <div className="admin-member-tabs" role="group" aria-label="Filter directory by account type">
+        <button
+          className={`admin-member-tab${accountType === 'all' ? ' is-active' : ''}`}
+          type="button"
+          aria-pressed={accountType === 'all'}
+          onClick={() => setAccountType('all')}
+        >
+          All members <span className="admin-member-tab-count">{members.length}</span>
+        </button>
         <button
           className={`admin-member-tab${accountType === 'members' ? ' is-active' : ''}`}
           type="button"
@@ -1256,12 +1288,16 @@ export default function AdminMembers({ accessToken, user }) {
             ? 'No workers found'
             : accountType === 'pastoral-team'
               ? 'No pastoral team accounts found'
-              : 'No members found'}
+              : accountType === 'all'
+                ? 'No accounts found'
+                : 'No members found'}
           description={accountType === 'workers'
             ? 'Try a different name, email, phone number, or worker ID.'
             : accountType === 'pastoral-team'
               ? 'Try a different pastoral team name.'
-              : 'Try a different member name, email, or phone number.'}
+              : accountType === 'all'
+                ? 'Try a different name, email, phone number, or worker ID.'
+                : 'Try a different member name, email, or phone number.'}
         />
       )}
 
