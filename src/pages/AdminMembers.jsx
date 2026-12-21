@@ -92,10 +92,11 @@ function getActiveSession(sessions) {
 function formatActivityTime(value) {
   if (!value) return ''
   const elapsed = Math.max(0, Date.now() - new Date(value).getTime())
-  if (elapsed < 60 * 1000) return 'just now'
+  if (elapsed < 1000) return 'just now'
+  if (elapsed < 60 * 1000) return `${Math.floor(elapsed / 1000)}s ago`
   if (elapsed < 60 * 60 * 1000) return `${Math.floor(elapsed / 60000)}m ago`
   if (elapsed < 24 * 60 * 60 * 1000) return `${Math.floor(elapsed / 3600000)}h ago`
-  return new Date(value).toLocaleString()
+  return `${Math.floor(elapsed / (24 * 60 * 60 * 1000))}d ago`
 }
 
 function AdminMemberCredentialControls({
@@ -1345,7 +1346,11 @@ export default function AdminMembers({ accessToken, user }) {
                       aria-label={member.isOnline ? 'Online now' : 'Offline'}
                     >
                       <span aria-hidden="true" />
-                      {member.isOnline ? 'Online now' : 'Offline'}
+                      {member.isOnline
+                        ? 'Online now'
+                        : member.lastSeenAt
+                          ? `Offline · last seen ${formatActivityTime(member.lastSeenAt)}`
+                          : 'Offline · never seen'}
                     </span>
                   </div>
                 </div>

@@ -841,6 +841,21 @@ export function createAdminContent(content, accessToken) {
   return request('/admin/content', { method: 'POST', body: content, accessToken })
 }
 
+export function updateAdminContent(id, content, accessToken) {
+  return request(`/admin/content/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: content,
+    accessToken,
+  })
+}
+
+export function deleteAdminContent(id, accessToken) {
+  return request(`/admin/content/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    accessToken,
+  })
+}
+
 export function createSermonUploadUrl(file, mediaType, accessToken) {
   return request('/admin/sermon-upload', {
     method: 'POST',

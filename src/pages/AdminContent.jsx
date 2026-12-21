@@ -8,8 +8,10 @@ import {
   createAdminContent,
   createLandingMediaUploadUrl,
   createSermonUploadUrl,
+  deleteAdminContent,
   fetchAdminContent,
   uploadSignedImage,
+  updateAdminContent,
   updateAdminContentStatus,
 } from '../services/api.js'
 import '../styles/admin-management.css'
@@ -44,6 +46,8 @@ export default function AdminContent({ accessToken, section }) {
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [reloadToken, setReloadToken] = useState(0)
+  const [editingPostId, setEditingPostId] = useState('')
+  const [editImageFile, setEditImageFile] = useState(null)
   useToastMessages([
     { key: 'load-error', message: loadError },
     { key: 'action-error', message: actionError },
@@ -155,6 +159,68 @@ export default function AdminContent({ accessToken, section }) {
     try {
       await updateAdminContentStatus(post.id, status, accessToken)
       setNotice(status === 'published' ? 'Content published.' : status === 'archived' ? 'Content archived.' : 'Draft saved.')
+      setReloadToken((value) => value + 1)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function editPost(event, post) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      const updated = {
+        contentType: post.content_type,
+        title: form.get('title'),
+        body: form.get('body'),
+        scriptureReference: form.get('scriptureReference'),
+        status: form.get('status'),
+      }
+      if (editImageFile) {
+        if (editImageFile.size > maxAnnouncementImageBytes) {
+          throw new Error('Announcement images must be 10 MB or smaller.')
+        }
+        const upload = await createLandingMediaUploadUrl(editImageFile, accessToken)
+        await uploadSignedImage(upload, editImageFile)
+        Object.assign(updated, {
+          mediaSource: 'supabase',
+          mediaType: 'image',
+          mediaPath: upload.mediaPath,
+          mediaMimeType: upload.mimeType,
+        })
+      } else if (post.media_path) {
+        Object.assign(updated, {
+          mediaSource: post.media_source,
+          mediaType: post.media_type,
+          mediaPath: post.media_path,
+          mediaMimeType: post.media_mime_type,
+        })
+      }
+      await updateAdminContent(post.id, updated, accessToken)
+      setEditingPostId('')
+      setEditImageFile(null)
+      setNotice('Announcement updated.')
+      setReloadToken((value) => value + 1)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function deletePost(post) {
+    if (!window.confirm(`Delete "${post.title}"? This cannot be undone.`)) return
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      await deleteAdminContent(post.id, accessToken)
+      setNotice('Announcement deleted.')
       setReloadToken((value) => value + 1)
     } catch (error) {
       setActionError(error.message)
@@ -314,6 +380,51 @@ export default function AdminContent({ accessToken, section }) {
         <div className="admin-post-list">
           {content.map((post) => (
             <article className="admin-post-card admin-content-card" key={post.id}>
+              {editingPostId === post.id ? (
+                <form className="admin-form-grid admin-post-edit-form" onSubmit={(event) => editPost(event, post)}>
+                  <label className="admin-field">
+                    <span>Title</span>
+                    <input name="title" required minLength={2} maxLength={150} defaultValue={post.title} />
+                  </label>
+                  <label className="admin-field">
+                    <span>Scripture reference (optional)</span>
+                    <input name="scriptureReference" maxLength={120} defaultValue={post.scripture_reference || ''} />
+                  </label>
+                  <label className="admin-field admin-field-wide">
+                    <span>Announcement image (optional)</span>
+                    <FileDropzone
+                      file={editImageFile}
+                      onChange={setEditImageFile}
+                      accept="image/jpeg,image/png,image/webp"
+                      label="announcement image"
+                      invalidMessage="Choose a JPEG, PNG, or WebP announcement image."
+                      maxFileSize={maxAnnouncementImageBytes}
+                      maxFileSizeMessage="Announcement images must be 10 MB or smaller."
+                      disabled={busy}
+                    />
+                  </label>
+                  <label className="admin-field admin-field-wide">
+                    <span>Message</span>
+                    <textarea name="body" required minLength={2} maxLength={12000} rows={6} defaultValue={post.body} />
+                  </label>
+                  <label className="admin-field">
+                    <span>Publication</span>
+                    <SearchableSelect
+                      ariaLabel="Announcement publication status"
+                      name="status"
+                      defaultValue={post.status === 'archived' ? 'draft' : post.status}
+                      options={[
+                        { value: 'published', label: 'Publish now' },
+                        { value: 'draft', label: 'Save draft' },
+                      ]}
+                    />
+                  </label>
+                  <div className="admin-post-actions admin-post-edit-actions">
+                    <button className="button button-primary" disabled={busy} type="submit">{busy ? 'Saving…' : 'Save changes'}</button>
+                    <button className="button button-outline" disabled={busy} type="button" onClick={() => { setEditingPostId(''); setEditImageFile(null) }}>Cancel</button>
+                  </div>
+                </form>
+              ) : (
               <div>
                 <span className="admin-post-type">{typeLabels[post.content_type]}</span>
                 <span className={`admin-status-pill admin-status-${post.status}`}>{post.status}</span>
@@ -326,15 +437,24 @@ export default function AdminContent({ accessToken, section }) {
                 <p className="admin-post-body">{post.body}</p>
                 <time>{formatDate(post.published_at || post.created_at)}</time>
               </div>
+              )}
               <div className="admin-post-actions">
                 {post.status !== 'published' && post.status !== 'archived' && (
                   <button className="button button-primary" disabled={busy} onClick={() => changeStatus(post, 'published')} type="button">Publish</button>
                 )}
                 {post.status === 'published' && (
-                  <button className="button button-outline" disabled={busy} onClick={() => changeStatus(post, 'draft')} type="button">Unpublish</button>
+                  <button className="button button-outline" disabled={busy} onClick={() => changeStatus(post, 'draft')} type="button">
+                    {post.content_type === 'announcement' ? 'End announcement' : 'Unpublish'}
+                  </button>
                 )}
                 {post.status !== 'archived' && (
                   <button className="admin-remove-button" disabled={busy} onClick={() => changeStatus(post, 'archived')} type="button">Archive</button>
+                )}
+                {post.content_type === 'announcement' && editingPostId !== post.id && (
+                  <>
+                    <button className="button button-outline" disabled={busy} onClick={() => { setEditingPostId(post.id); setEditImageFile(null) }} type="button">Edit</button>
+                    <button className="admin-remove-button" disabled={busy} onClick={() => deletePost(post)} type="button">Delete</button>
+                  </>
                 )}
               </div>
             </article>
