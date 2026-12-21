@@ -19,7 +19,7 @@ export function getDepartmentPositionOptions(department, role = 'member') {
     ]
   }
 
-  if (role === 'member') {
+  if (!['worker', 'pastoral_team', 'admin'].includes(role)) {
     return [{ value: 'member', label: 'Member' }]
   }
 

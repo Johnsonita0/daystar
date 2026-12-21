@@ -357,11 +357,22 @@ export default function AdminDepartments({ accessToken }) {
                     setPosition('member')
                   }} placeholder="Search and select a member" options={[
                     { value: '', label: 'Select a member', disabled: true },
-                    ...members.filter((member) => member.status === 'active').map((member) => ({
-                      value: member.id,
-                      label: `${member.displayName} — ${member.role === 'worker' ? 'Worker' : 'Member'} · ${member.email || member.phone || 'No contact'}`,
-                      group: member.role === 'worker' ? 'Workers' : 'Members',
-                    })),
+                    ...members.filter((member) => member.status === 'active').map((member) => {
+                      const accountType = member.role === 'worker'
+                        ? 'Worker'
+                        : member.role === 'pastoral_team'
+                          ? 'Pastoral team'
+                          : 'Member'
+                      return {
+                        value: member.id,
+                        label: `${member.displayName} — ${accountType} · ${member.email || member.phone || 'No contact'}`,
+                        group: accountType === 'Pastoral team'
+                          ? 'Pastoral team'
+                          : accountType === 'Worker'
+                            ? 'Workers'
+                            : 'Members',
+                      }
+                    }),
                   ]} />
                 </label>
                 <label className="admin-field"><span>Department position</span>
