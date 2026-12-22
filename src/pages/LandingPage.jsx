@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { defaultLandingContent } from '../data/landingDefaults.js'
+import { defaultLandingContent, removePastCulturalCarol } from '../data/landingDefaults.js'
 import { parishBrand, parishSocialLinks } from '../data/parishBrand.js'
 import SocialIcon from '../components/SocialIcon.jsx'
 import LiveStreamEmbed from '../components/LiveStreamEmbed.jsx'
@@ -49,7 +49,7 @@ export default function LandingPage() {
     setContentError('')
     fetchLandingContent({ signal: controller.signal })
       .then((publishedContent) => {
-        if (publishedContent) setContent(publishedContent)
+        if (publishedContent) setContent(removePastCulturalCarol(publishedContent))
       })
       .catch((error) => {
         if (error.name !== 'AbortError') setContentError(error.message)

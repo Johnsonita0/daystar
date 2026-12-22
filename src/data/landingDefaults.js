@@ -1,15 +1,5 @@
 const reflections = [
   {
-    title: 'Cultural Carol',
-    text: 'A celebration of our culture, our faith and the birth of our Lord.',
-    description: 'Join RCCG Daystar Parish for an evening of music, dance, drama, culture and the Word.',
-    reference: 'Sunday, 20 December 2026 · 9:00 AM · RCCG Daystar Parish',
-    image: '/cultural-carol-2026.png',
-    imageAlt: 'Cultural Carol programme poster featuring the performers and programme details',
-    position: 'center 50%',
-    category: 'Upcoming programme',
-  },
-  {
     title: 'Rooted in the Word',
     text: 'A life shaped by the Word can become a light and encouragement to someone else.',
     description: 'A quiet moment with Scripture can shape the way we see and serve the people around us.',
@@ -50,6 +40,26 @@ const reflections = [
     category: 'Community',
   },
 ]
+
+export function removePastCulturalCarol(content) {
+  if (!content) return content
+
+  const isPastCarol = (item) => (
+    item?.title?.trim().toLowerCase() === 'cultural carol'
+    || item?.image === '/cultural-carol-2026.png'
+  )
+
+  return {
+    ...content,
+    heroSlides: content.heroSlides?.filter((item) => !isPastCarol(item)),
+    gallery: content.gallery
+      ? {
+          ...content.gallery,
+          photos: content.gallery.photos?.filter((item) => !isPastCarol(item)),
+        }
+      : content.gallery,
+  }
+}
 
 export const defaultLandingContent = {
   heroSlides: reflections,

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Icon from './Icon.jsx'
 import IllustratedEmptyState from './IllustratedEmptyState.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
-import { fetchTodayBirthdayCelebrants } from '../services/api.js'
+import { fetchTodayBirthdayCelebrants, fetchUpcomingBirthdayCelebrants } from '../services/api.js'
 import '../styles/birthday-celebrations.css'
 
 const celebrationMessages = [
@@ -31,6 +31,7 @@ function getTagline(celebrant) {
 export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant, communityMode = false }) {
   const realtimeRefresh = useAppDataRefresh(['user_profiles'])
   const [celebrants, setCelebrants] = useState([])
+  const [upcomingCelebrants, setUpcomingCelebrants] = useState([])
   const [activeIndex, setActiveIndex] = useState(0)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -40,9 +41,13 @@ export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant
     const controller = new AbortController()
     setLoading(true)
     setError('')
-    fetchTodayBirthdayCelebrants(accessToken, { signal: controller.signal })
-      .then((today) => {
+    Promise.all([
+      fetchTodayBirthdayCelebrants(accessToken, { signal: controller.signal }),
+      fetchUpcomingBirthdayCelebrants(accessToken, { signal: controller.signal }),
+    ])
+      .then(([today, upcoming]) => {
         setCelebrants(today)
+        setUpcomingCelebrants(upcoming)
         setActiveIndex(0)
       })
       .catch((requestError) => {
@@ -155,6 +160,34 @@ export default function TodayBirthdayCelebrations({ accessToken, onOpenCelebrant
               </div>
             </>
           )}
+        </div>
+      )}
+      {upcomingCelebrants.length > 0 && (
+        <div className="birthday-upcoming">
+          <div className="birthday-upcoming-heading">
+            <h3>Upcoming birthdays</h3>
+            <span>Next 3 days</span>
+          </div>
+          <div className="birthday-upcoming-list">
+            {upcomingCelebrants.map((celebrant) => (
+              <article className="birthday-upcoming-card" key={`${celebrant.id}-${celebrant.daysUntil}`}>
+                <div className="birthday-upcoming-photo">
+                  {celebrant.photoUrl
+                    ? <img src={celebrant.photoUrl} alt="" />
+                    : <span aria-hidden="true">{celebrant.displayName?.[0]?.toUpperCase() || 'D'}</span>}
+                </div>
+                <div>
+                  <h4>{celebrant.displayName}</h4>
+                  <p>{getDayMonthLabel(celebrant.dayMonth)} · {celebrant.daysUntil === 1 ? 'Tomorrow' : `In ${celebrant.daysUntil} days`}</p>
+                </div>
+                {onOpenCelebrant && (
+                  <button type="button" onClick={() => onOpenCelebrant(celebrant.id)} aria-label={`Open ${celebrant.displayName} birthday discussion`}>
+                    <Icon name="chevron" size={14} />
+                  </button>
+                )}
+              </article>
+            ))}
+          </div>
         </div>
       )}
     </section>

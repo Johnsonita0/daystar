@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
-import { defaultLandingContent } from '../data/landingDefaults.js'
+import { defaultLandingContent, removePastCulturalCarol } from '../data/landingDefaults.js'
 import {
   createLandingMediaUploadUrl,
   fetchAdminLandingContent,
@@ -47,7 +47,7 @@ export default function AdminLandingPage({ accessToken }) {
     setLoading(true)
     setLoadError('')
     fetchAdminLandingContent(accessToken, { signal: controller.signal })
-      .then((savedContent) => setContent(savedContent || cloneContent(defaultLandingContent)))
+      .then((savedContent) => setContent(removePastCulturalCarol(savedContent) || cloneContent(defaultLandingContent)))
       .catch((error) => {
         if (error.name !== 'AbortError') setLoadError(error.message)
       })
@@ -139,7 +139,7 @@ export default function AdminLandingPage({ accessToken }) {
         <form className="landing-editor" onSubmit={saveContent}>
           <section className="admin-form-card">
             <h2>Hero slides</h2>
-            <p className="admin-muted">Five slides rotate on the public landing page.</p>
+            <p className="admin-muted">Hero slides rotate on the public landing page.</p>
             {content.heroSlides.map((photo, index) => photoFields(photo, ['heroSlides', index], `Hero slide ${index + 1}`))}
           </section>
 

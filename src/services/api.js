@@ -262,6 +262,10 @@ export function fetchTodayBirthdayCelebrants(accessToken, { signal } = {}) {
   return request('/birthdays/today', { accessToken, signal })
 }
 
+export function fetchUpcomingBirthdayCelebrants(accessToken, { signal } = {}) {
+  return request('/birthdays/upcoming', { accessToken, signal })
+}
+
 export function fetchRealtimeConfig({ signal } = {}) {
   return request('/realtime/config', { signal })
 }

@@ -3,7 +3,6 @@ import Icon from './Icon.jsx'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchAdvertisements } from '../services/api.js'
-import { culturalCarolAnnouncement } from '../data/featuredAnnouncement.js'
 import '../styles/ads-board.css'
 
 const adBackgrounds = [
@@ -36,15 +35,6 @@ const systemAdvertisements = [
   },
 ]
 
-const culturalCarolAdvertisement = {
-  id: 'cultural-carol-2026-ad',
-  title: culturalCarolAnnouncement.title,
-  description: 'Join us for music, dance, drama, culture and the Word on Sunday, 20 December at 9:00 AM.',
-  category: 'UPCOMING PROGRAMME',
-  image: culturalCarolAnnouncement.media_url,
-  isProgramme: true,
-}
-
 export default function AdsBoard({ onNavigate, isAdmin = false }) {
   const realtimeRefresh = useAppDataRefresh(['parish_ads'])
   const [advertisements, setAdvertisements] = useState([])
@@ -67,7 +57,7 @@ export default function AdsBoard({ onNavigate, isAdmin = false }) {
     return () => controller.abort()
   }, [realtimeRefresh, reloadToken])
 
-  const slides = [culturalCarolAdvertisement, ...(advertisements.length ? advertisements : systemAdvertisements)]
+  const slides = advertisements.length ? advertisements : systemAdvertisements
   const showingSystemAds = advertisements.length === 0
 
   useEffect(() => {
@@ -94,14 +84,12 @@ export default function AdsBoard({ onNavigate, isAdmin = false }) {
         >
           <div className="ads-board-slide-copy">
             <span className="ads-board-eyebrow">
-              {activeAdvertisement.isProgramme ? 'DAYSTAR COMMUNITY' : showingSystemAds ? 'DAYSTAR COMMUNITY' : 'DAYSTAR ADS BOARD'}
+              {showingSystemAds ? 'DAYSTAR COMMUNITY' : 'DAYSTAR ADS BOARD'}
               {activeAdvertisement.category && <> <i /> {activeAdvertisement.category}</>}
             </span>
             <h2>{activeAdvertisement.title}</h2>
             <p>{activeAdvertisement.description}</p>
-            {activeAdvertisement.isProgramme ? (
-              <button className="ads-board-cta" onClick={() => onNavigate('Announcements')}>Read announcement</button>
-            ) : showingSystemAds ? (
+            {showingSystemAds ? (
               <div className="ads-board-actions">
                 <button
                   className="ads-board-cta"
@@ -126,7 +114,7 @@ export default function AdsBoard({ onNavigate, isAdmin = false }) {
               <button className="ads-board-cta" onClick={() => onNavigate('Business Board')}>Explore</button>
             )}
           </div>
-          <span className="ads-board-label">{activeAdvertisement.isProgramme ? 'UPCOMING PROGRAMME' : showingSystemAds ? 'SHARE YOUR BUSINESS' : 'ADVERTISEMENT'}</span>
+          <span className="ads-board-label">{showingSystemAds ? 'SHARE YOUR BUSINESS' : 'ADVERTISEMENT'}</span>
           {slides.length > 1 && (
             <div className="ads-board-controls" role="group" aria-label="Advertisement slides">
               <button
