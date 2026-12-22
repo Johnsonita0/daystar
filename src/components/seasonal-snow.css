@@ -1,0 +1,35 @@
+.seasonal-snow {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.seasonal-snow-flake {
+  position: absolute;
+  top: -20px;
+  left: var(--snow-left);
+  width: var(--snow-size);
+  height: var(--snow-size);
+  border-radius: 50%;
+  background: var(--snow-color);
+  box-shadow: 0 0 5px var(--snow-color);
+  animation: seasonal-snow-fall var(--snow-duration) linear var(--snow-delay) infinite;
+  will-change: transform;
+}
+
+@keyframes seasonal-snow-fall {
+  from {
+    transform: translate3d(0, -20px, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--snow-drift), 110vh, 0) rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-snow-flake {
+    animation-duration: 18s;
+  }
+}
