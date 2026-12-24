@@ -57,8 +57,8 @@ export default function AdminBulkSms({ accessToken }) {
     if (!recipientCount || !preview?.smsConfigured || sending) return
     if (audienceMode === 'selected' && selectedRecipients.length !== selectedRecipientIds.length) return
     const audienceDescription = audienceMode === 'all'
-      ? `${recipientCount} active members who opted in`
-      : `${recipientCount} selected opted-in member${recipientCount === 1 ? '' : 's'}`
+      ? `${recipientCount} opted-in users`
+      : `${recipientCount} selected opted-in user${recipientCount === 1 ? '' : 's'}`
     const confirmed = window.confirm(
       `Send this SMS to ${audienceDescription}? This may incur provider charges.`,
     )
@@ -96,7 +96,7 @@ export default function AdminBulkSms({ accessToken }) {
         <div>
           <span className="eyebrow">MEMBER COMMUNICATION</span>
           <h2 id="bulk-sms-title">Bulk SMS</h2>
-          <p>Send one message to active members who have opted in to parish SMS.</p>
+          <p>Send one message to opted-in users across all roles and statuses.</p>
         </div>
         <button
           className="button button-outline bulk-sms-refresh"
@@ -114,7 +114,7 @@ export default function AdminBulkSms({ accessToken }) {
           <button className="text-link" type="button" onClick={() => setReloadToken((token) => token + 1)}>Retry</button>
         </div>
       ) : loading ? (
-        <p className="dashboard-loading" role="status">Loading the active member audience…</p>
+        <p className="dashboard-loading" role="status">Loading SMS recipients…</p>
       ) : (
         <>
           {!preview?.smsConfigured && (
@@ -125,8 +125,8 @@ export default function AdminBulkSms({ accessToken }) {
 
           <dl className="bulk-sms-audience" aria-label="Bulk SMS recipient counts">
             <div>
-              <dt>Active members</dt>
-              <dd>{preview?.activeMemberCount ?? 0}</dd>
+              <dt>User profiles</dt>
+              <dd>{preview?.profileCount ?? 0}</dd>
             </div>
             <div>
               <dt>Opted in</dt>
@@ -147,7 +147,7 @@ export default function AdminBulkSms({ accessToken }) {
                 onChange={() => setAudienceMode('all')}
                 type="radio"
               />
-              <span>All eligible members ({preview?.recipientCount ?? 0})</span>
+              <span>All eligible users ({preview?.recipientCount ?? 0})</span>
             </label>
             <label>
               <input
@@ -156,14 +156,14 @@ export default function AdminBulkSms({ accessToken }) {
                 onChange={() => setAudienceMode('selected')}
                 type="radio"
               />
-              <span>Choose specific members ({selectedRecipients.length} selected)</span>
+              <span>Choose specific users ({selectedRecipients.length} selected)</span>
             </label>
           </fieldset>
 
           {audienceMode === 'selected' && (
             <div className="bulk-sms-recipient-picker">
               <label className="admin-field">
-                <span>Search eligible members</span>
+                <span>Search eligible users</span>
                 <input
                   autoComplete="off"
                   onChange={(event) => setRecipientSearch(event.target.value)}
@@ -174,10 +174,10 @@ export default function AdminBulkSms({ accessToken }) {
               </label>
               {selectedRecipients.length !== selectedRecipientIds.length && (
                 <p className="admin-message admin-message-error" role="alert">
-                  Some selected members are no longer eligible. Update the recipient count and select them again.
+                  Some selected users are no longer eligible. Update the recipient count and select them again.
                 </p>
               )}
-              <div className="bulk-sms-recipient-list" aria-label="Eligible members">
+              <div className="bulk-sms-recipient-list" aria-label="Eligible users">
                 {matchingRecipients.length ? matchingRecipients.map((recipient) => (
                   <label className="bulk-sms-recipient" key={recipient.id}>
                     <input
@@ -191,11 +191,13 @@ export default function AdminBulkSms({ accessToken }) {
                     />
                     <span>
                       <strong>{recipient.displayName}</strong>
-                      <small>{recipient.phone}</small>
+                      <small>
+                        {recipient.role.replaceAll('_', ' ')} · {recipient.status} · {recipient.phone}
+                      </small>
                     </span>
                   </label>
                 )) : (
-                  <p className="bulk-sms-no-results">No eligible members match this search.</p>
+                  <p className="bulk-sms-no-results">No eligible users match this search.</p>
                 )}
               </div>
             </div>
@@ -206,7 +208,7 @@ export default function AdminBulkSms({ accessToken }) {
             || preview?.duplicatePhoneCount > 0) && (
               <p className="bulk-sms-exclusions">
                 Excluded from sending:
-                {preview.missingPhoneCount > 0 && ` ${preview.missingPhoneCount} opted-in member(s) without a phone number;`}
+                {preview.missingPhoneCount > 0 && ` ${preview.missingPhoneCount} opted-in user(s) without a phone number;`}
                 {preview.invalidPhoneCount > 0 && ` ${preview.invalidPhoneCount} with invalid phone numbers;`}
                 {preview.duplicatePhoneCount > 0 && ` ${preview.duplicatePhoneCount} duplicate number(s).`}
               </p>
@@ -233,7 +235,7 @@ export default function AdminBulkSms({ accessToken }) {
               <small>{message.length}/480 characters. One message is sent to each unique opted-in number.</small>
             </label>
             <p className="bulk-sms-consent-note">
-              Workers, pastorate, inactive members, members who opted out, and invalid or duplicate numbers are excluded.
+              Only opted-in users with valid, unique phone numbers are included. Users who opted out are excluded.
             </p>
             <button
               className="button button-primary"
@@ -247,7 +249,7 @@ export default function AdminBulkSms({ accessToken }) {
               }
               type="submit"
             >
-              {sending ? 'Sending SMS…' : `Send to ${recipientCount} ${audienceMode === 'all' ? 'members' : 'selected members'}`}
+              {sending ? 'Sending SMS…' : `Send to ${recipientCount} ${audienceMode === 'all' ? 'users' : 'selected users'}`}
             </button>
           </form>
         </>
