@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import './seasonal-snow.css'
 
-const FLAKE_COUNT = 48
-const SNOW_COLORS = ['#2e86de', '#e63946', '#2a9d8f', '#f4b942', '#8e5de7', '#f06292']
+const FLAKE_COUNT = 72
 
 function isChristmasSnowSeason(date) {
   const month = date.getMonth()
@@ -12,7 +11,7 @@ function isChristmasSnowSeason(date) {
 function getFlakeStyle(index) {
   const left = (index * 37 + 11) % 101
   const size = 5 + ((index * 13) % 8)
-  const duration = 8 + ((index * 7) % 9)
+  const duration = 6 + ((index * 7) % 7)
   const delay = -((index * 11) % 17)
   const drift = -35 + ((index * 19) % 71)
 
@@ -22,7 +21,6 @@ function getFlakeStyle(index) {
     '--snow-duration': `${duration}s`,
     '--snow-delay': `${delay}s`,
     '--snow-drift': `${drift}px`,
-    '--snow-color': SNOW_COLORS[index % SNOW_COLORS.length],
   }
 }
 

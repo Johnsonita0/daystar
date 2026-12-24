@@ -13,8 +13,8 @@
   width: var(--snow-size);
   height: var(--snow-size);
   border-radius: 50%;
-  background: var(--snow-color);
-  box-shadow: 0 0 5px var(--snow-color);
+  background: #fff;
+  box-shadow: 0 0 5px rgba(75, 90, 80, 0.45);
   animation: seasonal-snow-fall var(--snow-duration) linear var(--snow-delay) infinite;
   will-change: transform;
 }

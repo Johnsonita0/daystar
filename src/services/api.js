@@ -585,10 +585,15 @@ export function fetchBulkSmsPreview(accessToken, { signal } = {}) {
   return request('/admin/bulk-sms', { accessToken, signal })
 }
 
-export function sendBulkSmsToMembers({ message, expectedRecipientCount }, accessToken) {
+export function sendBulkSmsToMembers({
+  message,
+  audienceMode,
+  selectedRecipientIds,
+  expectedRecipientCount,
+}, accessToken) {
   return request('/admin/bulk-sms', {
     method: 'POST',
-    body: { message, expectedRecipientCount, confirm: true },
+    body: { message, audienceMode, selectedRecipientIds, expectedRecipientCount, confirm: true },
     accessToken,
   })
 }

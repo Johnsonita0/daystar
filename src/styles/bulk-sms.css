@@ -9,6 +9,18 @@
 .bulk-sms-form { display: grid; gap: 12px; }
 .bulk-sms-form .admin-field textarea { min-height: 110px; resize: vertical; }
 .bulk-sms-consent-note,.bulk-sms-result { margin: 0; }
+.bulk-sms-target { display: flex; flex-wrap: wrap; gap: 12px 22px; margin: 0; padding: 14px; border: 1px solid #e8eee9; border-radius: 10px; }
+.bulk-sms-target legend { padding: 0 5px; color: #344b3b; font-size: 11px; font-weight: 700; }
+.bulk-sms-target label,.bulk-sms-recipient { display: flex; align-items: center; gap: 8px; color: #46564a; font-size: 11px; cursor: pointer; }
+.bulk-sms-target input,.bulk-sms-recipient input { accent-color: #197746; }
+.bulk-sms-recipient-picker { display: grid; gap: 10px; }
+.bulk-sms-recipient-list { display: grid; max-height: 260px; overflow-y: auto; border: 1px solid #e8eee9; border-radius: 9px; }
+.bulk-sms-recipient { min-height: 48px; padding: 8px 12px; border-bottom: 1px solid #edf1ed; }
+.bulk-sms-recipient:last-child { border-bottom: 0; }
+.bulk-sms-recipient > span { display: grid; gap: 3px; }
+.bulk-sms-recipient strong { color: #344b3b; font-size: 11px; }
+.bulk-sms-recipient small,.bulk-sms-no-results { color: #788579; font-size: 10px; }
+.bulk-sms-no-results { margin: 0; padding: 14px; }
 @media (max-width: 520px) {
   .bulk-sms-page > .admin-department-heading { flex-direction: column; }
   .bulk-sms-refresh { width: 100%; }

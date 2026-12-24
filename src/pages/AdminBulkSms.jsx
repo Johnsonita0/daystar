@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import useAppDataRefresh from '../hooks/useAppDataRefresh.js'
 import useToastMessages from '../hooks/useToastMessages.js'
 import { fetchBulkSmsPreview, sendBulkSmsToMembers } from '../services/api.js'
@@ -8,6 +8,9 @@ export default function AdminBulkSms({ accessToken }) {
   const realtimeRefresh = useAppDataRefresh(['user_profiles'])
   const [preview, setPreview] = useState(null)
   const [message, setMessage] = useState('')
+  const [audienceMode, setAudienceMode] = useState('all')
+  const [recipientSearch, setRecipientSearch] = useState('')
+  const [selectedRecipientIds, setSelectedRecipientIds] = useState([])
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [loadError, setLoadError] = useState('')
@@ -15,6 +18,19 @@ export default function AdminBulkSms({ accessToken }) {
   const [notice, setNotice] = useState('')
   const [lastResult, setLastResult] = useState(null)
   const [reloadToken, setReloadToken] = useState(0)
+  const eligibleRecipients = preview?.recipients ?? []
+  const selectedRecipients = useMemo(
+    () => eligibleRecipients.filter((recipient) => selectedRecipientIds.includes(recipient.id)),
+    [eligibleRecipients, selectedRecipientIds],
+  )
+  const matchingRecipients = useMemo(() => {
+    const query = recipientSearch.trim().toLocaleLowerCase()
+    if (!query) return eligibleRecipients
+    return eligibleRecipients.filter(({ displayName, phone }) => (
+      `${displayName} ${phone}`.toLocaleLowerCase().includes(query)
+    ))
+  }, [eligibleRecipients, recipientSearch])
+  const recipientCount = audienceMode === 'all' ? preview?.recipientCount ?? 0 : selectedRecipients.length
   useToastMessages([
     { key: 'bulk-sms-load-error', message: loadError },
     { key: 'bulk-sms-action-error', message: actionError },
@@ -38,9 +54,13 @@ export default function AdminBulkSms({ accessToken }) {
 
   async function sendMessage(event) {
     event.preventDefault()
-    if (!preview?.recipientCount || !preview.smsConfigured || sending) return
+    if (!recipientCount || !preview?.smsConfigured || sending) return
+    if (audienceMode === 'selected' && selectedRecipients.length !== selectedRecipientIds.length) return
+    const audienceDescription = audienceMode === 'all'
+      ? `${recipientCount} active members who opted in`
+      : `${recipientCount} selected opted-in member${recipientCount === 1 ? '' : 's'}`
     const confirmed = window.confirm(
-      `Send this SMS to ${preview.recipientCount} active members who opted in? This may incur provider charges.`,
+      `Send this SMS to ${audienceDescription}? This may incur provider charges.`,
     )
     if (!confirmed) return
 
@@ -51,11 +71,15 @@ export default function AdminBulkSms({ accessToken }) {
     try {
       const result = await sendBulkSmsToMembers({
         message,
-        expectedRecipientCount: preview.recipientCount,
+        audienceMode,
+        selectedRecipientIds: audienceMode === 'selected'
+          ? selectedRecipients.map(({ id }) => id)
+          : [],
+        expectedRecipientCount: recipientCount,
       }, accessToken)
       setLastResult(result)
       if (result.acceptedRecipientCount === result.attemptedRecipientCount) {
-        setNotice(`SMS accepted for ${result.acceptedRecipientCount} opted-in members.`)
+        setNotice(`SMS accepted for ${result.acceptedRecipientCount} selected recipient${result.acceptedRecipientCount === 1 ? '' : 's'}.`)
       } else {
         setActionError(`The provider accepted ${result.acceptedRecipientCount} of ${result.attemptedRecipientCount} recipients. Check the provider delivery report before retrying.`)
       }
@@ -114,6 +138,69 @@ export default function AdminBulkSms({ accessToken }) {
             </div>
           </dl>
 
+          <fieldset className="bulk-sms-target">
+            <legend>Who should receive this message?</legend>
+            <label>
+              <input
+                checked={audienceMode === 'all'}
+                name="bulk-sms-audience"
+                onChange={() => setAudienceMode('all')}
+                type="radio"
+              />
+              <span>All eligible members ({preview?.recipientCount ?? 0})</span>
+            </label>
+            <label>
+              <input
+                checked={audienceMode === 'selected'}
+                name="bulk-sms-audience"
+                onChange={() => setAudienceMode('selected')}
+                type="radio"
+              />
+              <span>Choose specific members ({selectedRecipients.length} selected)</span>
+            </label>
+          </fieldset>
+
+          {audienceMode === 'selected' && (
+            <div className="bulk-sms-recipient-picker">
+              <label className="admin-field">
+                <span>Search eligible members</span>
+                <input
+                  autoComplete="off"
+                  onChange={(event) => setRecipientSearch(event.target.value)}
+                  placeholder="Search by name or phone number"
+                  type="search"
+                  value={recipientSearch}
+                />
+              </label>
+              {selectedRecipients.length !== selectedRecipientIds.length && (
+                <p className="admin-message admin-message-error" role="alert">
+                  Some selected members are no longer eligible. Update the recipient count and select them again.
+                </p>
+              )}
+              <div className="bulk-sms-recipient-list" aria-label="Eligible members">
+                {matchingRecipients.length ? matchingRecipients.map((recipient) => (
+                  <label className="bulk-sms-recipient" key={recipient.id}>
+                    <input
+                      checked={selectedRecipientIds.includes(recipient.id)}
+                      onChange={(event) => setSelectedRecipientIds((current) => (
+                        event.target.checked
+                          ? [...current, recipient.id]
+                          : current.filter((id) => id !== recipient.id)
+                      ))}
+                      type="checkbox"
+                    />
+                    <span>
+                      <strong>{recipient.displayName}</strong>
+                      <small>{recipient.phone}</small>
+                    </span>
+                  </label>
+                )) : (
+                  <p className="bulk-sms-no-results">No eligible members match this search.</p>
+                )}
+              </div>
+            </div>
+          )}
+
           {(preview?.missingPhoneCount > 0
             || preview?.invalidPhoneCount > 0
             || preview?.duplicatePhoneCount > 0) && (
@@ -153,13 +240,14 @@ export default function AdminBulkSms({ accessToken }) {
               disabled={
                 sending
                 || !preview?.smsConfigured
-                || !preview?.recipientCount
+                || !recipientCount
                 || !message.trim()
                 || message.length > 480
+                || (audienceMode === 'selected' && selectedRecipients.length !== selectedRecipientIds.length)
               }
               type="submit"
             >
-              {sending ? 'Sending SMS…' : `Send to ${preview?.recipientCount ?? 0} members`}
+              {sending ? 'Sending SMS…' : `Send to ${recipientCount} ${audienceMode === 'all' ? 'members' : 'selected members'}`}
             </button>
           </form>
         </>
