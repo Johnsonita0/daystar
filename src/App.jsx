@@ -143,6 +143,7 @@ const pageTitles = {
   'Business Board': 'Business Board',
   'Business Ads': 'Business Ads',
   Members: 'Members',
+  'Bulk SMS': 'Bulk SMS',
   'Landing Page': 'Landing page content',
   'Visit Planner': 'Visit planner',
   Departments: 'Departments',
@@ -1031,7 +1032,7 @@ function AppContent() {
         : 'Home'
     page = <ComingSoon page={activePage} icon={activeMenuIcon} onBack={() => onNavigate(homePage)} />
   } else if (isAdminRole(user.role)) {
-    if (['Overview', 'Business Ads', 'Members', 'Departments', 'Evangelism Reports', 'Content', 'Announcements', 'Live Stream', 'Landing Page', 'Visit Planner'].includes(activePage)) {
+    if (['Overview', 'Business Ads', 'Members', 'Bulk SMS', 'Departments', 'Evangelism Reports', 'Content', 'Announcements', 'Live Stream', 'Landing Page', 'Visit Planner'].includes(activePage)) {
       page = (
         <AdminDashboard
           user={user}

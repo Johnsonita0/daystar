@@ -581,6 +581,18 @@ export function saveBirthdaySmsSettings(settings, accessToken) {
   return request('/admin/birthday-sms/settings', { method: 'PUT', body: settings, accessToken })
 }
 
+export function fetchBulkSmsPreview(accessToken, { signal } = {}) {
+  return request('/admin/bulk-sms', { accessToken, signal })
+}
+
+export function sendBulkSmsToMembers({ message, expectedRecipientCount }, accessToken) {
+  return request('/admin/bulk-sms', {
+    method: 'POST',
+    body: { message, expectedRecipientCount, confirm: true },
+    accessToken,
+  })
+}
+
 export function sendMemberBirthdaySms(profileId, accessToken) {
   return request(`/admin/members/${encodeURIComponent(profileId)}/birthday-sms`, {
     method: 'POST',

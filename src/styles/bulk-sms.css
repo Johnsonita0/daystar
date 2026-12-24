@@ -1,0 +1,16 @@
+.bulk-sms-page { margin-top: 14px; }
+.bulk-sms-page > .admin-department-heading { align-items: flex-start; }
+.bulk-sms-refresh { flex: 0 0 auto; }
+.bulk-sms-audience { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.bulk-sms-audience > div { padding: 13px; border: 1px solid #e8eee9; border-radius: 10px; background: #f8fbf8; }
+.bulk-sms-audience dt { color: #788579; font-size: 10px; }
+.bulk-sms-audience dd { margin: 5px 0 0; color: #244b34; font-size: 20px; font-weight: 750; }
+.bulk-sms-exclusions,.bulk-sms-consent-note,.bulk-sms-result { color: #66746b; font-size: 11px; line-height: 1.55; }
+.bulk-sms-form { display: grid; gap: 12px; }
+.bulk-sms-form .admin-field textarea { min-height: 110px; resize: vertical; }
+.bulk-sms-consent-note,.bulk-sms-result { margin: 0; }
+@media (max-width: 520px) {
+  .bulk-sms-page > .admin-department-heading { flex-direction: column; }
+  .bulk-sms-refresh { width: 100%; }
+  .bulk-sms-audience { grid-template-columns: 1fr; }
+}
