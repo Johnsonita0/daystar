@@ -1250,7 +1250,7 @@ export default function AdminMembers({ accessToken, user }) {
           onClick={() => setAccountType('all')}
         >
           <span className="admin-member-tab-count">{members.length}</span>
-          <span>All members</span>
+          <span>All</span>
         </button>
         <button
           className={`admin-member-tab${accountType === 'members' ? ' is-active' : ''}`}
@@ -1277,7 +1277,7 @@ export default function AdminMembers({ accessToken, user }) {
           onClick={() => setAccountType('pastoral-team')}
         >
           <span className="admin-member-tab-count">{pastoralTeamAccounts.length}</span>
-          <span>Pastoral team</span>
+          <span>Pastorate</span>
         </button>
       </div>
 
