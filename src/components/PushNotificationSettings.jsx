@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PWA_SERVICE_WORKER_URL } from '../pwa/updateServiceWorker.js'
 import Icon from './Icon.jsx'
 import {
   fetchPushConfiguration,
@@ -62,7 +63,7 @@ export default function PushNotificationSettings({ accessToken, promptOnly = fal
           && 'Notification' in window
           && Notification.permission === 'granted'
         ) {
-          await navigator.serviceWorker.register('/service-worker.js', {
+          await navigator.serviceWorker.register(PWA_SERVICE_WORKER_URL, {
             scope: '/',
             updateViaCache: 'none',
           })
@@ -108,7 +109,7 @@ export default function PushNotificationSettings({ accessToken, promptOnly = fal
           : 'Notification permission was not granted.')
       }
 
-      await navigator.serviceWorker.register('/service-worker.js', {
+      await navigator.serviceWorker.register(PWA_SERVICE_WORKER_URL, {
         scope: '/',
         updateViaCache: 'none',
       })

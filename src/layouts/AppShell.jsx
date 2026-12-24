@@ -6,6 +6,7 @@ import {
   markAllAppNotificationsRead,
   markAppNotificationRead,
 } from '../services/api.js'
+import { checkForPwaUpdate } from '../pwa/updateServiceWorker.js'
 import { getDisplayName, getGreetingName, getTimeGreeting } from '../utils/greeting.js'
 import { isAdminRole } from '../utils/roles.js'
 
@@ -176,7 +177,13 @@ export default function AppShell({
     const startedAt = Date.now()
 
     try {
-      await onRefresh?.()
+      const results = await Promise.allSettled([
+        Promise.resolve().then(() => onRefresh?.()),
+        checkForPwaUpdate('serviceWorker' in navigator ? navigator.serviceWorker : null),
+      ])
+      if (results.some((result) => result.status === 'rejected')) {
+        notifyToast('Could not check for the latest app update. Please try again.', 'error')
+      }
       const visibleDuration = Math.max(0, 450 - (Date.now() - startedAt))
       if (visibleDuration) {
         await new Promise((resolve) => window.setTimeout(resolve, visibleDuration))

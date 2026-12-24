@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getPwaProfile } from '../pwa/appConfig.js'
+import { PWA_SERVICE_WORKER_URL } from '../pwa/updateServiceWorker.js'
 import '../styles/pwa-install.css'
 
 let pendingInstallEvent = null
@@ -56,10 +57,10 @@ export default function PwaInstallPrompt() {
       : '/logo/app-icon-192.png'
 
   useEffect(() => {
-    const reloadKey = 'daystar-connect-controller-reload-v37'
+    let reloadingForControllerChange = false
     function reloadForUpdatedWorker() {
-      if (sessionStorage.getItem(reloadKey)) return
-      sessionStorage.setItem(reloadKey, 'true')
+      if (reloadingForControllerChange) return
+      reloadingForControllerChange = true
       window.location.reload()
     }
 
@@ -73,9 +74,11 @@ export default function PwaInstallPrompt() {
       setHelpOpen(false)
       setInstallError('')
       if (nextProfile && import.meta.env.PROD && 'serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/service-worker.js?v=37', { scope: '/', updateViaCache: 'none' })
+        navigator.serviceWorker.register(PWA_SERVICE_WORKER_URL, { scope: '/', updateViaCache: 'none' })
           .then((registration) => {
-            registration.update().catch(() => {})
+            registration.update().catch((error) => {
+              console.error('Service worker update check failed:', error)
+            })
           })
           .catch((error) => {
             console.error('Service worker registration failed:', error)
