@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import './seasonal-snow.css'
 
 const FLAKE_COUNT = 72
-const FLAKE_COLORS = ['#d7f0ff', '#e8ddff', '#fff0c2']
+const FLAKE_COLORS = ['#ef4444', '#facc15', '#3b82f6']
 
 function isChristmasSnowSeason(date) {
   const month = date.getMonth()
@@ -13,20 +13,21 @@ function getFlakeStyle() {
   const duration = 9 + Math.random() * 14
   const drift = -90 + Math.random() * 180
   const sway = 12 + Math.random() * 28
-  const color = Math.random() < 0.1
+  const isColored = Math.random() < 0.17
+  const color = isColored
     ? FLAKE_COLORS[Math.floor(Math.random() * FLAKE_COLORS.length)]
     : '#fff'
 
   return {
     '--snow-left': `${Math.random() * 100}%`,
-    '--snow-size': `${4 + Math.random() * 8}px`,
+    '--snow-size': `${isColored ? 7 + Math.random() * 7 : 4 + Math.random() * 8}px`,
     '--snow-color': color,
     '--snow-duration': `${duration}s`,
     '--snow-delay': `${-Math.random() * duration}s`,
     '--snow-drift': `${drift}px`,
     '--snow-drift-mid': `${drift * 0.25 + sway}px`,
     '--snow-drift-late': `${drift * 0.7 - sway}px`,
-    '--snow-opacity': `${0.45 + Math.random() * 0.5}`,
+    '--snow-opacity': `${isColored ? 0.9 + Math.random() * 0.1 : 0.45 + Math.random() * 0.5}`,
   }
 }
 
