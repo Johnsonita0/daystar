@@ -10,9 +10,9 @@ function isChristmasSnowSeason(date) {
 }
 
 function getFlakeStyle() {
-  const duration = 9 + Math.random() * 14
-  const drift = -90 + Math.random() * 180
-  const sway = 12 + Math.random() * 28
+  const duration = 18 + Math.random() * 14
+  const drift = -6 + Math.random() * 12
+  const sway = 2 + Math.random() * 4
   const isColored = Math.random() < 0.17
   const color = isColored
     ? FLAKE_COLORS[Math.floor(Math.random() * FLAKE_COLORS.length)]
@@ -24,9 +24,9 @@ function getFlakeStyle() {
     '--snow-color': color,
     '--snow-duration': `${duration}s`,
     '--snow-delay': `${-Math.random() * duration}s`,
-    '--snow-drift': `${drift}px`,
-    '--snow-drift-mid': `${drift * 0.25 + sway}px`,
-    '--snow-drift-late': `${drift * 0.7 - sway}px`,
+    '--snow-drift': `${drift}vw`,
+    '--snow-drift-mid': `${drift * 0.25 + sway}vw`,
+    '--snow-drift-late': `${drift * 0.7 - sway}vw`,
     '--snow-opacity': `${isColored ? 0.9 + Math.random() * 0.1 : 0.45 + Math.random() * 0.5}`,
   }
 }
