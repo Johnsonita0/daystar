@@ -57,8 +57,8 @@ export default function AdminBulkSms({ accessToken }) {
     if (!recipientCount || !preview?.smsConfigured || sending) return
     if (audienceMode === 'selected' && selectedRecipients.length !== selectedRecipientIds.length) return
     const audienceDescription = audienceMode === 'all'
-      ? `${recipientCount} users with SMS enabled`
-      : `${recipientCount} selected user${recipientCount === 1 ? '' : 's'} with SMS enabled`
+      ? `${recipientCount} unique valid numbers`
+      : `${recipientCount} selected profile${recipientCount === 1 ? '' : 's'}`
     const confirmed = window.confirm(
       `Send this SMS to ${audienceDescription}? This may incur provider charges.`,
     )
@@ -96,7 +96,7 @@ export default function AdminBulkSms({ accessToken }) {
         <div>
           <span className="eyebrow">MEMBER COMMUNICATION</span>
           <h2 id="bulk-sms-title">Bulk SMS</h2>
-          <p>Send one message to users with SMS enabled by default across all roles and statuses.</p>
+          <p>Send one message to all profiles regardless of SMS preferences, across all roles and statuses.</p>
         </div>
         <button
           className="button button-outline bulk-sms-refresh"
@@ -129,8 +129,8 @@ export default function AdminBulkSms({ accessToken }) {
               <dd>{preview?.profileCount ?? 0}</dd>
             </div>
             <div>
-              <dt>Opted in</dt>
-              <dd>{preview?.optedInCount ?? 0}</dd>
+              <dt>Profiles with valid phones</dt>
+              <dd>{preview?.validPhoneProfileCount ?? 0}</dd>
             </div>
             <div>
               <dt>Unique eligible numbers</dt>
@@ -208,7 +208,7 @@ export default function AdminBulkSms({ accessToken }) {
             || preview?.duplicatePhoneCount > 0) && (
               <p className="bulk-sms-exclusions">
                 Excluded from sending:
-                {preview.missingPhoneCount > 0 && ` ${preview.missingPhoneCount} opted-in user(s) without a phone number;`}
+                {preview.missingPhoneCount > 0 && ` ${preview.missingPhoneCount} profile(s) without a phone number;`}
                 {preview.invalidPhoneCount > 0 && ` ${preview.invalidPhoneCount} with invalid phone numbers;`}
                 {preview.duplicatePhoneCount > 0 && ` ${preview.duplicatePhoneCount} duplicate number(s).`}
               </p>
@@ -232,10 +232,10 @@ export default function AdminBulkSms({ accessToken }) {
                 rows={5}
                 value={message}
               />
-              <small>{message.length}/480 characters. One message is sent to each unique opted-in number.</small>
+              <small>{message.length}/480 characters. One message is sent to each unique valid number.</small>
             </label>
             <p className="bulk-sms-consent-note">
-              SMS is enabled by default. Users who opted out are excluded; only valid, unique phone numbers are included.
+              Admin bulk SMS includes all profiles, even if they opted out of SMS. Profiles without valid phones and duplicate numbers are excluded.
             </p>
             <button
               className="button button-primary"
