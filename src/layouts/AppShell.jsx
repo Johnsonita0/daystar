@@ -95,6 +95,7 @@ const navigationByRole = {
     ],
     more: [
       { label: 'Bulk SMS', icon: 'announcements', description: 'Send bulk SMS and seasonal email greetings to all profiles' },
+      { label: 'Seasonal Email', icon: 'announcements', description: 'Preview recipients and send Christmas or New Year email greetings' },
       { label: 'Landing Page', icon: 'workspace', description: 'Edit public parish website content and photos' },
       { label: 'Offering', icon: 'offering', description: 'Manage approved parish offering account details' },
       { label: 'Visit Planner', icon: 'events', description: 'Review prospective visitor requests' },

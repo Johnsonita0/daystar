@@ -4,16 +4,13 @@ import useToastMessages from '../hooks/useToastMessages.js'
 import CampaignConfirmDialog from '../components/CampaignConfirmDialog.jsx'
 import {
   fetchBulkSmsPreview,
-  fetchSeasonalEmailPreview,
   sendBulkSmsToMembers,
-  sendSeasonalEmail,
 } from '../services/api.js'
 import '../styles/bulk-sms.css'
 
 export default function AdminBulkSms({ accessToken }) {
   const realtimeRefresh = useAppDataRefresh(['user_profiles'])
   const [preview, setPreview] = useState(null)
-  const [emailPreview, setEmailPreview] = useState(null)
   const [message, setMessage] = useState('')
   const [audienceMode, setAudienceMode] = useState('all')
   const [recipientSearch, setRecipientSearch] = useState('')
@@ -21,16 +18,10 @@ export default function AdminBulkSms({ accessToken }) {
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [confirming, setConfirming] = useState(false)
-  const [emailLoading, setEmailLoading] = useState(true)
-  const [emailSending, setEmailSending] = useState(false)
-  const [emailConfirming, setEmailConfirming] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
-  const [emailError, setEmailError] = useState('')
   const [notice, setNotice] = useState('')
-  const [emailNotice, setEmailNotice] = useState('')
   const [lastResult, setLastResult] = useState(null)
-  const [lastEmailResult, setLastEmailResult] = useState(null)
   const [reloadToken, setReloadToken] = useState(0)
   const eligibleRecipients = preview?.recipients ?? []
   const selectedRecipients = useMemo(
@@ -49,8 +40,6 @@ export default function AdminBulkSms({ accessToken }) {
     { key: 'bulk-sms-load-error', message: loadError },
     { key: 'bulk-sms-action-error', message: actionError },
     { key: 'bulk-sms-sent', message: notice, type: 'success' },
-    { key: 'seasonal-email-error', message: emailError },
-    { key: 'seasonal-email-sent', message: emailNotice, type: 'success' },
   ])
 
   useEffect(() => {
@@ -64,21 +53,6 @@ export default function AdminBulkSms({ accessToken }) {
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false)
-      })
-    return () => controller.abort()
-  }, [accessToken, realtimeRefresh, reloadToken])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    setEmailLoading(true)
-    setEmailError('')
-    fetchSeasonalEmailPreview(accessToken, { signal: controller.signal })
-      .then(setEmailPreview)
-      .catch((error) => {
-        if (error.name !== 'AbortError') setEmailError(error.message)
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setEmailLoading(false)
       })
     return () => controller.abort()
   }, [accessToken, realtimeRefresh, reloadToken])
@@ -115,32 +89,6 @@ export default function AdminBulkSms({ accessToken }) {
     } finally {
       setSending(false)
       setConfirming(false)
-    }
-  }
-
-  function sendEmail() {
-    if (!emailPreview?.campaignId || !emailPreview.recipientCount || !emailPreview.emailConfigured || emailSending) return
-    setEmailConfirming(true)
-  }
-
-  async function confirmSendEmail() {
-    setEmailSending(true)
-    setEmailError('')
-    setEmailNotice('')
-    setLastEmailResult(null)
-    try {
-      const result = await sendSeasonalEmail(emailPreview.recipientCount, accessToken)
-      setLastEmailResult(result)
-      if (result.status === 'sent') {
-        setEmailNotice(`Email accepted for ${result.acceptedRecipientCount} recipients.`)
-      } else {
-        setEmailError('This seasonal email was already sent or is currently being sent.')
-      }
-    } catch (error) {
-      setEmailError(error.message)
-    } finally {
-      setEmailSending(false)
-      setEmailConfirming(false)
     }
   }
 
@@ -320,79 +268,6 @@ export default function AdminBulkSms({ accessToken }) {
             />
           )}
 
-          <section className="bulk-sms-email-card" aria-labelledby="seasonal-email-title">
-            <header>
-              <span className="eyebrow">MEMBER COMMUNICATION</span>
-              <h3 id="seasonal-email-title">{emailPreview?.campaignTitle || 'Seasonal email'}</h3>
-              <p>Send a church-branded greeting with a festive lights design to each unique, valid email address.</p>
-            </header>
-            {emailLoading ? (
-              <p className="dashboard-loading" role="status">Loading seasonal email recipients…</p>
-            ) : emailError ? (
-              <p className="admin-message admin-message-error" role="alert">{emailError}</p>
-            ) : !emailPreview?.campaignId ? (
-              <p className="bulk-sms-email-empty">No seasonal email campaign is scheduled for today.</p>
-            ) : (
-              <>
-                {!emailPreview.emailConfigured && (
-                  <p className="admin-message admin-message-error" role="alert">
-                    Email sending is unavailable. Configure RESEND_API_KEY and RESEND_FROM_EMAIL in the backend environment.
-                  </p>
-                )}
-                <dl className="bulk-sms-audience" aria-label="Seasonal email recipient counts">
-                  <div>
-                    <dt>User profiles</dt>
-                    <dd>{emailPreview.profileCount}</dd>
-                  </div>
-                  <div>
-                    <dt>Unique valid email addresses</dt>
-                    <dd>{emailPreview.recipientCount}</dd>
-                  </div>
-                  <div>
-                    <dt>Excluded profiles</dt>
-                    <dd>{emailPreview.missingEmailCount + emailPreview.invalidEmailCount + emailPreview.duplicateEmailCount}</dd>
-                  </div>
-                </dl>
-                {(emailPreview.missingEmailCount > 0
-                  || emailPreview.invalidEmailCount > 0
-                  || emailPreview.duplicateEmailCount > 0) && (
-                    <p className="bulk-sms-exclusions">
-                      Excluded from sending:
-                      {emailPreview.missingEmailCount > 0 && ` ${emailPreview.missingEmailCount} without an email address;`}
-                      {emailPreview.invalidEmailCount > 0 && ` ${emailPreview.invalidEmailCount} with invalid addresses;`}
-                      {emailPreview.duplicateEmailCount > 0 && ` ${emailPreview.duplicateEmailCount} duplicate address(es).`}
-                    </p>
-                  )}
-                {emailNotice && <p className="admin-message admin-message-success" role="status">{emailNotice}</p>}
-                {lastEmailResult?.status === 'sent' && (
-                  <p className="bulk-sms-result">
-                    Provider accepted {lastEmailResult.acceptedRecipientCount} of {lastEmailResult.attemptedRecipientCount} emails.
-                  </p>
-                )}
-                <button
-                  className="button button-primary"
-                  disabled={emailSending || !emailPreview.emailConfigured || !emailPreview.recipientCount}
-                  onClick={sendEmail}
-                  type="button"
-                >
-                  {emailSending ? 'Sending email…' : `Send ${emailPreview.campaignTitle.toLowerCase()} to ${emailPreview.recipientCount} recipients`}
-                </button>
-              </>
-            )}
-          </section>
-          {emailConfirming && emailPreview && (
-            <CampaignConfirmDialog
-              title={`Send ${emailPreview.campaignTitle.toLowerCase()}?`}
-              description={<>Send the RCCG Daystar branded greeting with festive lights to <strong>{emailPreview.recipientCount} unique valid email addresses</strong>? Each address receives a separate email.</>}
-              note="Profiles with missing, invalid, or duplicate email addresses are excluded."
-              confirmLabel="Send email"
-              busyLabel="Sending email…"
-              recipientCount={emailPreview.recipientCount}
-              busy={emailSending}
-              onCancel={() => setEmailConfirming(false)}
-              onConfirm={confirmSendEmail}
-            />
-          )}
         </>
       )}
     </section>

@@ -5,6 +5,7 @@ import useToastMessages from '../hooks/useToastMessages.js'
 import TodayBirthdayCelebrations from '../components/TodayBirthdayCelebrations.jsx'
 import AdminBirthdayReminders from '../components/AdminBirthdayReminders.jsx'
 import AdminBulkSms from './AdminBulkSms.jsx'
+import AdminSeasonalEmail from './AdminSeasonalEmail.jsx'
 import RecentBirthdayComments from '../components/RecentBirthdayComments.jsx'
 import AdminEvangelismReports from './AdminEvangelismReports.jsx'
 import { fetchAdminDashboard, reviewBusinessAd } from '../services/api.js'
@@ -92,6 +93,7 @@ export default function AdminDashboard({
   if (section === 'Offering') return <AdminOffering accessToken={accessToken} />
   if (section === 'Members') return <AdminMembers accessToken={accessToken} user={user} />
   if (section === 'Bulk SMS') return <AdminBulkSms accessToken={accessToken} />
+  if (section === 'Seasonal Email') return <AdminSeasonalEmail accessToken={accessToken} />
   if (section === 'Evangelism Reports') return <AdminEvangelismReports accessToken={accessToken} />
   if (section === 'Landing Page') return <AdminLandingPage accessToken={accessToken} />
   if (section === 'Visit Planner') return <AdminVisitorPlans accessToken={accessToken} />
