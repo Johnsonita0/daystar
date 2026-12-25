@@ -14,7 +14,8 @@
   height: var(--snow-size);
   overflow: visible;
   fill: none;
-  stroke: rgba(255, 255, 255, var(--snow-opacity));
+  stroke: var(--snow-color);
+  opacity: var(--snow-opacity);
   stroke-width: 7;
   stroke-linecap: round;
   stroke-linejoin: round;

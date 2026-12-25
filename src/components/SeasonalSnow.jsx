@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import './seasonal-snow.css'
 
 const FLAKE_COUNT = 72
+const FLAKE_COLORS = ['#d7f0ff', '#e8ddff', '#fff0c2']
 
 function isChristmasSnowSeason(date) {
   const month = date.getMonth()
@@ -12,10 +13,14 @@ function getFlakeStyle() {
   const duration = 9 + Math.random() * 14
   const drift = -90 + Math.random() * 180
   const sway = 12 + Math.random() * 28
+  const color = Math.random() < 0.1
+    ? FLAKE_COLORS[Math.floor(Math.random() * FLAKE_COLORS.length)]
+    : '#fff'
 
   return {
     '--snow-left': `${Math.random() * 100}%`,
     '--snow-size': `${4 + Math.random() * 8}px`,
+    '--snow-color': color,
     '--snow-duration': `${duration}s`,
     '--snow-delay': `${-Math.random() * duration}s`,
     '--snow-drift': `${drift}px`,

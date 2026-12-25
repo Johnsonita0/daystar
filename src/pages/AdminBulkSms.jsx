@@ -57,8 +57,8 @@ export default function AdminBulkSms({ accessToken }) {
     if (!recipientCount || !preview?.smsConfigured || sending) return
     if (audienceMode === 'selected' && selectedRecipients.length !== selectedRecipientIds.length) return
     const audienceDescription = audienceMode === 'all'
-      ? `${recipientCount} opted-in users`
-      : `${recipientCount} selected opted-in user${recipientCount === 1 ? '' : 's'}`
+      ? `${recipientCount} users with SMS enabled`
+      : `${recipientCount} selected user${recipientCount === 1 ? '' : 's'} with SMS enabled`
     const confirmed = window.confirm(
       `Send this SMS to ${audienceDescription}? This may incur provider charges.`,
     )
@@ -96,7 +96,7 @@ export default function AdminBulkSms({ accessToken }) {
         <div>
           <span className="eyebrow">MEMBER COMMUNICATION</span>
           <h2 id="bulk-sms-title">Bulk SMS</h2>
-          <p>Send one message to opted-in users across all roles and statuses.</p>
+          <p>Send one message to users with SMS enabled by default across all roles and statuses.</p>
         </div>
         <button
           className="button button-outline bulk-sms-refresh"
@@ -235,7 +235,7 @@ export default function AdminBulkSms({ accessToken }) {
               <small>{message.length}/480 characters. One message is sent to each unique opted-in number.</small>
             </label>
             <p className="bulk-sms-consent-note">
-              Only opted-in users with valid, unique phone numbers are included. Users who opted out are excluded.
+              SMS is enabled by default. Users who opted out are excluded; only valid, unique phone numbers are included.
             </p>
             <button
               className="button button-primary"
