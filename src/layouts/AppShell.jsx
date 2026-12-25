@@ -94,7 +94,7 @@ const navigationByRole = {
       { label: 'Business Ads', icon: 'business' },
     ],
     more: [
-      { label: 'Bulk SMS', icon: 'announcements', description: 'Send a message to opted-in users across all roles and statuses' },
+      { label: 'Bulk SMS', icon: 'announcements', description: 'Send bulk SMS and seasonal email greetings to all profiles' },
       { label: 'Landing Page', icon: 'workspace', description: 'Edit public parish website content and photos' },
       { label: 'Offering', icon: 'offering', description: 'Manage approved parish offering account details' },
       { label: 'Visit Planner', icon: 'events', description: 'Review prospective visitor requests' },

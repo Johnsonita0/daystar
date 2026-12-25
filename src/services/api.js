@@ -598,6 +598,18 @@ export function sendBulkSmsToMembers({
   })
 }
 
+export function fetchSeasonalEmailPreview(accessToken, { signal } = {}) {
+  return request('/admin/seasonal-email', { accessToken, signal })
+}
+
+export function sendSeasonalEmail(expectedRecipientCount, accessToken) {
+  return request('/admin/seasonal-email', {
+    method: 'POST',
+    body: { expectedRecipientCount, confirm: true },
+    accessToken,
+  })
+}
+
 export function sendMemberBirthdaySms(profileId, accessToken) {
   return request(`/admin/members/${encodeURIComponent(profileId)}/birthday-sms`, {
     method: 'POST',
