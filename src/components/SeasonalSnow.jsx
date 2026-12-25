@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './seasonal-snow.css'
 
 const FLAKE_COUNT = 72
@@ -8,24 +8,29 @@ function isChristmasSnowSeason(date) {
   return month === 11 || (month === 0 && date.getDate() === 1)
 }
 
-function getFlakeStyle(index) {
-  const left = (index * 37 + 11) % 101
-  const size = 5 + ((index * 13) % 8)
-  const duration = 6 + ((index * 7) % 7)
-  const delay = -((index * 11) % 17)
-  const drift = -35 + ((index * 19) % 71)
+function getFlakeStyle() {
+  const duration = 9 + Math.random() * 14
+  const drift = -90 + Math.random() * 180
+  const sway = 12 + Math.random() * 28
 
   return {
-    '--snow-left': `${left}%`,
-    '--snow-size': `${size}px`,
+    '--snow-left': `${Math.random() * 100}%`,
+    '--snow-size': `${4 + Math.random() * 8}px`,
     '--snow-duration': `${duration}s`,
-    '--snow-delay': `${delay}s`,
+    '--snow-delay': `${-Math.random() * duration}s`,
     '--snow-drift': `${drift}px`,
+    '--snow-drift-mid': `${drift * 0.25 + sway}px`,
+    '--snow-drift-late': `${drift * 0.7 - sway}px`,
+    '--snow-opacity': `${0.45 + Math.random() * 0.5}`,
   }
 }
 
 export default function SeasonalSnow() {
   const [isActive, setIsActive] = useState(() => isChristmasSnowSeason(new Date()))
+  const flakes = useMemo(
+    () => Array.from({ length: FLAKE_COUNT }, (_, index) => ({ id: index, style: getFlakeStyle() })),
+    [],
+  )
 
   useEffect(() => {
     let timeout
@@ -47,8 +52,16 @@ export default function SeasonalSnow() {
 
   return (
     <div className="seasonal-snow" aria-hidden="true">
-      {Array.from({ length: FLAKE_COUNT }, (_, index) => (
-        <span className="seasonal-snow-flake" key={index} style={getFlakeStyle(index)} />
+      {flakes.map(({ id, style }) => (
+        <svg
+          className="seasonal-snow-flake"
+          key={id}
+          style={style}
+          viewBox="0 0 100 100"
+          focusable="false"
+        >
+          <path d="M50 7v86M13 28l74 44M13 72l74-44M42 20l8-8 8 8M42 80l8 8 8-8M21 37l-1-11 11 1M69 73l11 1 1-11M21 63l-1 11 11-1M69 27l11-1 1 11M50 29l-7 7M50 29l7 7M50 71l-7-7M50 71l7-7" />
+        </svg>
       ))}
     </div>
   )
